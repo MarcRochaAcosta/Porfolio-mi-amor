@@ -6,7 +6,7 @@ const root = document.documentElement;
 
 /* ---- proyectos de ejemplo (sustituir por los reales) ---- */
 const PROJECTS = [
-  { id: "p1", title: "Reforma de vivienda de 112 m²", type: "Vivienda", year: "2025", area: "112 m²", scope: "Diseño y dirección de obra", desc: "Reforma integral de un piso de los años treinta: nueva distribución, carpinterías a medida y paleta cálida de materiales naturales." },
+  { id: "p1", title: "Establecimiento de restauración", type: "Hostelería", year: "2026", area: "16 × 10 m aprox.", scope: "Distribución, materiales y proyecto", desc: "Local con barra curva de piedra verde, banquetas tapizadas en verde oliva, mesa redonda central con jardinera, barra alta con taburetes y paneles de lamas de madera, sobre suelo de nogal oscuro.", images: ["assets/projects/p1-planta.jpg", "assets/projects/p1-materiales.jpg"], real: true },
   { id: "p2", title: "Restaurante de 60 cubiertos", type: "Hostelería", year: "2025", area: "180 m²", scope: "Diseño, obra y estilismo", desc: "Local con cocina vista, barra de piedra e iluminación en capas para servicio de mediodía y noche." },
   { id: "p3", title: "Oficinas para 30 personas", type: "Oficinas", year: "2024", area: "320 m²", scope: "Proyecto de ejecución y obra", desc: "Espacio de trabajo con salas acústicas, zona de comedor y mobiliario modular." },
   { id: "p4", title: "Showroom de textil", type: "Comercio", year: "2024", area: "95 m²", scope: "Diseño y estilismo", desc: "Tienda de textil de hogar con expositores a medida y un recorrido pensado para tocar el producto." },
@@ -27,6 +27,8 @@ function art(i, w = 600, h = 800) {
   return c;
 }
 PROJECTS.forEach((p, i) => (p.canvas = art(i)));
+/* proyecto real: su lámina de materiales dentro del marco (sobre paspartú) */
+(function () { const p = PROJECTS[0], im = new Image(); im.onload = () => { const c = p.canvas, g = c.getContext("2d"); g.fillStyle = "#efe9dc"; g.fillRect(0, 0, c.width, c.height); const s = c.width / im.width; const h = im.height * s; g.drawImage(im, 0, (c.height - h) / 2, c.width, h); window.__world && window.__world.refreshFrames(); window.__frameReady = true; }; im.src = p.images[1]; })();
 
 /* ---- lista DOM (espejo accesible de los marcos 3D) ---- */
 const plist = $("#plist");
@@ -39,7 +41,8 @@ function openProject(id, from) {
   $("#pd-meta").textContent = `${p.type} · ${p.year}`; $("#pd-title").textContent = p.title; $("#pd-desc").textContent = p.desc;
   $("#pd-facts").innerHTML = [["Superficie", p.area], ["Alcance", p.scope], ["Año", p.year]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   const gal = $("#pd-gallery"); gal.innerHTML = "";
-  [0, 1, 2].forEach((n) => { const cv = art(PROJECTS.indexOf(p) + n, 800, 600); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Ilustración, fotografía pendiente"); gal.append(cv); });
+  if (p.images) p.images.forEach((src) => { const im = new Image(); im.src = src; im.alt = p.title + ": " + (src.includes("planta") ? "planta de distribución" : "materiales y ambiente"); im.style.cssText = "width:100%;height:auto;border-radius:10px;background:#fff"; gal.append(im); });
+  else [0, 1, 2].forEach((n) => { const cv = art(PROJECTS.indexOf(p) + n, 800, 600); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Ilustración, fotografía pendiente"); gal.append(cv); });
   dlg.showModal();
 }
 plist.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) openProject(b.dataset.id, b); });
@@ -108,5 +111,5 @@ else {
   document.addEventListener("click", (e) => { const t = e.target.closest("[data-go]"); if (t) go(+t.dataset.go, e); });
   // llegada con #ancla
   if (location.hash) { const i = sections.findIndex((s) => "#" + s.id === location.hash); if (i > 0) requestAnimationFrame(() => scrollTo(0, conductor.getState().anchors[i])); }
-  window.__world = world; window.__conductor = conductor;
+  window.__world = world; window.__conductor = conductor; if (window.__frameReady) world.refreshFrames();
 }
