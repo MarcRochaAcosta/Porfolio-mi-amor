@@ -250,7 +250,7 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
 
   function frame(now) {
     raf = 0; if (!running) return;
-    if (intro < 1) { intro = clamp((now - introStart) / (reduced ? 1 : 1500), 0, 1); dirty = true; }
+    if (intro < 1) { intro = clamp((now - introStart) / (reduced ? 1 : 2600), 0, 1); dirty = true; }
     apply(state.progress);
     renderer.render(scene, camera);
     if (dirty || intro < 1) { dirty = false; raf = requestAnimationFrame(frame); }

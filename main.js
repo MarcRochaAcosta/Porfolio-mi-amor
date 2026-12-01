@@ -75,7 +75,7 @@ const world = createWorld($("#world"), {
 if (!world) { root.classList.add("no-gl"); sections.forEach((s) => s.classList.add("is-active")); }
 else {
   const conductor = createScrollConductor({
-    sections, damping: 5.2, reducedMotion: reduced,
+    sections, damping: 2.4, reducedMotion: reduced,
     onUpdate: (s) => world.set(reduced ? Math.round(s.exact) : s.smooth),
     onChapterChange: (i) => {
       sections.forEach((el, k) => el.classList.toggle("is-active", k === i));
@@ -84,9 +84,29 @@ else {
     },
   });
   conductor.start();
-  const go = (i, e) => { e && e.preventDefault(); conductor.goTo(i); };
+  /* desplazamiento propio, lento y cancelable: el viaje de cámara se disfruta, no se salta */
+  let anim = 0;
+  const cancel = () => { if (anim) { cancelAnimationFrame(anim); anim = 0; } };
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => addEventListener(t, (e) => { if (t === "pointerdown" && e.target.closest("[data-go],[data-next]")) return; cancel(); }, { passive: true }));
+  function glide(i) {
+    cancel(); const a = conductor.getState().anchors; const to = a[Math.max(0, Math.min(a.length - 1, i))], from = scrollY;
+    if (reduced || Math.abs(to - from) < 2) { scrollTo(0, to); return; }
+    const dur = Math.min(3600, 1500 + Math.abs(to - from) * 0.9), t0 = performance.now();
+    const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const step = (now) => { const t = Math.min(1, (now - t0) / dur); scrollTo(0, from + (to - from) * ease(t)); anim = t < 1 ? requestAnimationFrame(step) : 0; };
+    anim = requestAnimationFrame(step);
+  }
+  const go = (i, e) => { e && e.preventDefault(); glide(i); };
+  // botón "Siguiente" en cada capítulo
+  sections.forEach((sec, i) => {
+    const card = sec.querySelector(".card"); if (!card || i === sections.length - 1) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "next"; b.dataset.next = i + 1;
+    b.innerHTML = `<span>Siguiente</span><svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M6 1.5v9M2.5 7 6 10.5 9.5 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    b.setAttribute("aria-label", `Siguiente: ${NAMES[i + 1]}`); card.append(b);
+  });
+  document.addEventListener("click", (e) => { const n = e.target.closest("[data-next]"); if (n) glide(+n.dataset.next); });
   document.addEventListener("click", (e) => { const t = e.target.closest("[data-go]"); if (t) go(+t.dataset.go, e); });
   // llegada con #ancla
-  if (location.hash) { const i = sections.findIndex((s) => "#" + s.id === location.hash); if (i > 0) requestAnimationFrame(() => conductor.goTo(i, "auto")); }
+  if (location.hash) { const i = sections.findIndex((s) => "#" + s.id === location.hash); if (i > 0) requestAnimationFrame(() => scrollTo(0, conductor.getState().anchors[i])); }
   window.__world = world; window.__conductor = conductor;
 }
