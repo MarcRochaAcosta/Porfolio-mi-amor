@@ -4,46 +4,37 @@ const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const root = document.documentElement;
 
-/* ---- proyectos de ejemplo (sustituir por los reales) ---- */
-const PROJECTS = [
-  { id: "p1", title: "Establecimiento de restauración", type: "Hostelería", year: "2026", area: "16 × 10 m aprox.", scope: "Distribución, materiales y proyecto", desc: "Local con barra curva de piedra verde, banquetas tapizadas en verde oliva, mesa redonda central con jardinera, barra alta con taburetes y paneles de lamas de madera, sobre suelo de nogal oscuro.", images: ["assets/projects/p1-planta.jpg", "assets/projects/p1-materiales.jpg"], real: true },
-  { id: "p2", title: "Restaurante de 60 cubiertos", type: "Hostelería", year: "2025", area: "180 m²", scope: "Diseño, obra y estilismo", desc: "Local con cocina vista, barra de piedra e iluminación en capas para servicio de mediodía y noche." },
-  { id: "p3", title: "Oficinas para 30 personas", type: "Oficinas", year: "2024", area: "320 m²", scope: "Proyecto de ejecución y obra", desc: "Espacio de trabajo con salas acústicas, zona de comedor y mobiliario modular." },
-  { id: "p4", title: "Showroom de textil", type: "Comercio", year: "2024", area: "95 m²", scope: "Diseño y estilismo", desc: "Tienda de textil de hogar con expositores a medida y un recorrido pensado para tocar el producto." },
-  { id: "p5", title: "Ático con terraza", type: "Vivienda", year: "2023", area: "78 m²", scope: "Diseño y dirección de obra", desc: "Ático con terraza integrada al salón, cocina abierta y almacenamiento oculto en todo el perímetro." },
-  { id: "p6", title: "Cafetería de barrio", type: "Hostelería", year: "2023", area: "64 m²", scope: "Diseño y obra", desc: "Cafetería con barra continua, bancos tapizados y suelo de terrazo restaurado." },
+/* ---- el proyecto: solo material real de Noa Giménez Sevillano ---- */
+const PROJECT = {
+  title: "Establecimiento de restauración",
+  meta: "Proyecto de interiorismo",
+  desc: "Local de restauración con barra curva de madera y piedra verde, banquetas tapizadas en verde oliva, mesa redonda central con jardinera, barra alta con taburetes de bouclé amarillo, ladrillo visto encalado y paneles de lamas de madera.",
+  facts: [["Documentación", "Planta A102 y láminas de materiales"], ["Imágenes", "3 renders"], ["Tipología", "Hostelería"]],
+};
+const VIEWS = [
+  { id: "v1", src: "assets/projects/p1-planta.jpg", title: "Planta de distribución", tag: "Plano A102", alt: "Planta de distribución del establecimiento, plano A102" },
+  { id: "v2", src: "assets/projects/p1-materiales.jpg", title: "Láminas de materiales", tag: "Axonometría", alt: "Axonometría con los materiales señalados" },
+  { id: "v3", src: "assets/projects/p1-render-barra.jpg", title: "Barra curva y entrada", tag: "Render", alt: "Render de la barra curva de madera con tira de luz, pilar de ladrillo y barra alta con taburetes" },
+  { id: "v4", src: "assets/projects/p1-render-mesa.jpg", title: "Mesa central y vitrina", tag: "Render", alt: "Render de la mesa redonda central con planta, vitrina de fruta y barra alta" },
+  { id: "v5", src: "assets/projects/p1-render-banquetas.jpg", title: "Banquetas y apliques", tag: "Render", alt: "Render de las banquetas verdes, mesas de mármol, apliques de madera y círculo de musgo" },
 ];
-
-/* ---- ilustraciones abstractas para los marcos (no son fotografías) ---- */
-const PAL = [["#c9b8a0", "#256f82", "#0a0a0a"], ["#256f82", "#e6dccb", "#0a0a0a"], ["#e3dccf", "#b8643f", "#1b4f5d"], ["#1b2a30", "#c99a4b", "#e3dccf"], ["#d9cdb8", "#4c6b4a", "#0a0a0a"], ["#b8643f", "#f0e6d6", "#141414"]];
-function art(i, w = 600, h = 800) {
-  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); const [bg, a, b] = PAL[i % PAL.length];
-  g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  g.fillStyle = a;
-  if (i % 3 === 0) { g.beginPath(); g.moveTo(w * .2, h * .85); g.lineTo(w * .2, h * .4); g.arc(w * .5, h * .4, w * .3, Math.PI, 0); g.lineTo(w * .8, h * .85); g.closePath(); g.fill(); g.fillStyle = b; g.fillRect(w * .1, h * .85, w * .8, h * .03); }
-  else if (i % 3 === 1) { g.beginPath(); g.arc(w * .5, h * .38, w * .26, 0, Math.PI * 2); g.fill(); g.fillStyle = b; g.fillRect(w * .15, h * .66, w * .7, h * .05); g.fillRect(w * .25, h * .71, w * .05, h * .16); g.fillRect(w * .7, h * .71, w * .05, h * .16); }
-  else { g.fillRect(w * .15, h * .2, w * .32, h * .6); g.fillStyle = b; g.fillRect(w * .53, h * .2, w * .32, h * .28); g.fillStyle = a; g.globalAlpha = .55; g.fillRect(w * .53, h * .52, w * .32, h * .28); g.globalAlpha = 1; }
-  g.strokeStyle = b; g.globalAlpha = .35; g.lineWidth = 2; g.strokeRect(w * .06, h * .05, w * .88, h * .9); g.globalAlpha = 1;
-  return c;
-}
-PROJECTS.forEach((p, i) => (p.canvas = art(i)));
-/* proyecto real: su lámina de materiales dentro del marco (sobre paspartú) */
-(function () { const p = PROJECTS[0], im = new Image(); im.onload = () => { const c = p.canvas, g = c.getContext("2d"); g.fillStyle = "#efe9dc"; g.fillRect(0, 0, c.width, c.height); const s = c.width / im.width; const h = im.height * s; g.drawImage(im, 0, (c.height - h) / 2, c.width, h); window.__world && window.__world.refreshFrames(); window.__frameReady = true; }; im.src = p.images[1]; })();
+/* lienzos de los marcos (recorte centrado de cada imagen) */
+VIEWS.forEach((v) => { v.canvas = document.createElement("canvas"); v.canvas.width = 800; v.canvas.height = 560; const g = v.canvas.getContext("2d"); g.fillStyle = "#e9e3d6"; g.fillRect(0, 0, 800, 560);
+  const im = new Image(); im.onload = () => { const s = Math.max(800 / im.width, 560 / im.height), w = im.width * s, h = im.height * s; g.drawImage(im, (800 - w) / 2, (560 - h) / 2, w, h); v.loaded = true; window.__world && window.__world.refreshFrames(); window.__framesReady = (window.__framesReady || 0) + 1; }; im.src = v.src; });
 
 /* ---- lista DOM (espejo accesible de los marcos 3D) ---- */
 const plist = $("#plist");
-plist.innerHTML = PROJECTS.map((p) => `<li><button type="button" data-id="${p.id}" aria-haspopup="dialog"><b>${p.title}</b><span>${p.type} · ${p.year}</span></button></li>`).join("");
+plist.innerHTML = VIEWS.map((v) => `<li><button type="button" data-id="${v.id}" aria-haspopup="dialog"><b>${v.title}</b><span>${v.tag}</span></button></li>`).join("");
 
 /* ---- detalle de proyecto ---- */
 const dlg = $("#pd"); let opener = null;
 function openProject(id, from) {
-  const p = PROJECTS.find((x) => x.id === id); if (!p) return; opener = from || document.activeElement;
-  $("#pd-meta").textContent = `${p.type} · ${p.year}`; $("#pd-title").textContent = p.title; $("#pd-desc").textContent = p.desc;
-  $("#pd-facts").innerHTML = [["Superficie", p.area], ["Alcance", p.scope], ["Año", p.year]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  opener = from || document.activeElement;
+  $("#pd-meta").textContent = PROJECT.meta; $("#pd-title").textContent = PROJECT.title; $("#pd-desc").textContent = PROJECT.desc;
+  $("#pd-facts").innerHTML = PROJECT.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   const gal = $("#pd-gallery"); gal.innerHTML = "";
-  if (p.images) p.images.forEach((src) => { const im = new Image(); im.src = src; im.alt = p.title + ": " + (src.includes("planta") ? "planta de distribución" : "materiales y ambiente"); im.style.cssText = "width:100%;height:auto;border-radius:10px;background:#fff"; gal.append(im); });
-  else [0, 1, 2].forEach((n) => { const cv = art(PROJECTS.indexOf(p) + n, 800, 600); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Ilustración, fotografía pendiente"); gal.append(cv); });
-  dlg.showModal();
+  VIEWS.forEach((v) => { const f = document.createElement("figure"); f.id = "pd-" + v.id; f.style.cssText = "margin:0;display:grid;gap:6px"; const im = new Image(); im.src = v.src; im.alt = v.alt; im.loading = "lazy"; im.style.cssText = "width:100%;height:auto;border-radius:10px;background:#fff"; const c = document.createElement("figcaption"); c.textContent = v.title + " · " + v.tag; c.style.cssText = "font-size:13px;color:#55514c"; f.append(im, c); gal.append(f); });
+  dlg.showModal(); const t = document.getElementById("pd-" + id); if (t && id !== "v1") requestAnimationFrame(() => dlg.scrollTo({ top: t.offsetTop - 60 }));
 }
 plist.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) openProject(b.dataset.id, b); });
 $("#pd-close").addEventListener("click", () => dlg.close());
@@ -65,12 +56,12 @@ dlg.addEventListener("close", () => { dlg.style.transform = ""; opener && opener
 /* ---- mundo + scroll ---- */
 const sections = [...document.querySelectorAll(".ch")];
 const rail = $("#rail");
-const NAMES = ["Plano", "Obra", "Diseño", "Estilismo", "Proyectos", "Estudio", "Contacto"];
+const NAMES = ["Inicio", "Planta", "Materiales", "Ambiente", "Proyecto", "Sobre mí", "Contacto"];
 rail.innerHTML = NAMES.map((n, i) => `<li><button type="button" aria-label="${n}" data-go="${i}"></button></li>`).join("");
 
 const world = createWorld($("#world"), {
   reduced,
-  frames: PROJECTS.map((p) => ({ id: p.id, canvas: p.canvas })),
+  frames: VIEWS.map((v) => ({ id: v.id, canvas: v.canvas })),
   onHover: (id) => { plist.querySelectorAll("button").forEach((b) => b.classList.toggle("is-hot", b.dataset.id === id)); $("#world").style.cursor = id ? "pointer" : ""; },
   onPick: (id) => openProject(id),
 });
@@ -111,5 +102,5 @@ else {
   document.addEventListener("click", (e) => { const t = e.target.closest("[data-go]"); if (t) go(+t.dataset.go, e); });
   // llegada con #ancla
   if (location.hash) { const i = sections.findIndex((s) => "#" + s.id === location.hash); if (i > 0) requestAnimationFrame(() => scrollTo(0, conductor.getState().anchors[i])); }
-  window.__world = world; window.__conductor = conductor; if (window.__frameReady) world.refreshFrames();
+  window.__world = world; window.__conductor = conductor; if (window.__framesReady) world.refreshFrames();
 }

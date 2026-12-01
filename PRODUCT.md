@@ -9,3 +9,6 @@ Fotografías de proyectos y retrato, nombre real, correo, dominio, redes.
 
 ## Versión 3: scroll world
 Un único mundo Three.js (piso procedural) conducido por scroll nativo: plano → muros → mobiliario → galería → atardecer → vista cenital iluminada. Skills: scroll-world-storytelling y build-threejs-scroll-worlds (MengTo). La variante de oso95 exige generar vídeo con Higgsfield/Monid (créditos) y no se usó.
+
+## Versión 5
+Portfolio de Noa Giménez Sevillano (estudiante). Solo material real: planta A102, lámina de materiales y 3 renders. Sin cifras ni obras inventadas. Pendiente: correo real, retrato, formación, más proyectos.

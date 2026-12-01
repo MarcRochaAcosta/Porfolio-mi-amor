@@ -88,6 +88,18 @@ export function buildTextures() {
   { const N = 256, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d"); g.fillStyle = "#5f8458"; g.fillRect(0, 0, N, N); g.strokeStyle = "rgba(210,235,190,.45)"; g.lineWidth = 3; g.beginPath(); g.moveTo(N / 2, 0); g.lineTo(N / 2, N); g.stroke(); g.lineWidth = 1.5; for (let y = 20; y < N; y += 22) { g.beginPath(); g.moveTo(N / 2, y); g.lineTo(0, y - 26); g.moveTo(N / 2, y); g.lineTo(N, y - 26); g.stroke(); }
     T.leaf = { map: tex(c, true, [1, 1]) }; }
 
+
+  /* ladrillo visto encalado (1.2 m x 0.6 m por repetición) */
+  { const N = 1024, col = document.createElement("canvas"), ht = document.createElement("canvas"); col.width = col.height = ht.width = ht.height = N; const c = col.getContext("2d"), hh = ht.getContext("2d"), r = lcg(77);
+    c.fillStyle = "#cfc6b6"; c.fillRect(0, 0, N, N); hh.fillStyle = "#303030"; hh.fillRect(0, 0, N, N);
+    const rows = 8, bh = N / rows, bw = N / 4;
+    for (let y = 0; y < rows; y++) for (let x = -1; x < 5; x++) { const ox = (y % 2) * bw / 2, bx = x * bw + ox, by = y * bh, g = 218 + r() * 26, tone = r();
+      c.fillStyle = `rgb(${g},${g - 6 - tone * 8},${g - 20 - tone * 14})`; c.fillRect(bx + 5, by + 5, bw - 10, bh - 10);
+      for (let k = 0; k < 40; k++) { c.fillStyle = `rgba(120,100,80,${r() * 0.12})`; c.fillRect(bx + 5 + r() * (bw - 14), by + 5 + r() * (bh - 14), 2 + r() * 8, 1 + r() * 3); }
+      hh.fillStyle = `rgb(${150 + r() * 70},0,0)`.replace(/rgb\((\d+),0,0\)/, (m, v) => `rgb(${v},${v},${v})`); hh.fillRect(bx + 5, by + 5, bw - 10, bh - 10); }
+    const fz = heightField(N, 24, 4, 78); const base = heightOfCanvas(ht, N); const mix = base.map((v, i) => v * 0.85 + fz[i] * 0.25);
+    T.brick = { map: tex(col, true, [1, 1]), normal: tex(normalFrom(mix, N, 4.0), false, [1, 1]) }; }
+
   /* sombra de contacto (AO falso) */
   { const N = 128, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d"), gr = g.createRadialGradient(N / 2, N / 2, N * 0.05, N / 2, N / 2, N / 2); gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(0.6, "rgba(0,0,0,.22)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, N, N); const t = new THREE.CanvasTexture(c); T.blob = t; }
   return T;

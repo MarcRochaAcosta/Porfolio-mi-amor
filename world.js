@@ -67,6 +67,7 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
     terracotta: withTex(TX.leather, [1, 1], "#c0643a", 0.62, { ns: 1.0 }),
     pot: M("#b9714a", 0.85), soil: M("#2a1f17", 1),
     paper: M("#efe9dc", 0.9),
+    brick: withTex(TX.brick, [0.8333, 1.6667], "#ffffff", 0.92, { ns: 1.1 }),
   };
   const glow = M("#fff2cf", 0.4, { emissive: new THREE.Color("#ffc47a"), emissiveIntensity: 0 });
   // entorno para reflejos: una habitación de luz suave con ventanal y panel cálido
@@ -80,7 +81,7 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
   /* ---------- el local: establecimiento de restauración (planta A102) ---------- */
   const W = 16, D = 10.1, WH = 3.2, T = 0.25;
   const hw = W / 2, hd = D / 2;
-  mat.floor.color.set("#54453b");           // nogal oscuro
+  mat.floor.color.set("#8d6c52");           // nogal oscuro
   const floor = new THREE.Mesh(new THREE.BoxGeometry(W + T, 0.2, D + T), mat.floor);
   floor.position.y = -0.1; floor.receiveShadow = true; world.add(floor);
   const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 64), M("#cfcac1", 1));
@@ -100,7 +101,8 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
     const w = Math.abs(x1 - x0) + (z1 === z0 ? 0 : 0), d = Math.abs(z1 - z0); const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     const ww = Math.max(w, th), dd = Math.max(d, th);
     const g = new THREE.BoxGeometry(ww, h, dd); g.translate(0, h / 2, 0);
-    const m = new THREE.Mesh(g, mat.plaster); m.position.set(cx, 0, cz); m.castShadow = m.receiveShadow = true; m.scale.y = 0.001; m.visible = false;
+    { const uv = g.attributes.uv, nr = g.attributes.normal; for (let i = 0; i < uv.count; i++) { const nx = Math.abs(nr.getX(i)), ny = Math.abs(nr.getY(i)); let su, sv; if (nx > 0.5) { su = dd; sv = h; } else if (ny > 0.5) { su = ww; sv = dd; } else { su = ww; sv = h; } uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv); } uv.needsUpdate = true; }
+    const m = new THREE.Mesh(g, order <= 4 ? mat.brick : mat.plaster); m.position.set(cx, 0, cz); m.castShadow = m.receiveShadow = true; m.scale.y = 0.001; m.visible = false;
     m.userData = { order, h }; world.add(m); walls.push({ m, cx, cz, w: ww, d: dd });
   };
   // perímetro
@@ -168,7 +170,7 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
   const walnut = wood("#6d4a34"), walnutDark = wood("#4c321f");
   const green = fabric("#5d6b3b", [5, 5], 1.3), greenSeat = fabric("#66753f", [5, 5], 1.3);
   const greenStone = withTex(TX.marble, [1, 1], "#8aa889", 0.22, { ns: 1 });
-  const mustard = fabric("#d9a62e", [3, 3], 1.2), steel = M("#b9bdbf", 0.32, { metalness: 0.9 }), tableTop = M("#23282a", 0.18, { metalness: 0.2 });
+  const mustard = fabric("#d9a62e", [3, 3], 1.2), steel = M("#b9bdbf", 0.32, { metalness: 0.9 }), tableTop = withTex(TX.marble, [1, 1], "#46604a", 0.2, { ns: 1 });
   const orangeDisc = M("#e0873a", 0.6, { emissive: new THREE.Color("#ff9a3c"), emissiveIntensity: 0 });
   const lampPt = (g, x, y, z, k, color, r) => lamp(g, x, y, z, k, color, r);
 
@@ -192,7 +194,7 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
     for (let i = 0; i < 20; i++) { const a = r() * 6.28, h = 1.05 + r() * 0.75, rad = 0.12 + r() * 0.32; const lf = sph(0.12 + r() * 0.05, mat.leaf, Math.cos(a) * rad, h, Math.sin(a) * rad); lf.scale.set(1, 0.16, 1.5); lf.rotation.set((r() - 0.5) * 1.1, a, (r() - 0.5) * 0.9); g.add(lf); const st = cyl(0.008, h - 0.95, mat.oakDark, Math.cos(a) * rad * 0.5, (h + 0.95) / 2, Math.sin(a) * rad * 0.5, 5); g.add(st); }
     for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.2832 + 0.2, c = chair(mustard, mat.black); c.position.set(Math.cos(a) * 1.55, 0, Math.sin(a) * 1.55); c.rotation.y = -a - Math.PI / 2; g.add(c); }
     blob(g, 5.2, 5.2, 0, 0, 0.8); g.position.set(-1.16, 0, 0.7); add(g, 1.1, 1.7);
-    const pl = lamp(g, 0, 2.6, 0, 26, "#ffbb77", 0.1); shade(g, 0, 2.5, 0, 0.12, 0.34, 0.22); g.add(cyl(0.006, 0.9, mat.black, 0, 3.1, 0, 6)); }
+    const pl = lamp(g, 0, 2.6, 0, 26, "#ffbb77", 0.1); shade(g, 0, 2.5, 0, 0.12, 0.34, 0.22, "#161616"); g.add(cyl(0.006, 0.9, mat.black, 0, 3.1, 0, 6)); }
   // barra alta con taburetes amarillos y panel de lamas
   { const g = new THREE.Group(); g.add(rbox(0.96, 0.05, 5.1, 0.02, mat.black, 0, 1.08, 0), box(0.8, 1.05, 4.9, walnutDark, 0, 0.52, 0), box(0.05, 0.05, 5.0, mat.brass, 0.46, 0.22, 0));
     for (let i = 0; i < 5; i++) { const sw = stool(mustard), se = stool(mustard); sw.position.set(-0.8, 0.1, -2.0 + i * 1.0); se.position.set(0.8, 0.1, -2.0 + i * 1.0); sw.scale.y = se.scale.y = 1.12; g.add(sw, se); }
@@ -204,6 +206,7 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
     const sector = (R1, R2, h, mt) => { const s = new THREE.Shape(); s.absarc(cx0, cy0, R2, -Math.PI / 2, 0, false); s.absarc(cx0, cy0, R1, 0, -Math.PI / 2, true); const e = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 40 }); e.rotateX(-Math.PI / 2); return new THREE.Mesh(e, mt); };
     g.add(sector(2.4, 3.1, 1.0, walnutDark)); const top = sector(2.36, 3.16, 0.05, greenStone); top.position.y = 1.0; g.add(top);
     const front = sector(3.1, 3.13, 0.9, walnut); g.add(front);
+    const led = sector(3.05, 3.13, 0.03, new THREE.MeshStandardMaterial({ color: "#ffe2b0", emissive: new THREE.Color("#ffb56b"), emissiveIntensity: 0 })); led.position.y = 0.96; led.userData.noShadow = true; g.add(led); lamps.push({ l: null, m: led, k: 1, ei: 2.4 });
     // isla
     g.add(box(1.8, 1.0, 0.97, walnutDark, -2.66, 0.5, -2.48), rbox(1.9, 0.05, 1.07, 0.02, greenStone, -2.66, 1.02, -2.48));
     blob(g, 8, 8, 0, 0, 0.0); add(g, 1.2, 1.9); }
@@ -216,24 +219,27 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
   { const g = new THREE.Group(); g.add(box(1.3, 0.9, 0.7, steel, 0, 0.45, 0), new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.5, 0.6), new THREE.MeshStandardMaterial({ color: "#9fc3d6", transparent: true, opacity: 0.5, roughness: 0.05 })).translateY(1.15)); g.position.set(-3.85, 0, -4.7); add(g, 1.6, 2.2); }
   // cocina: equipos de acero
   { const g = new THREE.Group(); g.add(box(1.9, 0.9, 0.7, steel, 0, 0.45, 0), box(1.7, 1.9, 0.7, steel, 2.0, 0.95, 0), box(1.7, 1.9, 0.7, steel, 3.4, 0.95, 0), box(2.2, 0.9, 0.8, steel, 1.0, 0.45, 1.6)); g.position.set(-7.4, 0, -4.7); add(g, 1.6, 2.2); }
+  { const g = new THREE.Group(); [[3.0, 0.6], [3.0, 2.2], [3.0, 3.8]].forEach(([x, z]) => { g.add(cyl(0.006, 0.8, mat.black, x, 2.8, z, 6)); shade(g, x, 2.38, z, 0.12, 0.3, 0.22, "#161616"); }); [[4.2, -2.4], [1.5, -2.4]].forEach(([x, z]) => { g.add(cyl(0.006, 0.8, mat.black, x, 2.8, z, 6)); shade(g, x, 2.38, z, 0.14, 0.36, 0.25, "#161616"); }); add(g, 1.9, 2.3, 0); }
   // pilares blancos y puerta de cristal
-  [[-4.62, 2.95], [0.25, 4.85], [-4.62, 4.85]].forEach(([x, z], i) => { const g = new THREE.Group(); g.add(rbox(0.45, WH, 0.45, 0.02, mat.plaster, 0, WH / 2, 0)); g.position.set(x, 0, z); add(g, 0.4, 0.9, 0); });
-  // focos naranjas de pared (M13) sobre banquetas
-  const discs = [];
-  [[2.6, -4.93, 0], [4.6, -4.93, 0], [6.3, -4.93, 0], [7.93, -2.2, 1], [7.93, 0.1, 1], [7.93, 2.4, 1]].forEach(([x, z, side], i) => { const g = new THREE.Group(); const d = cyl(0.26, 0.05, orangeDisc, 0, 0, 0, 36); d.rotation.x = side ? 0 : Math.PI / 2; d.rotation.z = side ? Math.PI / 2 : 0; d.position.set(x, 1.85, z); d.userData.noShadow = true; g.add(d); lamps.push({ l: null, m: d, k: 1, ei: 2.8 }); add(g, 2.3 + i * 0.04, 2.9 + i * 0.04, 1); });
+  [[-4.62, 2.95], [0.25, 4.85], [-4.62, 4.85]].forEach(([x, z], i) => { const g = new THREE.Group(); g.add(rbox(0.45, WH, 0.45, 0.02, mat.brick, 0, WH / 2, 0)); g.position.set(x, 0, z); add(g, 0.4, 0.9, 0); });
+  // apliques de pared: disco de madera con lámpara negra, y círculo de musgo con halo
+  [[2.7, -4.93, 0], [6.3, -4.93, 0], [7.93, -2.2, 1], [7.93, 0.1, 1], [7.93, 2.4, 1]].forEach(([x, z, side], i) => { const g = new THREE.Group(); const d = cyl(0.3, 0.04, walnut, 0, 0, 0, 40); const lampG = new THREE.Group(); const sh = cyl(0.07, 0.14, mat.black, 0, 0, 0, 20, 0.04); const gl = sph(0.045, glow.clone(), 0, -0.1, 0); gl.userData.noShadow = true; lampG.add(sh, gl); lamps.push({ l: null, m: gl, k: 1, ei: 2.6 });
+    if (side) { d.rotation.z = Math.PI / 2; d.position.set(x, 1.85, z); lampG.position.set(x - 0.12, 1.9, z); } else { d.rotation.x = Math.PI / 2; d.position.set(x, 1.85, z); lampG.position.set(x, 1.9, z + 0.12); }
+    d.userData.noShadow = true; g.add(d, lampG); add(g, 2.3 + i * 0.04, 2.9 + i * 0.04, 1); });
+  { const g = new THREE.Group(); const mossM = withTex(TX.leather, [1, 1], "#4d6b34", 0.95, { ns: 1.6 }); const disc = cyl(0.85, 0.05, mossM, 0, 0, 0, 48); disc.rotation.x = Math.PI / 2; disc.position.set(4.5, 1.7, -4.97); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.02, 8, 64), new THREE.MeshStandardMaterial({ color: "#ffe2b0", emissive: new THREE.Color("#ffb56b"), emissiveIntensity: 0 })); ring.position.set(4.5, 1.7, -4.94); lamps.push({ l: null, m: ring, k: 1, ei: 3 }); ring.userData.noShadow = true; g.add(disc, ring); add(g, 2.5, 3.0, 1); }
   // luces puntuales: banquetas este, entrada y barra alta
   { const g = new THREE.Group(); lamp(g, 6.4, 2.3, 0.2, 22, "#ffb56b", 0.01); lamp(g, -1.2, 2.4, 3.6, 16, "#ffc88a", 0.01); lamp(g, 3.0, 2.4, 2.2, 18, "#ffb56b", 0.01); lamp(g, -1.2, 2.2, -3.4, 14, "#ffb56b", 0.01); lamp(g, 4.0, 2.2, -3.4, 12, "#ffb56b", 0.01); add(g, 2.3, 2.6, 0); }
 
   // marcos de proyecto en el tabique (cara este), con paspartú
   const frameMeshes = [];
-  const FZ = [-4.2, -3.3, -2.4, 0.55, 1.45, 2.35];
+  const FZ = [-4.4, -3.3, -2.2, 0.6, 1.8];
   frames.forEach((f, i) => {
-    const z = FZ[i % FZ.length], y = 1.6, w = 0.78, h = 1.02;
+    const z = FZ[i % FZ.length], y = 1.55, w = 1.0, h = 0.72;
     const g = new THREE.Group();
     g.add(rbox(0.07, h + 0.1, w + 0.1, 0.015, M("#141414", 0.45), 0, 0, 0));
     const mp = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.02, h - 0.02), mat.paper); mp.rotation.y = Math.PI / 2; mp.position.x = 0.037; g.add(mp);
     const tex = new THREE.CanvasTexture(f.canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxA; frameTex.push(tex);
-    const art = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.78, h * 0.78), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, emissive: new THREE.Color("#ffffff"), emissiveMap: tex, emissiveIntensity: 0.0 }));
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.82, h * 0.82), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, emissive: new THREE.Color("#ffffff"), emissiveMap: tex, emissiveIntensity: 0.0 }));
     art.rotation.y = Math.PI / 2; art.position.x = 0.04; art.userData.frame = f.id; g.add(art);
     g.position.set(-4.65 + 0.125 + 0.05, y, z);
     const outer = new THREE.Group(); outer.add(g);
@@ -244,7 +250,7 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
   const KF = [
     { p: [0, 23, 0.9], t: [0, 0, 0], f: 38, sun: 1.60, hemi: 1.12, sunC: "#fff3e2", sunP: [8, 14, 6], bg: "#dedad3", gr: "#cfcac1", lamps: 0, moon: 0, env: 0.9 },
     { p: [14, 12.5, 16], t: [0, 0.4, 0], f: 42, sun: 2.72, hemi: 0.90, sunC: "#fff1dc", sunP: [9, 13, 7], bg: "#dedad3", gr: "#cfcac1", lamps: 0, moon: 0, env: 0.9 },
-    { p: [-1.0, 1.7, 4.3], t: [2.5, 0.9, -1.0], f: 56, sun: 2.24, hemi: 1.01, sunC: "#ffe8c8", sunP: [6, 12, 9], bg: "#dedad3", gr: "#cfcac1", lamps: 0.18, moon: 0, env: 0.75 },
+    { p: [-2.0, 1.7, 3.5], t: [4.5, 1.0, -2.8], f: 56, sun: 2.24, hemi: 1.01, sunC: "#ffe8c8", sunP: [6, 12, 9], bg: "#dedad3", gr: "#cfcac1", lamps: 0.18, moon: 0, env: 0.75 },
     { p: [1.4, 1.7, -0.6], t: [-1.6, 1.15, -4.6], f: 56, sun: 1.76, hemi: 0.86, sunC: "#ffd9a8", sunP: [2, 10, 12], bg: "#d9d1c3", gr: "#c9c2b6", lamps: 0.4, moon: 0, env: 0.65 },
     { p: [1.2, 1.7, -1.8], t: [-4.5, 1.5, -0.2], f: 58, sun: 1.12, hemi: 0.70, sunC: "#ffc58a", sunP: [-2, 8, 14], bg: "#cfc4b3", gr: "#bcb4a6", lamps: 0.65, moon: 0, env: 0.55 },
     { p: [-3.4, 1.55, 4.2], t: [6.0, 1.6, -2.2], f: 56, sun: 0.20, hemi: 0.21, sunC: "#7d9bd0", sunP: [-8, 6, 12], bg: "#0f1317", gr: "#0b0d10", lamps: 1, moon: 1, env: 0.14 },
