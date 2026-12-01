@@ -160,12 +160,12 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
       if (/^Muro/.test(n)) { m.material = mWall.clone(); mapUV(m); isWall = true; }
       else if (/^Suelo/.test(n)) { m.material = mFloor; mapUV(m); }
       else if (/^Mobles/.test(n)) { m.material = mCab; mapUV(m, { worktop: true }); key = "cab"; a = 1.2; b = 1.8; drop = 3.2; }
-      else if (/Seating/.test(n)) { m.material = mSeat; key = "ch" + chair; a = 2.6 + chair * 0.1; b = 3.1 + chair * 0.1; drop = 3.8; chair++; }
-      else if (/pendant/i.test(n)) { m.material = mPend; key = "pend"; a = 2.7; b = 3.2; drop = 4; sel.pend = m; }
-      else if (/Foco/.test(n)) { m.material = mStrip; key = "foco"; a = 2.2; b = 2.7; drop = 1.2; sel.foco = (sel.foco || []).concat(m); m.castShadow = false; }
+      else if (/Seating/.test(n)) { m.material = mSeat; key = "ch" + chair; a = 2.0 + chair * 0.08; b = 2.55 + chair * 0.08; drop = 3.8; chair++; }
+      else if (/pendant/i.test(n)) { m.material = mPend; key = "pend"; a = 2.1; b = 2.6; drop = 4; sel.pend = m; }
+      else if (/Foco/.test(n)) { m.material = mStrip; key = "foco"; a = 1.9; b = 2.4; drop = 1.2; sel.foco = (sel.foco || []).concat(m); m.castShadow = false; }
       else if (/Puerta/.test(n)) { m.material = mDoor; key = "door"; a = 1.35; b = 1.8; drop = 0; }
       else if (/Windows/.test(n)) { m.material = glassMat; key = "win"; a = 1.35; b = 1.8; drop = 0; }
-      else if (/Simon|Schuko|Electrical|Mechanism|Single_Pole/.test(n)) { m.material = mWhite; key = "elec"; a = 3.3; b = 3.6; drop = 0.4; }
+      else if (/Simon|Schuko|Electrical|Mechanism|Single_Pole/.test(n)) { m.material = mWhite; key = "elec"; a = 2.2; b = 2.5; drop = 0.4; }
       else { m.material = /Coffee|hood|HAFELE|SENSE|OVEN|Hob|sink|Taps|s510/i.test(n) ? mSteel : mSteel; key = "app"; a = 1.4; b = 2.0; drop = 3; }
       if (isWall) {
         const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0); m.material.clippingPlanes = [plane]; m.material.clipShadows = true; m.visible = false;
