@@ -1,252 +1,138 @@
 <!doctype html>
-<!-- type: service (diseño de interiores y dirección de obra)
-     deal: hero statement, palette putty-black-teal, type Schibsted Grotesk, nav nav-split, close close-type,
-           footer footer-dark, rhythm surface-pairs, buttons solid, mark initial, grounds none (kind other)
-     moments: word-highlight (#idea). photo-chapters pendiente de las fotografías de la clienta. -->
-<html lang="es" data-type="service" data-radius="soft" data-buttons="solid" data-motion>
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nombre Apellido: interiorismo y dirección de obra para viviendas, locales y oficinas</title>
-<meta name="description" content="Diseño del espacio y dirección de la obra hasta la entrega de llaves, con una sola responsable de plazos, costes y detalle.">
+<title>Nombre Apellido: interiorismo y dirección de obra</title>
+<meta name="description" content="Diseño el espacio y dirijo la obra hasta la entrega de llaves. Un piso que se dibuja, se construye, se amuebla y se enciende mientras haces scroll.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Nombre Apellido: interiorismo y dirección de obra">
-<meta property="og:description" content="Diseño del espacio y dirección de la obra hasta la entrega de llaves.">
+<meta property="og:description" content="Del plano a la llave, con una sola responsable de plazos, costes y detalle.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#dedad3">
-<meta name="site-kind" content="other">
-<meta name="page-type" content="service">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/ui/cards.css">
-<link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<link rel="stylesheet" href="assets/icons/icon.css">
-<style>
-:root {
-  --p-bg: #dedad3; --p-surface: #d3cec6; --p-ink: #0a0a0a; --p-muted: #55514c;
-  --p-accent: #256f82; --p-accent-ink: #ffffff; --p-action: #256f82; --p-action-ink: #ffffff;
-  --p-inv-bg: #0a0a0a; --p-inv-surface: #151515; --p-inv-ink: #dedad3; --p-inv-muted: #84827e;
-  --p-inv-accent: #256f82; --p-inv-accent-ink: #ffffff; --p-inv-action: #256f82; --p-inv-action-ink: #ffffff;
-  --font-display: "Schibsted Grotesk", system-ui, sans-serif;
-  --font-text: "Schibsted Grotesk", system-ui, sans-serif;
-  --display-weight: 400;
-  --display-tracking: -0.035em;
-  --display-tracking-xl: -0.042em;
-  --ly-scale: 0.98;
-}
-</style>
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="assets/backgrounds/backgrounds.js"></script>
-<link rel="modulepreload" href="assets/moments/moments.js">
-<link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
-<style>
-  .tile__media { background: var(--surface); }
-  .tile { cursor: pointer; text-align: left; }
-  button.tile { border: 0; background: none; padding: 0; font: inherit; color: inherit; }
-  ::selection { background: var(--p-accent); color: var(--p-accent-ink); }
-  html { accent-color: var(--p-accent); caret-color: var(--p-accent); }
-  .rows__value { font-variant-numeric: tabular-nums; }
-
-  /* Detalle de proyecto: diálogo nativo; en móvil, hoja inferior arrastrable */
-  .project-dialog {
-    width: min(1100px, 94vw); max-height: 92dvh; padding: 0; border: 0; border-radius: 16px;
-    background: var(--p-bg); color: var(--p-ink); overflow: auto; overscroll-behavior: contain;
-    opacity: 0; transform: translateY(12px) scale(.98);
-    transition: opacity 220ms cubic-bezier(.23,1,.32,1), transform 220ms cubic-bezier(.23,1,.32,1), overlay 220ms allow-discrete, display 220ms allow-discrete;
-  }
-  .project-dialog[open] { opacity: 1; transform: none; }
-  @starting-style { .project-dialog[open] { opacity: 0; transform: translateY(12px) scale(.98); } }
-  .project-dialog:not([open]) { transition-duration: 160ms; }
-  .project-dialog::backdrop { background: rgb(10 10 10 / 0); transition: background-color 220ms cubic-bezier(.23,1,.32,1), overlay 220ms allow-discrete, display 220ms allow-discrete; }
-  .project-dialog[open]::backdrop { background: rgb(10 10 10 / .55); }
-  @starting-style { .project-dialog[open]::backdrop { background: rgb(10 10 10 / 0); } }
-  .pd-handle { display: none; }
-  .pd-close { float: right; margin: 16px 16px 0 0; position: sticky; top: 16px; z-index: 2; }
-  .pd-body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 48px; padding: 48px; clear: both; }
-  .pd-gallery { display: grid; gap: 16px; min-width: 0; }
-  .pd-ph { width: 100%; aspect-ratio: 4 / 3; background: var(--p-surface); border-radius: 10px; }
-  .pd-info { min-width: 0; display: grid; gap: 16px; align-content: start; }
-  .pd-info h3 { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.1; overflow-wrap: break-word; }
-  .pd-info p { overflow-wrap: anywhere; }
-  .pd-facts { display: grid; gap: 12px; margin: 16px 0 0; }
-  .pd-facts > div { display: flex; justify-content: space-between; gap: 16px; padding-top: 12px; border-top: 1px solid rgb(10 10 10 / .18); }
-  .pd-facts dt { color: var(--p-muted); flex: none; }
-  .pd-facts dd { margin: 0; text-align: right; min-width: 0; overflow-wrap: anywhere; }
-  @media (max-width: 800px) { .pd-body { grid-template-columns: 1fr; padding: 24px; gap: 24px; } }
-  @media (max-width: 640px) {
-    .project-dialog {
-      width: 100%; max-width: none; max-height: 92dvh; margin: auto 0 0; border-radius: 16px 16px 0 0;
-      transform: translateY(100%); opacity: 1; padding-bottom: env(safe-area-inset-bottom);
-      transition: transform 450ms cubic-bezier(.32,.72,0,1), overlay 450ms allow-discrete, display 450ms allow-discrete;
-    }
-    .project-dialog[open] { transform: none; }
-    @starting-style { .project-dialog[open] { transform: translateY(100%); opacity: 1; } }
-    .project-dialog:not([open]) { transition-duration: 250ms; }
-    .project-dialog[data-dragging] { transition: none; }
-    .project-dialog[data-snapping] { transition: transform 300ms cubic-bezier(.32,.72,0,1); }
-    .pd-handle { display: grid; place-items: center; position: sticky; top: 0; z-index: 3; height: 28px; background: var(--p-bg); touch-action: none; cursor: grab; }
-    .pd-handle span { width: 40px; height: 4px; border-radius: 2px; background: var(--p-muted); opacity: .5; }
-    .pd-close { float: none; display: block; margin: 0 16px 0 auto; top: 34px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .project-dialog, .project-dialog::backdrop { transition-duration: 1ms; transform: none; }
-  }
-</style>
+<link rel="modulepreload" href="assets/vendor/three.module.min.js">
+<link rel="modulepreload" href="assets/vendor/three.core.min.js">
+<link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-tone="light">
 
-<header class="nav nav--split">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">Saltar al contenido</a>
-    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">N</span>Nombre Apellido</a>
-    <nav class="nav__links" aria-label="Principal">
-      <div class="nav__item"><a class="nav__link" href="#proyectos">Proyectos</a></div>
-      <div class="nav__item"><a class="nav__link" href="#servicios">Servicios</a></div>
-      <div class="nav__item"><a class="nav__link" href="#estudio">Estudio</a></div>
-    </nav>
-    <div class="nav__actions">
-      <a class="btn btn--primary" href="#contacto">Contacto</a>
-    </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menú">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </button>
-  </div>
+<canvas id="world" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="bar__logo" href="#plano"><span class="mark" aria-hidden="true">N</span>Nombre Apellido</a>
+  <nav class="bar__nav" aria-label="Principal">
+    <a href="#proyectos" data-go="4">Proyectos</a>
+    <a href="#servicios" data-go="1">Servicios</a>
+    <a href="#estudio" data-go="5">Estudio</a>
+  </nav>
+  <a class="btn" href="#contacto" data-go="6">Contacto</a>
 </header>
 
-<main id="top">
+<ol class="rail" aria-label="Capítulos" id="rail"></ol>
 
-  <section class="hero hero--statement" data-enter aria-labelledby="hero-h">
-    <div class="wrap"><div class="hero-text hero__in">
-      <div>
-        <h1 id="hero-h">Interiorismo y dirección de obra para viviendas, locales y oficinas</h1>
-        <p class="hero__lead">Diseño el espacio y dirijo la obra hasta la entrega de llaves, con una sola responsable de plazos, costes y detalle.</p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href="#contacto">Contar mi proyecto</a>
-          <a class="btn btn--secondary" href="#proyectos">Ver proyectos</a>
-        </div>
+<main>
+  <section class="ch" id="plano" data-ch="0" data-tone="light" aria-labelledby="h-plano">
+    <div class="ch__in" data-side="left">
+      <div class="card card--hero">
+        <h1 id="h-plano">Interiorismo y dirección de obra para viviendas, locales y oficinas</h1>
+        <p class="lead">Diseño el espacio y dirijo la obra hasta la entrega de llaves, con una sola responsable de plazos, costes y detalle.</p>
+        <div class="row"><a class="btn btn--solid" href="#contacto" data-go="6">Contar mi proyecto</a><a class="btn btn--line" href="#servicios" data-go="1">Ver cómo trabajo</a></div>
+        <dl class="facts" data-assumed>
+          <div><dt>Obras entregadas</dt><dd>+40</dd></div>
+          <div><dt>Años de oficio</dt><dd>12</dd></div>
+          <div><dt>Visita de obra</dt><dd>1 por semana</dd></div>
+        </dl>
       </div>
-      <dl class="hero__facts" data-assumed>
-        <div><dt>Obras entregadas</dt><dd>+40</dd></div>
-        <div><dt>Años de oficio</dt><dd>12</dd></div>
-        <div><dt>Visitas de obra</dt><dd>1 por semana</dd></div>
-        <div><dt>Responsable</dt><dd>1 persona</dd></div>
-      </dl>
-    </div></div>
+      <p class="hint" aria-hidden="true"><span></span>Baja para construirlo</p>
+    </div>
   </section>
 
-  <section class="section g2" id="proyectos" aria-labelledby="proyectos-h">
-    <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="proyectos-h">Proyectos recientes. <span class="muted">Obra terminada, de la planta a la llave.</span></h2>
-        </div>
-        <div class="grid" id="projects-a"></div>
-      </div>
-      <div class="group">
-        <div class="grid" id="projects-b"></div>
+  <section class="ch" id="servicios" data-ch="1" data-tone="light" aria-labelledby="h-obra">
+    <div class="ch__in" data-side="left">
+      <div class="card">
+        <p class="tag">Dirección de obra</p>
+        <h2 id="h-obra">Del plano a los muros, sin cambiar de manos.</h2>
+        <p>Coordino gremios, plazos y costes con una visita semanal, para resolver los imprevistos antes de que cuesten dinero.</p>
+        <p class="value">Visita semanal</p>
       </div>
     </div>
   </section>
 
-  <section class="section ground-surface" id="servicios" aria-labelledby="servicios-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="servicios-h">Del plano a la llave. <span class="muted">Una sola persona responde de todo el proceso.</span></h2>
-      </div>
-      <div class="grid grid--top fill">
-        <ul class="rows span-7" data-assumed>
-        <li><span class="rows__name">Diseño del espacio</span><p>Estudio del local o la vivienda, distribución, materiales y paleta, con planos y renders para decidir con claridad.</p><span class="rows__value">Planos y renders</span></li>
-        <li><span class="rows__name">Proyecto de ejecución</span><p>Documentación técnica, mediciones y presupuesto, con selección de proveedores y oficios.</p><span class="rows__value">Presupuesto cerrado</span></li>
-        <li><span class="rows__name">Dirección de obra</span><p>Coordinación de gremios, control de plazos y costes y visitas semanales para resolver imprevistos a tiempo.</p><span class="rows__value">Visita semanal</span></li>
-        <li><span class="rows__name">Estilismo y entrega</span><p>Mobiliario, iluminación, textiles y piezas a medida. El espacio se entrega listo para vivirlo o abrirlo.</p><span class="rows__value">Llave en mano</span></li>
-        </ul>
-        <div class="frame frame--fill span-5 start-8" role="img" aria-label="Plano de una vivienda dibujado a línea">
-          <svg viewBox="0 0 400 320" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
-            <path d="M30 30h340v260H30z"/><path d="M30 150h150M180 30v120M180 210v80M260 30v110h110M260 140v70h110"/>
-            <path d="M120 150a28 28 0 0 0-28-28" stroke-width="1.5"/><path d="M180 180a26 26 0 0 1 26 26" stroke-width="1.5"/><path d="M260 90a22 22 0 0 1 22 22" stroke-width="1.5"/>
-            <path d="M70 250h60M230 262h110" stroke-width="6" opacity=".35"/>
-          </svg>
-        </div>
+  <section class="ch" data-ch="2" data-tone="light" aria-labelledby="h-diseno">
+    <div class="ch__in" data-side="right">
+      <div class="card">
+        <p class="tag">Diseño y proyecto de ejecución</p>
+        <h2 id="h-diseno">El espacio se dibuja antes de pedirse.</h2>
+        <p>Distribución, materiales y paleta con planos y renders, y un presupuesto cerrado con proveedores y oficios elegidos.</p>
+        <p class="value">Presupuesto cerrado</p>
       </div>
     </div>
   </section>
 
-  <section class="section" id="idea" data-moment="word-highlight" aria-label="Cómo trabajo">
-    <div class="wrap">
-      <p class="t-lead">Un buen espacio se nota en lo que no se ve: la coordinación, los plazos que se cumplen y cada gremio entrando en su momento. Por eso diseño y dirijo la obra yo misma, para que lo que se dibuja sea lo que se construye.</p>
-    </div>
-  </section>
-
-  <section class="section" id="estudio" aria-labelledby="estudio-h">
-    <div class="wrap">
-      <div class="grid grid--top fill">
-        <div class="span-6 stack-4">
-          <h2 id="estudio-h">Diseñadora de interiores y directora de obra.</h2>
-          <p class="t-lead measure">Trabajo con un equipo pequeño y de confianza para que cada proyecto tenga una mirada propia y un seguimiento cercano, de la primera reunión a la última visita de remate.</p>
-          <p class="measure">Me gustan los espacios tranquilos, los materiales honestos y las obras que terminan cuando se dijo.</p>
-          <dl class="pd-facts" data-assumed>
-            <div><dt>Formación</dt><dd>Interiorismo y dirección de obra</dd></div>
-            <div><dt>Equipo</dt><dd>Gremios de confianza</dd></div>
-            <div><dt>Alcance</dt><dd>Vivienda, hostelería, oficinas y comercio</dd></div>
-          </dl>
-        </div>
-        <div class="frame frame--photo frame--fill span-6 start-7" role="img" aria-label="Retrato de la diseñadora (pendiente de fotografía)"></div>
+  <section class="ch" data-ch="3" data-tone="light" aria-labelledby="h-estilismo">
+    <div class="ch__in" data-side="left">
+      <div class="card">
+        <p class="tag">Estilismo y entrega</p>
+        <h2 id="h-estilismo">Luz, textiles y piezas a medida hasta el último detalle.</h2>
+        <p>Mobiliario, iluminación y remates. El espacio se entrega listo para vivirlo o abrirlo.</p>
+        <p class="value">Llave en mano</p>
       </div>
     </div>
   </section>
 
+  <section class="ch ch--gallery" id="proyectos" data-ch="4" data-tone="light" aria-labelledby="h-proyectos">
+    <div class="ch__in" data-side="right">
+      <div class="card card--list">
+        <p class="tag">Proyectos recientes</p>
+        <h2 id="h-proyectos">Obra terminada, de la planta a la llave.</h2>
+        <ul class="plist" id="plist"></ul>
+        <p class="note">Las imágenes del muro son ilustraciones. Las fotografías reales llegarán con cada proyecto.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="estudio" data-ch="5" data-tone="dark" aria-labelledby="h-estudio">
+    <div class="ch__in" data-side="left">
+      <div class="card">
+        <p class="tag">Estudio</p>
+        <h2 id="h-estudio">Un buen espacio se nota en lo que no se ve.</h2>
+        <p>La coordinación, los plazos que se cumplen y cada gremio entrando en su momento. Por eso diseño y dirijo la obra yo misma, para que lo que se dibuja sea lo que se construye.</p>
+        <p>Trabajo con un equipo pequeño y de confianza, de la primera reunión a la última visita de remate.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch ch--last" id="contacto" data-ch="6" data-tone="dark" aria-labelledby="h-contacto">
+    <div class="ch__in" data-side="center">
+      <div class="card card--close">
+        <h2 id="h-contacto">Cuéntame tu proyecto</h2>
+        <p>Te respondo para fijar una primera reunión y ver el espacio.</p>
+        <a class="btn btn--solid btn--xl" href="mailto:hola@nombre-apellido.example">Escribir un correo</a>
+        <footer class="foot"><span>&copy; 2026 Nombre Apellido</span><a href="#plano" data-go="0">Volver al plano</a></footer>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer class="footer closing footer--dark ground-inverse" id="contacto" aria-labelledby="close-h">
-  <div class="wrap">
-    <div class="closing__cta close--type">
-      <div class="section-head">
-        <h2 id="close-h">Cuéntame tu proyecto</h2>
-        <p>Te respondo para fijar una primera reunión y ver el espacio.</p>
-      </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="mailto:hola@nombre-apellido.example">Escribir un correo</a>
-    </div>
-    <div class="closing__links">
-      <div class="grid">
-        <div class="span-6 stack-4">
-          <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">N</span>Nombre Apellido</a>
-          <p class="footer__lede">Interiorismo y dirección de obra de interiores.</p>
-        </div>
-        <div class="span-2 footer__col"><h3>Trabajo</h3><ul><li><a href="#proyectos">Proyectos</a></li><li><a href="#servicios">Servicios</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Estudio</h3><ul><li><a href="#estudio">Sobre mí</a></li><li><a href="#idea">Cómo trabajo</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Contacto</h3><ul><li><a class="example" href="mailto:hola@nombre-apellido.example">Correo</a></li></ul></div>
-      </div>
-      <div class="footer__legal">
-        <span>&copy; 2026 Nombre Apellido</span>
-      </div>
-    </div>
-  </div>
-</footer>
-
-<dialog class="project-dialog" id="project-dialog" aria-labelledby="pd-title">
-  <div class="pd-handle" id="pd-handle" aria-hidden="true"><span></span></div>
-  <button class="btn btn--secondary btn--sm pd-close" type="button" id="pd-close">Cerrar</button>
-  <div class="pd-body">
-    <div class="pd-gallery" id="pd-gallery"></div>
-    <div class="pd-info">
-      <p class="t-label muted" id="pd-meta"></p>
+<dialog class="pd" id="pd" aria-labelledby="pd-title">
+  <div class="pd__handle" id="pd-handle" aria-hidden="true"><span></span></div>
+  <button class="btn btn--line pd__close" type="button" id="pd-close">Cerrar</button>
+  <div class="pd__body">
+    <div class="pd__gallery" id="pd-gallery"></div>
+    <div class="pd__info">
+      <p class="tag" id="pd-meta"></p>
       <h3 id="pd-title"></h3>
       <p id="pd-desc"></p>
-      <dl class="pd-facts" id="pd-facts"></dl>
+      <dl class="facts facts--col" id="pd-facts"></dl>
     </div>
   </div>
 </dialog>
 
-<script type="module" src="assets/system.js"></script>
-<script type="module" src="assets/motion/motion.js"></script>
-<script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="assets/moments/moments.js"></script>
-<script src="script.js"></script>
+<script src="scroll-conductor.js"></script>
+<script type="module" src="main.js"></script>
 </body>
 </html>

@@ -6,3 +6,6 @@ Tono: sereno, directo, sin adjetivos huecos.
 Nombre, contacto, cifras del hero (+40 obras, 12 años), servicios, proyectos de ejemplo y textos del estudio.
 ## Pendiente de la clienta
 Fotografías de proyectos y retrato, nombre real, correo, dominio, redes.
+
+## Versión 3: scroll world
+Un único mundo Three.js (piso procedural) conducido por scroll nativo: plano → muros → mobiliario → galería → atardecer → vista cenital iluminada. Skills: scroll-world-storytelling y build-threejs-scroll-worlds (MengTo). La variante de oso95 exige generar vídeo con Higgsfield/Monid (créditos) y no se usó.
