@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estudio de Interiorismo — Diseño y dirección de obra</title>
+  <meta name="description" content="Diseño de interiores y dirección de proyectos de obra de interiorismo. Del concepto a la llave en mano.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Inicio">Nombre Apellido<span>Interiorismo</span></a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#proyectos">Proyectos</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#estudio">Estudio</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- PORTADA -->
+    <section class="hero">
+      <p class="eyebrow reveal">Diseño de interiores · Dirección de obra</p>
+      <h1 class="reveal">Espacios que se sienten bien <em>antes</em> de entender por qué.</h1>
+      <div class="hero-foot reveal">
+        <p>Proyecto, obra y detalle. Acompaño cada proyecto desde la primera idea hasta el último remate.</p>
+        <a class="btn" href="#proyectos">Ver proyectos</a>
+      </div>
+      <div class="ph ph-hero reveal" role="img" aria-label="Imagen principal del estudio (sustituir)">
+        <span>Imagen principal</span>
+      </div>
+    </section>
+
+    <!-- PROYECTOS -->
+    <section class="section" id="proyectos">
+      <div class="section-head reveal">
+        <h2>Proyectos</h2>
+        <p>Selección de obras recientes.</p>
+      </div>
+      <ul class="grid" id="projects"></ul>
+    </section>
+
+    <!-- SERVICIOS -->
+    <section class="section" id="servicios">
+      <div class="section-head reveal">
+        <h2>Servicios</h2>
+        <p>Una sola persona responsable de todo el proceso.</p>
+      </div>
+      <ol class="services">
+        <li class="reveal"><span class="num">01</span><h3>Concepto y diseño</h3><p>Estudio del espacio, moodboards, distribución, materiales y paleta. Planos y renders para decidir con claridad.</p></li>
+        <li class="reveal"><span class="num">02</span><h3>Proyecto ejecutivo</h3><p>Documentación técnica, mediciones, presupuesto y selección de proveedores y oficios.</p></li>
+        <li class="reveal"><span class="num">03</span><h3>Dirección de obra</h3><p>Coordinación de gremios, control de plazos y costes, visitas semanales y gestión de imprevistos.</p></li>
+        <li class="reveal"><span class="num">04</span><h3>Estilismo y entrega</h3><p>Mobiliario, iluminación, textiles y piezas a medida. Entrega llave en mano, lista para vivir.</p></li>
+      </ol>
+    </section>
+
+    <!-- ESTUDIO -->
+    <section class="section about" id="estudio">
+      <div class="ph ph-portrait reveal" role="img" aria-label="Retrato (sustituir)"><span>Retrato</span></div>
+      <div class="about-copy reveal">
+        <h2>El estudio</h2>
+        <p>Soy diseñadora de interiores y directora de proyectos de obra. Trabajo con un equipo pequeño y de confianza para que cada proyecto tenga una mirada única y un seguimiento cercano.</p>
+        <p>Creo en los espacios tranquilos, los materiales honestos y en que una buena obra se nota más en lo que no se ve: la coordinación, los plazos y el cuidado por el detalle.</p>
+        <dl class="facts">
+          <div><dt>Años de experiencia</dt><dd>00</dd></div>
+          <div><dt>Proyectos entregados</dt><dd>00</dd></div>
+          <div><dt>Ciudad</dt><dd>Ciudad, País</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section class="section contact" id="contacto">
+      <h2 class="reveal">¿Hablamos de tu proyecto?</h2>
+      <a class="mail reveal" href="mailto:hola@tudominio.com">hola@tudominio.com</a>
+      <p class="reveal"><a href="https://instagram.com/" rel="noopener">Instagram</a> · <a href="tel:+34000000000">+34 000 000 000</a></p>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <span>© <span id="year"></span> Nombre Apellido Interiorismo</span>
+    <a href="#top">Volver arriba</a>
+  </footer>
+
+  <!-- DETALLE DE PROYECTO -->
+  <dialog class="project-dialog" id="project-dialog" aria-labelledby="pd-title">
+    <button class="close" type="button" aria-label="Cerrar" id="pd-close">Cerrar</button>
+    <div class="pd-body">
+      <div class="pd-gallery" id="pd-gallery"></div>
+      <div class="pd-info">
+        <p class="eyebrow" id="pd-meta"></p>
+        <h3 id="pd-title"></h3>
+        <p id="pd-desc"></p>
+        <dl class="facts" id="pd-facts"></dl>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
