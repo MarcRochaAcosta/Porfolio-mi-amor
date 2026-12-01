@@ -40,44 +40,101 @@ function visual(project, i, label) {
 
 /* ===== Render del grid ===== */
 const list = $("#projects");
-PROJECTS.forEach((p, i) => {
-  const li = el("li", "card reveal");
-  li.style.setProperty("--d", `${(i % 3) * 60}ms`);
-  li.innerHTML = `
-    <button type="button" data-id="${esc(p.id)}" aria-haspopup="dialog">
-      <div class="frame">${visual(p, 0, "Foto")}</div>
-      <h3>${esc(p.title)}</h3>
-      <p class="meta">${esc(p.type)} · ${esc(p.place)} · ${p.year}</p>
-    </button>`;
-  list.appendChild(li);
-});
+let current = PROJECTS;
+
+function render(projects) {
+  current = projects;
+  list.innerHTML = "";
+  if (!projects.length) {
+    list.appendChild(el("li", "empty", "Próximamente: estamos preparando los primeros proyectos."));
+    return;
+  }
+  projects.forEach((p, i) => {
+    const li = el("li", "card");
+    li.innerHTML = `
+      <button type="button" data-i="${i}" aria-haspopup="dialog">
+        <div class="frame">${visual(p, 0, "Foto")}</div>
+        <h3>${esc(p.title)}</h3>
+        <p class="meta">${esc(p.type)} · ${esc(p.place)} · ${esc(p.year)}</p>
+      </button>`;
+    list.appendChild(li);
+  });
+}
+render(PROJECTS);
 
 /* ===== Diálogo de proyecto ===== */
 const dlg = $("#project-dialog");
-function openProject(id) {
-  const p = PROJECTS.find((x) => x.id === id);
+function openProject(i) {
+  const p = current[i];
   if (!p) return;
   $("#pd-meta").textContent = `${p.type} · ${p.place} · ${p.year}`;
   $("#pd-title").textContent = p.title;
   $("#pd-desc").textContent = p.desc;
-  $("#pd-facts").innerHTML = p.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
-  $("#pd-gallery").innerHTML = [0, 1, 2].map((i) => visual(p, i, `Foto ${i + 1}`)).join("");
+  $("#pd-facts").innerHTML = (p.facts || []).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+  $("#pd-gallery").innerHTML = [0, 1, 2].map((n) => visual(p, n, `Foto ${n + 1}`)).join("");
+  dlg.style.transform = "";
   dlg.showModal();
   dlg.scrollTop = 0;
 }
 list.addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-id]");
-  if (b) openProject(b.dataset.id);
+  const b = e.target.closest("button[data-i]");
+  if (b) openProject(+b.dataset.i);
 });
 $("#pd-close").addEventListener("click", () => dlg.close());
 dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); // clic en el fondo
 
-/* ===== Reveal al hacer scroll (una sola vez) ===== */
-document.querySelectorAll(".hero .reveal").forEach((n, i) => n.style.setProperty("--d", `${i * 70}ms`));
-document.querySelectorAll(".services .reveal").forEach((n, i) => n.style.setProperty("--d", `${i * 60}ms`));
-const io = new IntersectionObserver((entries) => {
-  entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
-}, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-document.querySelectorAll(".reveal").forEach((n) => io.observe(n));
+/* ===== Gesto: arrastrar la hoja hacia abajo para cerrarla (móvil) =====
+   Fase de seguimiento: 1:1 con el dedo, escribiendo transform directo (sin variables CSS, sin estado).
+   Fase de suelta: transición con la curva de drawer. Cierra por distancia (>40% del alto) O por velocidad de suelta (>0.5 px/ms).
+   Resistencia hacia arriba (fricción) en lugar de tope duro. Ignora segundos dedos. */
+(function sheetGesture() {
+  const handle = $("#pd-handle");
+  let pid = null, startY = 0, dy = 0, samples = [];
+
+  const damp = (v) => (v < 0 ? -Math.sqrt(-v) * 2 : v); // fricción hacia arriba
+
+  handle.addEventListener("pointerdown", (e) => {
+    if (pid !== null) return; // multitáctil: ignorar dedos extra
+    pid = e.pointerId; startY = e.clientY; dy = 0; samples = [[performance.now(), e.clientY]];
+    handle.setPointerCapture(pid);
+    dlg.removeAttribute("data-snapping");
+    dlg.setAttribute("data-dragging", "");
+  });
+  handle.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== pid) return;
+    dy = e.clientY - startY;
+    const now = performance.now();
+    samples.push([now, e.clientY]);
+    while (samples.length > 2 && now - samples[0][0] > 100) samples.shift(); // ventana de ~100ms
+    dlg.style.transform = `translateY(${damp(dy)}px)`;
+  });
+  const end = (e) => {
+    if (e.pointerId !== pid) return;
+    handle.releasePointerCapture(pid); pid = null;
+    dlg.removeAttribute("data-dragging");
+    // velocidad de suelta (px/ms) en los últimos ~100ms; si el dedo estaba parado, es 0
+    const now = performance.now(), [t0, y0] = samples[0], [t1, y1] = samples[samples.length - 1];
+    const velocity = now - t1 > 100 ? 0 : (y1 - y0) / Math.max(t1 - t0, 1);
+    const far = dy > dlg.offsetHeight * 0.4;
+    const flick = velocity > 0.5; // 500 px/s hacia abajo
+    if (e.type !== "pointercancel" && (far || flick)) {
+      dlg.close();
+      dlg.style.transform = ""; // el CSS de cierre lleva la hoja fuera desde donde está
+    } else {
+      dlg.setAttribute("data-snapping", ""); // vuelta rápida
+      dlg.style.transform = "";
+      dlg.addEventListener("transitionend", () => dlg.removeAttribute("data-snapping"), { once: true });
+    }
+  };
+  handle.addEventListener("pointerup", end);
+  handle.addEventListener("pointercancel", end);
+})();
 
 $("#year").textContent = new Date().getFullYear();
+
+/* ===== Solo en local: datos extremos para probar la interfaz (break-ui) =====
+   http://localhost:PORT/?stress=full | empty | one | many   — nunca se carga en producción. */
+if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+  const mode = new URLSearchParams(location.search).get("stress");
+  if (mode) import("./dev/stress.js").then((m) => render(m.stressData(mode)));
+}
