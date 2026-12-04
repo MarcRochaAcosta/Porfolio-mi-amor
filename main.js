@@ -1,4 +1,5 @@
 import { createWorld } from "./world.js";
+import { PLAN_P1 } from "./plans.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -53,44 +54,58 @@ dlg.addEventListener("close", () => { dlg.style.transform = ""; opener && opener
   handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", end);
 })();
 
-/* ---- mundo + scroll ---- */
+/* ---- mundo + scroll del proyecto ---- */
 const sections = [...document.querySelectorAll(".ch")];
 const rail = $("#rail");
 const NAMES = ["Inicio", "Planta", "Materiales", "Ambiente", "Proyecto", "Sobre mí", "Contacto"];
 rail.innerHTML = NAMES.map((n, i) => `<li><button type="button" aria-label="${n}" data-go="${i}"></button></li>`).join("");
+const projectEl = $("#project"), mapEl = $("#map");
 
 const world = createWorld($("#world"), {
   reduced,
   frames: VIEWS.map((v) => ({ id: v.id, canvas: v.canvas })),
   onHover: (id) => { plist.querySelectorAll("button").forEach((b) => b.classList.toggle("is-hot", b.dataset.id === id)); $("#world").style.cursor = id ? "pointer" : ""; },
   onPick: (id) => openProject(id),
+  onReady: () => root.classList.add("world-ready"),
 });
 
+/* ---- mapa de planos: cada trabajo es una lámina; solo el 01 tiene material real, el resto son huecos por rellenar ---- */
+const PROJECTS = [
+  { id: "p1", n: "01", title: "Establecimiento de restauración", meta: "Planta · Materiales · Renders", plan: PLAN_P1 },
+  { n: "02" }, { n: "03" }, { n: "04" }, { n: "05" },
+];
+$("#sheets").innerHTML = PROJECTS.map((p) => {
+  if (!p.plan) return `<li><div class="sheet sheet--empty" aria-label="Proyecto ${p.n}: próximamente"><span class="cross"></span><b>${p.n}</b><span>Próximamente</span></div></li>`;
+  const { w, h } = p.plan;
+  return `<li><button class="sheet" type="button" data-project="${p.id}" aria-label="Abrir proyecto ${p.n}: ${p.title}">
+    <svg class="sheet__plan" viewBox="-4 -4 ${w + 8} ${h + 8}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="o" pathLength="1" d="${p.plan.open}"/><path class="f" pathLength="1" d="${p.plan.furn}"/><path class="w" pathLength="1" d="${p.plan.walls}"/></svg>
+    <span class="sheet__tb"><b>${p.n}</b><span>${p.title}</span><span class="sheet__go">Abrir <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><i>${p.meta}</i></span></button></li>`;
+}).join("");
+
 if (!world) { root.classList.add("no-gl"); sections.forEach((s) => s.classList.add("is-active")); }
-else {
-  const conductor = createScrollConductor({
+
+let conductor = null, anim = 0;
+const cancel = () => { if (anim) { cancelAnimationFrame(anim); anim = 0; } };
+if (world) {
+  conductor = createScrollConductor({
     sections, damping: 2.4, reducedMotion: reduced,
     onUpdate: (s) => world.set(reduced ? Math.round(s.exact) : s.smooth),
     onChapterChange: (i) => {
       sections.forEach((el, k) => el.classList.toggle("is-active", k === i));
-      document.body.dataset.tone = sections[i].dataset.tone;
+      if (root.dataset.view === "project") document.body.dataset.tone = sections[i].dataset.tone;
       rail.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
     },
   });
-  conductor.start();
   /* desplazamiento propio, lento y cancelable: el viaje de cámara se disfruta, no se salta */
-  let anim = 0;
-  const cancel = () => { if (anim) { cancelAnimationFrame(anim); anim = 0; } };
   ["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => addEventListener(t, (e) => { if (t === "pointerdown" && e.target.closest("[data-go],[data-next]")) return; cancel(); }, { passive: true }));
-  function glide(i) {
-    cancel(); const a = conductor.getState().anchors; const to = a[Math.max(0, Math.min(a.length - 1, i))], from = scrollY;
+  var glide = (i) => {
+    cancel(); const a = conductor.getState().anchors; if (!a.length) return; const to = a[Math.max(0, Math.min(a.length - 1, i))], from = scrollY;
     if (reduced || Math.abs(to - from) < 2) { scrollTo(0, to); return; }
     const dur = Math.min(3600, 1500 + Math.abs(to - from) * 0.9), t0 = performance.now();
     const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const step = (now) => { const t = Math.min(1, (now - t0) / dur); scrollTo(0, from + (to - from) * ease(t)); anim = t < 1 ? requestAnimationFrame(step) : 0; };
     anim = requestAnimationFrame(step);
-  }
-  const go = (i, e) => { e && e.preventDefault(); glide(i); };
+  };
   // botón "Siguiente" en cada capítulo
   sections.forEach((sec, i) => {
     const card = sec.querySelector(".card"); if (!card || i === sections.length - 1) return;
@@ -99,8 +114,38 @@ else {
     b.setAttribute("aria-label", `Siguiente: ${NAMES[i + 1]}`); card.append(b);
   });
   document.addEventListener("click", (e) => { const n = e.target.closest("[data-next]"); if (n) glide(+n.dataset.next); });
-  document.addEventListener("click", (e) => { const t = e.target.closest("[data-go]"); if (t) go(+t.dataset.go, e); });
-  // llegada con #ancla
-  if (location.hash) { const i = sections.findIndex((s) => "#" + s.id === location.hash); if (i > 0) requestAnimationFrame(() => scrollTo(0, conductor.getState().anchors[i])); }
+  document.addEventListener("click", (e) => { const t = e.target.closest("[data-go]"); if (t) { e.preventDefault(); glide(+t.dataset.go); } });
   window.__world = world; window.__conductor = conductor; if (window.__framesReady) world.refreshFrames();
 }
+
+/* ---- vistas: portada → mapa → proyecto ---- */
+let view = null, timer = 0;
+const HASH = { home: "", map: "#planos", project: "#proyecto-1" };
+function setView(v, { push = true, origin = null } = {}) {
+  if (v === view) return;
+  const prev = view; view = v; clearTimeout(timer);
+  if (push) history.pushState({ v }, "", location.pathname + location.search + HASH[v]);
+  if (prev === "project") { conductor && conductor.stop(); cancel(); projectEl.hidden = true; scrollTo(0, 0); document.body.dataset.tone = "light"; }
+  if (v === "project") {
+    if (origin) { mapEl.style.setProperty("--ox", origin[0] + "px"); mapEl.style.setProperty("--oy", origin[1] + "px"); mapEl.classList.add("is-leaving"); setTimeout(() => mapEl.classList.remove("is-leaving"), 1000); }
+    world && (world.setMode("scroll"), world.set(0), world.replayIntro());
+    projectEl.hidden = false; scrollTo(0, 0); root.dataset.view = "project"; void projectEl.offsetHeight;
+    conductor && conductor.start();
+    if (!world) sections.forEach((s) => s.classList.add("is-active"));
+    return;
+  }
+  root.dataset.view = v; document.body.dataset.tone = "light";
+  if (v === "home") world && world.setMode("showcase");
+  if (v === "map") { mapEl.classList.remove("is-leaving"); mapEl.scrollTop = 0; world && (prev === "project" ? world.setMode("scroll") : 0); timer = setTimeout(() => world && view === "map" && world.setMode("paused"), 1100); }
+  const t = v === "home" ? $("#home .go") : null; t && !push && 0;
+}
+document.addEventListener("click", (e) => {
+  const sh = e.target.closest("[data-project]");
+  if (sh) { const r = sh.getBoundingClientRect(); setView("project", { origin: [r.left + r.width / 2, r.top + r.height / 2] }); return; }
+  const b = e.target.closest("[data-view]"); if (b) setView(b.dataset.view);
+});
+addEventListener("keydown", (e) => { if (e.key === "Escape" && view === "map" && !dlg.open) setView("home"); });
+const fromHash = () => (location.hash === "#planos" ? "map" : location.hash === "#proyecto-1" ? "project" : "home");
+addEventListener("popstate", () => setView(fromHash(), { push: false }));
+history.replaceState({ v: fromHash() }, "");
+setView(fromHash(), { push: false });

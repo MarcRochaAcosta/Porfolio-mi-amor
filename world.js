@@ -12,7 +12,7 @@ const eoE = (t) => { t = clamp(t, 0, 1); return t === 1 ? 1 : 1 - Math.pow(2, -1
 const smooth = (t) => t * t * (3 - 2 * t);
 const win = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
 
-export function createWorld(canvas, { reduced = false, onHover = () => {}, onPick = () => {}, frames = [] } = {}) {
+export function createWorld(canvas, { reduced = false, onHover = () => {}, onPick = () => {}, frames = [], onReady = () => {} } = {}) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -185,7 +185,7 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
     const pl = new THREE.PointLight("#ffbb77", 0, 8, 2); pl.position.set(pc.x, pb.min.y + 0.15, pc.z); drops.pend.add(pl);
     lamps.push({ l: pl, m: sel.pend, k: 7, ei: 1.6 });
     (sel.foco || []).forEach((m) => { const b2 = new THREE.Box3().setFromObject(m), c2 = b2.getCenter(new THREE.Vector3()); const l = new THREE.PointLight("#ffb56b", 0, 4, 2); l.position.set(c2.x - 0.15, c2.y - 0.1, c2.z); drops.foco.add(l); lamps.push({ l, m, k: 2.2, ei: 2.6 }); });
-    modelReady = true; intro = 0; introStart = performance.now(); need();
+    modelReady = true; intro = 0; introStart = performance.now(); need(); onReady();
   }, undefined, () => { document.documentElement.classList.add("no-gl"); });
 
   // marcos de proyecto: paneles de exposición junto al modelo con los renders reales
@@ -222,15 +222,22 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
 
   let aspect = 1, size = [1, 1], pointer = { x: 0, y: 0, tx: 0, ty: 0 }, hot = null, hotAmt = new Map();
 
+  let mode = "scroll", paused = false;
+  function applyOffset() {
+    const [w, h] = size;
+    if (mode === "showcase") { if (aspect < 1) camera.setViewOffset(w, h, 0, -h * 0.2, w, h); else camera.setViewOffset(w, h, -w * 0.25, 0, w, h); }
+    else if (aspect < 1) camera.setViewOffset(w, h, 0, h * 0.2, w, h); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  }
   function resize() {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; size = [w, h]; aspect = w / h;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, dprCap));
-    renderer.setSize(w, h, false); camera.aspect = aspect; if (aspect < 1) camera.setViewOffset(w, h, 0, h * 0.2, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); need();
+    renderer.setSize(w, h, false); camera.aspect = aspect; applyOffset(); need();
   }
   new ResizeObserver(resize).observe(canvas); addEventListener("resize", resize);
 
   let state = { progress: 0 }, dirty = true, raf = 0, running = true;
-  function need() { dirty = true; if (!raf && running) raf = requestAnimationFrame(frame); }
+  function need() { dirty = true; if (!raf && running && !paused) raf = requestAnimationFrame(frame); }
 
   function apply(pr) {
     const i = Math.min(N - 2, Math.floor(pr)), l = clamp(pr - i, 0, 1), s = smooth(l);
@@ -244,6 +251,7 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
     const wTop = clamp(Math.max(1 - pr, pr - 5, 1 - Math.abs(pr - 1) * 1.5), 0, 1);
     const kk = portrait ? lerp(1, topK, wTop) : 1;
     const off = pos.clone().sub(target).multiplyScalar(kk);
+    if (portrait) target.x += 2.2 * clamp(Math.max(1 - pr, pr - 5), 0, 1);
     camera.position.copy(target).add(off);
     // paralaje del puntero, contenida
     pointer.x = lerp(pointer.x, pointer.tx, 0.06); pointer.y = lerp(pointer.y, pointer.ty, 0.06);
@@ -253,6 +261,10 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
     camera.up.set(0, 1 - tw, -tw).normalize();
     camera.lookAt(target);
     camera.fov = lerp(k0.f, k1.f, s) + (portrait ? 14 * (1 - topness) : 0);
+    if (mode === "showcase") {
+      const t = performance.now(), a = reduced ? -0.75 : -0.75 + Math.sin(t * 0.00018) * 0.5, R = portrait ? 11.5 : 9.6, hgt = 3.5 + (reduced ? 0 : Math.sin(t * 0.00011) * 0.3);
+      camera.position.set(Math.sin(a) * R, hgt, Math.cos(a) * R); camera.up.set(0, 1, 0); camera.lookAt(0, 1.0, 0); camera.fov = portrait ? 46 : 34; dirty = true;
+    }
     camera.updateProjectionMatrix();
     // luz y atmósfera
     sun.intensity = lerp(k0.sun, k1.sun, s); hemi.intensity = lerp(k0.hemi, k1.hemi, s);
@@ -284,7 +296,7 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
   }
 
   function frame(now) {
-    raf = 0; if (!running) return;
+    raf = 0; if (!running || paused) return;
     if (intro < 1) { intro = clamp((now - introStart) / (reduced ? 1 : 2600), 0, 1); dirty = true; }
     apply(state.progress);
     renderer.render(scene, camera);
@@ -310,6 +322,14 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
   resize();
   return {
     set(progress) { state.progress = clamp(progress, 0, N - 1); need(); },
+    setMode(m) {
+      if (m === "paused") { paused = true; return; }
+      const wasShow = mode === "showcase"; paused = false; mode = m === "showcase" ? "showcase" : "scroll";
+      if (m === "showcase") state.progress = 2.95;
+      if (wasShow !== (mode === "showcase")) applyOffset();
+      need();
+    },
+    replayIntro() { intro = 0; introStart = performance.now(); need(); },
     count: N,
     refreshFrames() { frameTex.forEach((t) => (t.needsUpdate = true)); need(); },
     focusFrame(id) { hot = frameMeshes.find((m) => m.userData.frame === id) || null; need(); },
