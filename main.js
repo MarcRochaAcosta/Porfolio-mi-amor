@@ -20,8 +20,8 @@ const VIEWS = [
   { id: "v5", src: "assets/projects/p1-render-banquetas.jpg", title: "Banquetas y apliques", tag: "Render", alt: "Render de las banquetas verdes, mesas de mármol, apliques de madera y círculo de musgo" },
 ];
 /* lienzos de los marcos (recorte centrado de cada imagen) */
-VIEWS.forEach((v) => { v.canvas = document.createElement("canvas"); v.canvas.width = 800; v.canvas.height = 560; const g = v.canvas.getContext("2d"); g.fillStyle = "#e9e3d6"; g.fillRect(0, 0, 800, 560);
-  const im = new Image(); im.onload = () => { const s = Math.max(800 / im.width, 560 / im.height), w = im.width * s, h = im.height * s; g.drawImage(im, (800 - w) / 2, (560 - h) / 2, w, h); v.loaded = true; window.__world && window.__world.refreshFrames(); window.__framesReady = (window.__framesReady || 0) + 1; }; im.src = v.src; });
+VIEWS.forEach((v) => { v.canvas = document.createElement("canvas"); v.canvas.width = 1280; v.canvas.height = 896; const g = v.canvas.getContext("2d"); g.fillStyle = "#e9e3d6"; g.fillRect(0, 0, 1280, 896);
+  const im = new Image(); im.onload = () => { const s = Math.max(1280 / im.width, 896 / im.height), w = im.width * s, h = im.height * s; g.drawImage(im, (1280 - w) / 2, (896 - h) / 2, w, h); v.loaded = true; window.__world && window.__world.refreshFrames(); window.__framesReady = (window.__framesReady || 0) + 1; }; im.src = v.src; });
 
 /* ---- lista DOM (espejo accesible de los marcos 3D) ---- */
 const plist = $("#plist");
