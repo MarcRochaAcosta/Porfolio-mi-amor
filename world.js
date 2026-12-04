@@ -111,11 +111,15 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
   const mFloor = withTex(TX.floor, [0.32, 0.32], "#ffffff", 0.8, { ns: 1 }); mFloor.color.set("#d9cbb8");
   const mCab = withTex(TX.wood, [0.7, 0.7], "#ffffff", 0.5, { ns: 0.8, vertexColors: true });
   const mSeat = fabric("#2a7a8f", [3, 3], 1.2);
-  const mSteel = M("#b9bdbf", 0.3, { metalness: 0.9 });
+  const mSteel = withTex(TX.steel, [2, 2], "#d9dcde", 1, { ns: 0.5, metalness: 0.92 });
+  const mHood = withTex(TX.steel, [2, 2], "#5a5e63", 1, { ns: 0.5, metalness: 0.7 });
+  const mGlassBlack = M("#0b0c0e", 0.08, { metalness: 0.25 });
+  const mGranite = withTex(TX.granite, [3, 3], "#ffffff", 0.5, { ns: 0.5 });
+  const mChrome = M("#f3f5f6", 0.1, { metalness: 1 });
   const mBlack = M("#1a1a1a", 0.4, { metalness: 0.6 });
-  const mWhite = M("#efece6", 0.5);
+  const mWhite = withTex(TX.plastic, [6, 6], "#f3f0ea", 0.45, { ns: 0.25 });
   const mDoor = wood("#c9a67a", [0.8, 0.8]);
-  const mPend = M("#1a1a1a", 0.35, { metalness: 0.5, emissive: new THREE.Color("#ffbf80"), emissiveIntensity: 0 });
+  const mPend = withTex(TX.steel, [2, 2], "#2a2a2a", 1, { ns: 0.4, metalness: 0.7, emissive: new THREE.Color("#ffbf80"), emissiveIntensity: 0 });
   const mStrip = M("#ffe2b0", 0.4, { emissive: new THREE.Color("#ffb56b"), emissiveIntensity: 0 });
   const glassMat = new THREE.MeshStandardMaterial({ color: "#8fb0bd", transparent: true, opacity: 0.45, side: THREE.DoubleSide, roughness: 0.05, metalness: 0.1 });
 
@@ -188,7 +192,12 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
       else if (/Puerta/.test(n)) { m.material = mDoor; key = "door"; a = 1.35; b = 1.8; drop = 0; }
       else if (/Windows/.test(n)) { m.material = glassMat; key = "win"; a = 1.35; b = 1.8; drop = 0; }
       else if (/Simon|Schuko|Electrical|Mechanism|Single_Pole/.test(n)) { m.material = mWhite; key = "elec"; a = 2.2; b = 2.5; drop = 0.4; }
-      else { m.material = /Coffee|hood|HAFELE|SENSE|OVEN|Hob|sink|Taps|s510/i.test(n) ? mSteel : mSteel; key = "app" + appKeys.length; appKeys.push(key); a = 1.35; b = 1.65; drop = 3 + (appKeys.length % 3) * 0.5; }
+      else {
+        m.material = /Ceramic-Glass-Hob/.test(n) ? mGlassBlack : /island-hood/.test(n) ? mHood : /built_in_sink/.test(n) ? mGranite : /Taps/.test(n) ? mChrome : mSteel;
+        if (m.material !== mChrome && m.material !== mGlassBlack) mapUV(m);
+        key = "app" + appKeys.length; appKeys.push(key); a = 1.35; b = 1.65; drop = 3 + (appKeys.length % 3) * 0.5;
+      }
+      if (m.material === mPend || m.material === mWhite) mapUV(m);
       if (isWall) {
         const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0); m.material.clippingPlanes = [plane]; m.material.clipShadows = true; m.visible = false;
         walls.push({ m, plane, order: order++ });

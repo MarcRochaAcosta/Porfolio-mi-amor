@@ -102,5 +102,16 @@ export function buildTextures() {
 
   /* sombra de contacto (AO falso) */
   { const N = 128, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d"), gr = g.createRadialGradient(N / 2, N / 2, N * 0.05, N / 2, N / 2, N / 2); gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(0.6, "rgba(0,0,0,.22)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, N, N); const t = new THREE.CanvasTexture(c); T.blob = t; }
+
+  /* acero cepillado: vetas horizontales finas */
+  { const N = 512, r = lcg(71), h = new Float32Array(N * N), slow = heightField(N, 2, 2, 72); const row = new Float32Array(N); for (let y = 0; y < N; y++) row[y] = r();
+    for (let y = 0; y < N; y++) { const a = row[y], b = row[(y + 1) % N], c = row[(y + 2) % N]; for (let x = 0; x < N; x++) h[y * N + x] = 0.55 * (a * 0.5 + b * 0.3 + c * 0.2) + 0.45 * slow[y * N + x]; }
+    T.steel = { map: tex(grayFrom(h, N, 196, 238, [0.98, 1, 1.02]), true, [1, 1]), normal: tex(normalFrom(h, N, 0.5), false, [1, 1]), rough: tex(grayFrom(h, N, 70, 125), false, [1, 1]) }; }
+  /* granito grafito: motas finas */
+  { const N = 512, h = heightField(N, 160, 2, 81), h2 = heightField(N, 8, 3, 82); const m = h.map((v, i) => v * 0.7 + h2[i] * 0.3);
+    T.granite = { map: tex(grayFrom(m, N, 22, 78, [1, 1, 1.04]), true, [1, 1]), normal: tex(normalFrom(m, N, 0.6), false, [1, 1]) }; }
+  /* plástico mate con grano muy fino */
+  { const N = 256, h = heightField(N, 96, 2, 91);
+    T.plastic = { map: tex(grayFrom(h, N, 238, 255, [1, 1, 0.98]), true, [1, 1]), normal: tex(normalFrom(h, N, 0.35), false, [1, 1]) }; }
   return T;
 }

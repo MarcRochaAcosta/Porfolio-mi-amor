@@ -84,17 +84,20 @@ $("#sheets").innerHTML = PROJECTS.map((p) => {
 
 if (!world) { root.classList.add("no-gl"); sections.forEach((s) => s.classList.add("is-active")); }
 
-let conductor = null, anim = 0;
+let conductor = null, anim = 0, activeCh = -1, setActive = () => {};
 const cancel = () => { if (anim) { cancelAnimationFrame(anim); anim = 0; } };
 if (world) {
+  /* capítulo activo = el más cercano a la posición real del scroll (no exige llegar al píxel exacto del ancla) */
+  activeCh = -1;
+  setActive = (i) => {
+    if (i === activeCh) return; activeCh = i;
+    sections.forEach((el, k) => el.classList.toggle("is-active", k === i));
+    if (root.dataset.view === "project") document.body.dataset.tone = sections[i].dataset.tone;
+    rail.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+  };
   conductor = createScrollConductor({
     sections, damping: 2.4, reducedMotion: reduced,
-    onUpdate: (s) => world.set(reduced ? Math.round(s.exact) : s.smooth),
-    onChapterChange: (i) => {
-      sections.forEach((el, k) => el.classList.toggle("is-active", k === i));
-      if (root.dataset.view === "project") document.body.dataset.tone = sections[i].dataset.tone;
-      rail.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
-    },
+    onUpdate: (s) => { world.set(reduced ? Math.round(s.exact) : s.smooth); setActive(Math.max(0, Math.min(sections.length - 1, Math.round(s.exact)))); },
   });
   /* desplazamiento propio, lento y cancelable: el viaje de cámara se disfruta, no se salta */
   ["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => addEventListener(t, (e) => { if (t === "pointerdown" && e.target.closest("[data-go],[data-next]")) return; cancel(); }, { passive: true }));
@@ -125,12 +128,12 @@ function setView(v, { push = true, origin = null } = {}) {
   if (v === view) return;
   const prev = view; view = v; clearTimeout(timer);
   if (push) history.pushState({ v }, "", location.pathname + location.search + HASH[v]);
-  if (prev === "project") { conductor && conductor.stop(); cancel(); projectEl.hidden = true; scrollTo(0, 0); document.body.dataset.tone = "light"; }
+  if (prev === "project") { conductor && conductor.stop(); activeCh = -1; cancel(); projectEl.hidden = true; scrollTo(0, 0); document.body.dataset.tone = "light"; }
   if (v === "project") {
     if (origin) { mapEl.style.setProperty("--ox", origin[0] + "px"); mapEl.style.setProperty("--oy", origin[1] + "px"); mapEl.classList.add("is-leaving"); setTimeout(() => mapEl.classList.remove("is-leaving"), 1000); }
     world && (world.setMode("scroll"), world.set(0), world.replayIntro());
     projectEl.hidden = false; scrollTo(0, 0); root.dataset.view = "project"; void projectEl.offsetHeight;
-    conductor && conductor.start();
+    conductor && (conductor.start(), activeCh = -1, setActive(Math.max(0, Math.min(sections.length - 1, Math.round(conductor.getState().exact)))));
     if (!world) sections.forEach((s) => s.classList.add("is-active"));
     return;
   }
