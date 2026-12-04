@@ -145,11 +145,33 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
   const FZ = [-2.3, -1.15, 0, 1.15, 2.3];
   const frameMeshes = [];
 
+  /* separa una malla en sus piezas sueltas (componentes conexos) para que cada una caiga por su cuenta */
+  const splitPieces = (m) => {
+    const g = m.geometry, p = g.attributes.position, nrm = g.attributes.normal, idx = g.index, n = idx ? idx.count : p.count;
+    const vi = (t) => (idx ? idx.getX(t) : t), key = (i) => Math.round(p.getX(i) * 50) + "," + Math.round(p.getY(i) * 50) + "," + Math.round(p.getZ(i) * 50);
+    const par = new Map(); const find = (k) => { while (par.get(k) !== k) { par.set(k, par.get(par.get(k))); k = par.get(k); } return k; };
+    for (let t = 0; t < n; t++) { const k = key(vi(t)); if (!par.has(k)) par.set(k, k); }
+    for (let t = 0; t < n; t += 3) { const a = key(vi(t)), b = key(vi(t + 1)), c = key(vi(t + 2)); par.set(find(a), find(b)); par.set(find(b), find(c)); }
+    const groups = new Map(); for (let t = 0; t < n; t += 3) { const r = find(key(vi(t))); (groups.get(r) || groups.set(r, []).get(r)).push(t); }
+    if (groups.size < 2) return [m];
+    const out = []; let k = 0;
+    groups.forEach((tris) => {
+      const pos = new Float32Array(tris.length * 9), nor = nrm ? new Float32Array(tris.length * 9) : null;
+      tris.forEach((t, j) => { for (let c = 0; c < 3; c++) { const v = vi(t + c); pos.set([p.getX(v), p.getY(v), p.getZ(v)], j * 9 + c * 3); if (nor) nor.set([nrm.getX(v), nrm.getY(v), nrm.getZ(v)], j * 9 + c * 3); } });
+      const ng = new THREE.BufferGeometry(); ng.setAttribute("position", new THREE.BufferAttribute(pos, 3)); if (nor) ng.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+      const pm = new THREE.Mesh(ng, m.material); pm.name = m.name + "_" + k++; pm.position.copy(m.position); pm.quaternion.copy(m.quaternion); pm.scale.copy(m.scale); m.parent.add(pm); out.push(pm);
+    });
+    m.parent.remove(m); m.geometry.dispose(); return out;
+  };
+
   new FBXLoader().load("./assets/models/restaurante.fbx", (obj) => {
     kit.add(obj); kit.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(kit), cc = bb.getCenter(new THREE.Vector3());
     kit.position.set(-cc.x, -bb.min.y, -cc.z); kit.updateMatrixWorld(true);
-    const meshes = []; obj.traverse((o) => { if (o.isMesh) meshes.push(o); });
+    let meshes = []; obj.traverse((o) => { if (o.isMesh) meshes.push(o); });
+    meshes = meshes.flatMap((m) => (/^Mobles/.test(m.name) ? splitPieces(m) : [m])); kit.updateMatrixWorld(true);
+    const cabs = meshes.filter((m) => /^Mobles/.test(m.name)).map((m) => ({ m, b: new THREE.Box3().setFromObject(m) })).sort((x, y) => x.b.min.y - y.b.min.y || x.b.min.x - y.b.min.x);
+    const cabRank = new Map(cabs.map((c, i) => [c.m, i])); const appKeys = [];
     const drops = {};
     const dropper = (key, a, b, drop) => (drops[key] ||= (() => { const d = new THREE.Group(); d.userData = { a, b, drop }; d.visible = false; world.add(d); items.push(d); return d; })());
     let chair = 0, order = 0; const small = [];
@@ -159,20 +181,21 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
       let key = null, a = 2, b = 2.6, drop = 2.5, isWall = false;
       if (/^Muro/.test(n)) { m.material = mWall.clone(); mapUV(m); isWall = true; }
       else if (/^Suelo/.test(n)) { m.material = mFloor; mapUV(m); }
-      else if (/^Mobles/.test(n)) { m.material = mCab; mapUV(m, { worktop: true }); key = "cab"; a = 1.2; b = 1.8; drop = 3.2; }
+      else if (/^Mobles/.test(n)) { m.material = mCab; mapUV(m, { worktop: true }); const r = cabRank.get(m); key = "cab" + r; a = 1.15 + r * 0.05; b = a + 0.28; drop = 3.2 + (r % 3) * 0.6; }
       else if (/Seating/.test(n)) { m.material = mSeat; key = "ch" + chair; a = 2.0 + chair * 0.08; b = 2.55 + chair * 0.08; drop = 3.8; chair++; }
       else if (/pendant/i.test(n)) { m.material = mPend; key = "pend"; a = 2.1; b = 2.6; drop = 4; sel.pend = m; }
       else if (/Foco/.test(n)) { m.material = mStrip; key = "foco"; a = 1.9; b = 2.4; drop = 1.2; sel.foco = (sel.foco || []).concat(m); m.castShadow = false; }
       else if (/Puerta/.test(n)) { m.material = mDoor; key = "door"; a = 1.35; b = 1.8; drop = 0; }
       else if (/Windows/.test(n)) { m.material = glassMat; key = "win"; a = 1.35; b = 1.8; drop = 0; }
       else if (/Simon|Schuko|Electrical|Mechanism|Single_Pole/.test(n)) { m.material = mWhite; key = "elec"; a = 2.2; b = 2.5; drop = 0.4; }
-      else { m.material = /Coffee|hood|HAFELE|SENSE|OVEN|Hob|sink|Taps|s510/i.test(n) ? mSteel : mSteel; key = "app"; a = 1.4; b = 2.0; drop = 3; }
+      else { m.material = /Coffee|hood|HAFELE|SENSE|OVEN|Hob|sink|Taps|s510/i.test(n) ? mSteel : mSteel; key = "app" + appKeys.length; appKeys.push(key); a = 1.35; b = 1.65; drop = 3 + (appKeys.length % 3) * 0.5; }
       if (isWall) {
         const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0); m.material.clippingPlanes = [plane]; m.material.clipShadows = true; m.visible = false;
         walls.push({ m, plane, order: order++ });
       } else if (key) { m.updateWorldMatrix(true, false); dropper(key, a, b, drop).attach(m); }
       if (isWall || /^Mobles|Seating/.test(n)) { const eg = new THREE.EdgesGeometry(m.geometry, 35); const pa = eg.attributes.position, v = new THREE.Vector3(); m.updateWorldMatrix(true, false); for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld); planPts.push(v.x, 0.23, v.z); } eg.dispose(); }
     });
+    appKeys.forEach((k, i) => { const u = drops[k].userData; u.a = 1.35 + (i * 0.35) / appKeys.length; u.b = u.a + 0.3; });
     // cotas alrededor del suelo
     const fb = new THREE.Box3().setFromObject(meshes.find((m) => /^Suelo/.test(m.name)));
     for (let x = Math.ceil(fb.min.x * 2) / 2; x <= fb.max.x; x += 0.5) planPts.push(x, 0.23, fb.max.z + 0.35, x, 0.23, fb.max.z + (Math.round(x * 2) % 2 === 0 ? 0.65 : 0.5));
