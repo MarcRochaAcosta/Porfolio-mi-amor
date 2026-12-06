@@ -477,3 +477,31 @@ html.night[data-view="home"] .mark { color: #f1ebe0; }
 }
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) { .home h1 { font-size: 22vh; } .home__ui { top: 74px; } }
 @media (prefers-reduced-motion: reduce) { .art .el { opacity: 1 !important; transform: none !important; animation: none !important; } .art .lampnote-g { opacity: 1 !important; } }
+
+/* ---------- portada v5: un render real a pantalla completa ---------- */
+.home { background: #1a130e; color: #f6efe3; }
+.home::before { opacity: .22; mix-blend-mode: overlay; z-index: 2; }
+.home__art .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform-origin: 60% 50%; }
+.home__art .bg:nth-of-type(1) { object-position: 38% 50%; } .home__art .bg:nth-of-type(2) { object-position: 62% 50%; transform-origin: 70% 50%; } .home__art .bg:nth-of-type(3) { object-position: 55% 50%; }
+.home.play .bg { animation: bgfade 18s ease-in-out infinite, bgzoom 18s ease-out infinite; }
+.home.play .bg:nth-of-type(2) { animation-delay: 6s; } .home.play .bg:nth-of-type(3) { animation-delay: 12s; }
+.home.play .bg:nth-of-type(1) { animation-name: bgfade1, bgzoom; }
+@keyframes bgfade { 0% { opacity: 0 } 6% { opacity: 1 } 33% { opacity: 1 } 39% { opacity: 0 } 100% { opacity: 0 } }
+@keyframes bgfade1 { 0% { opacity: 0 } 5% { opacity: 1 } 33% { opacity: 1 } 39% { opacity: 0 } 94% { opacity: 0 } 100% { opacity: 0 } }
+@keyframes bgzoom { from { transform: scale(1.02); } to { transform: scale(1.14); } }
+.home__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(18 12 8 / .74) 0%, rgb(18 12 8 / .45) 38%, rgb(18 12 8 / .12) 72%, rgb(18 12 8 / .05) 100%), linear-gradient(180deg, rgb(18 12 8 / .55) 0%, transparent 22%, transparent 70%, rgb(18 12 8 / .45) 100%); }
+.home h1 em { color: #ecb457; }
+.home .role { color: #f6efe3; }
+.home .go { background: #f6efe3; color: #1a130e; }
+.home .go::before { background: #ecb457; }
+html[data-view="home"] .bar__logo, html[data-view="home"] .pill { color: #f6efe3; box-shadow: inset 0 0 0 1px rgb(246 239 227 / .4); background: rgb(20 14 10 / .18); backdrop-filter: blur(6px); }
+html[data-view="home"] .pill:hover { background: #f6efe3; color: #1a130e; }
+html[data-view="home"] .mark { color: #f6efe3; --logo-dot: #ecb457; }
+@media (max-aspect-ratio: 1/1) {
+  .home__shade { background: linear-gradient(180deg, rgb(18 12 8 / .8) 0%, rgb(18 12 8 / .6) 40%, rgb(18 12 8 / .12) 72%, rgb(18 12 8 / .35) 100%); }
+  .home__art .bg:nth-of-type(1) { object-position: 30% 50%; } .home__art .bg:nth-of-type(2) { object-position: 70% 50%; } .home__art .bg:nth-of-type(3) { object-position: 50% 50%; }
+}
+@media (prefers-reduced-motion: reduce) { .home.play .bg { animation: none !important; } .home__art .bg:nth-of-type(1) { opacity: 1; } }
+.home h1, .home .role { text-shadow: 0 2px 34px rgb(10 6 3 / .45); }
+.home__shade { background: linear-gradient(90deg, rgb(18 12 8 / .76) 0%, rgb(18 12 8 / .58) 34%, rgb(18 12 8 / .14) 70%, rgb(18 12 8 / .05) 100%), linear-gradient(180deg, rgb(18 12 8 / .5) 0%, transparent 22%, transparent 70%, rgb(18 12 8 / .4) 100%); }
+@media (max-aspect-ratio: 1/1) { .home__shade { background: linear-gradient(180deg, rgb(18 12 8 / .8) 0%, rgb(18 12 8 / .62) 40%, rgb(18 12 8 / .12) 72%, rgb(18 12 8 / .35) 100%); } }
