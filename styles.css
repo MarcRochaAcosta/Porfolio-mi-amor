@@ -659,3 +659,30 @@ html[data-view="folder"] .mark { background: transparent; color: #f6efe3; --logo
   .face.is-vis .plan path { animation-duration: 1ms !important; animation-delay: 0s !important; }
 }
 .plan { inset: 3cqw 0 5cqw 0; height: calc(100% - 8cqw); }
+
+/* hoja en vuelo (curva) y volumen */
+.leaf.in-flight { visibility: hidden; transition: none !important; }
+.ghost, .cast { position: absolute; top: 0; pointer-events: none; }
+.ghost { transform-origin: 0 50%; transform-style: preserve-3d; }
+.cast { height: 100%; background: linear-gradient(90deg, rgb(20 10 0 / .38), rgb(20 10 0 / .12) 40%, transparent 85%); transform: translateZ(5px); border-radius: 3px; }
+.gseg { position: absolute; top: 0; transform-origin: 0 50%; transform-style: preserve-3d; }
+.gs { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.gs--b { transform: rotateY(180deg); }
+.gw { position: absolute; top: 0; }
+.gsh { position: absolute; inset: 0; background: #1c1208; opacity: 0; z-index: 9; }
+.ghost .face { position: absolute; inset: 0; transform: none !important; backface-visibility: visible; border-radius: 0; }
+.ghost .face::after { display: none; }
+.ghost .face--cover::after { display: block; }
+.ghost-full .rv { opacity: 1 !important; transform: none !important; transition: none !important; }
+.ghost-full .plan path { animation: none !important; stroke-dashoffset: 0 !important; }
+.thick { position: absolute; top: 100%; height: calc(var(--s, 0) * 2.2px); max-height: 12px; background: repeating-linear-gradient(180deg, #e8e0cf 0 1px, #c9bfa9 1px 2px); transform: translateZ(-2px); transition: height .9s var(--ease), width .9s var(--ease); box-shadow: 0 8px 14px -4px rgb(0 0 0 / .55); }
+.thick--l { left: 0; width: 50%; border-radius: 0 0 0 4px; }
+.thick--r { right: 0; width: 50%; height: calc((var(--n, 4) - var(--s, 0)) * 2.2px); max-height: 12px; border-radius: 0 0 4px 0; }
+.bk--single .thick--l { display: none; } .bk--single .thick--r { width: 100%; }
+.bk.is-closed .thick--l { opacity: 0; } .bk.is-closed .thick--r { right: 25%; }
+.bk-stage::after { content: ""; position: absolute; left: 50%; bottom: 62px; width: min(88vw, 1500px); height: 70px; translate: -50% 0; background: radial-gradient(50% 50% at 50% 50%, rgb(0 0 0 / .55), transparent 72%); filter: blur(10px); pointer-events: none; z-index: -1; }
+.bk { transform: rotateX(9deg); }
+.bk-stage { perspective: 3000px; perspective-origin: 50% 20%; }
+.bk__board { inset: -1.8% -1.2% -3.2%; transform: translateZ(-8px); box-shadow: 0 60px 90px -30px rgb(0 0 0 / .9), inset 0 0 0 1px rgb(255 235 200 / .1), inset 0 -10px 18px -8px rgb(0 0 0 / .5); }
+.gs { right: auto; width: calc(100% + 1.4px); }
+.gs--b { left: -1.4px; }

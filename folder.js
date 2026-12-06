@@ -56,7 +56,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
     states = [];
     for (let s = 0; s <= L; s++) { const a = single ? s - 1 : 2 * s - 1, b = single ? s : 2 * s; const nm = (i) => (pages[i] && !pages[i].cover ? pages[i].label : ""); states.push(s === 0 ? "Portada" : s === L ? "Fin" : single ? nm(s) : [nm(a), nm(b)].filter((x, j, ar) => x && ar.indexOf(x) === j).join(" · ")); }
     host.innerHTML = `<div class="bk-stage"><div class="bk${single ? " bk--single" : ""}" id="bk" style="--n:${L}">
-        <div class="bk__shift"><div class="bk__board"></div><div class="bk__pages"><div class="bk__end"><svg class="mk" viewBox="0 0 40 48" aria-hidden="true"><use href="#logo"/></svg></div>${leafHtml.join("")}</div><i class="edge edge--l"></i><i class="edge edge--r"></i></div>
+        <div class="bk__shift"><div class="bk__board"></div><div class="bk__pages"><div class="bk__end"><svg class="mk" viewBox="0 0 40 48" aria-hidden="true"><use href="#logo"/></svg></div>${leafHtml.join("")}</div><i class="edge edge--l"></i><i class="edge edge--r"></i><i class="thick thick--l"></i><i class="thick thick--r"></i></div>
       </div></div>
       <div class="fd-ui" role="group" aria-label="Páginas del libro">
         <button type="button" class="fd-btn" data-prev aria-label="Hoja anterior"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M13 8H2M7 3.5 2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -71,16 +71,53 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
     new ResizeObserver(() => { const k = Math.min(svg.clientWidth / plan.w, svg.clientHeight / plan.h); k > 0 && svg.style.setProperty("--u", (1 / k).toFixed(4)); }).observe(svg);
   }
 
+  const FLIGHT = 1300, SEG = 12;
+  const setVis = (face, on, delay) => {
+    if (!face) return; clearTimeout(face._vt);
+    if (!on) return face.classList.remove("is-vis");
+    if (delay) face._vt = setTimeout(() => face.classList.add("is-vis"), delay); else face.classList.add("is-vis");
+  };
+  /* hoja en vuelo: la página se curva (segmentos que giran en cascada, con el borde exterior por delante) */
+  function ghost(i, dir) {
+    const lf = leaves[i], W = lf.offsetWidth, H = lf.offsetHeight, sw = W / SEG, host2 = lf.parentNode;
+    const fr = lf.querySelector(".face--r"), bkf = lf.querySelector(".face--l");
+    const root = document.createElement("div"); root.className = "ghost";
+    root.style.cssText = `left:${lf.offsetLeft}px;width:${W}px;height:${H}px`;
+    const cast = document.createElement("div"); cast.className = "cast"; cast.style.cssText = `left:${dir > 0 ? lf.offsetLeft : lf.offsetLeft - W}px;width:${W}px;${dir > 0 ? "" : "transform:scaleX(-1)"}`;
+    const mk = (src, k, back, outgoing) => {
+      const wrap = document.createElement("div"); wrap.className = "gw"; wrap.style.cssText = `left:${back ? -(W - (k + 1) * sw) : -k * sw}px;width:${W}px;height:${H}px`;
+      const c = src.cloneNode(true); c.classList.remove("is-vis"); c.removeAttribute("data-p"); c.setAttribute("aria-hidden", "true"); if (outgoing) c.classList.add("ghost-full");
+      wrap.append(c); return wrap;
+    };
+    const outFront = dir > 0; // al avanzar sale la página derecha; al volver sale la izquierda
+    const anims = []; let parent = root;
+    for (let k = 0; k < SEG; k++) {
+      const seg = document.createElement("div"); seg.className = "gseg"; seg.style.cssText = `width:${sw}px;height:${H}px;left:${k ? "100%" : "0"}`;
+      const f = document.createElement("div"); f.className = "gs gs--f"; f.append(mk(fr, k, false, outFront)); f.append(Object.assign(document.createElement("i"), { className: "gsh" }));
+      const bpart = document.createElement("div"); bpart.className = "gs gs--b"; bpart.append(mk(bkf || fr, k, true, !outFront)); bpart.append(Object.assign(document.createElement("i"), { className: "gsh" }));
+      seg.append(f, bpart); parent.append(seg); parent = seg;
+      const a0 = dir > 0 ? 0 : -180 / SEG, a1 = dir > 0 ? -180 / SEG : 0, delay = (SEG - 1 - k) * 24;
+      const opts = { duration: 980, delay, easing: "cubic-bezier(.45,.05,.25,1)", fill: "both" };
+      seg.animate([{ transform: `rotateY(${a0}deg)` }, { transform: `rotateY(${a1}deg)` }], opts);
+      [f, bpart].forEach((e) => e.querySelector(".gsh").animate([{ opacity: 0 }, { opacity: .3 }, { opacity: 0 }], opts));
+    }
+    root.animate([{ transform: "translateZ(6px)" }, { transform: "translateZ(18px)", offset: .5 }, { transform: "translateZ(6px)" }], { duration: FLIGHT, easing: "ease-in-out", fill: "both" });
+    cast.animate([{ opacity: 0 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: FLIGHT, fill: "both" });
+    host2.append(cast, root);
+    setTimeout(() => { root.remove(); cast.remove(); leaves[i].classList.remove("in-flight"); }, FLIGHT + 40);
+  }
   function paint(animate = true) {
+    const fly = animate && !reduced;
     leaves.forEach((lf, i) => {
-      const t = single ? i < cur : i < cur;
-      lf.classList.toggle("is-turned", t);
-      if (animate && t !== prevTurned[i]) { lf.classList.add("flip"); setTimeout(() => lf.classList.remove("flip"), 1350); }
-      prevTurned[i] = t;
+      const t = i < cur, changed = t !== prevTurned[i];
       const showR = i === cur, showL = !single && i === cur - 1;
+      if (fly && changed) { lf.classList.add("in-flight"); ghost(i, t ? 1 : -1); }
+      lf.classList.toggle("is-turned", t);
+      prevTurned[i] = t;
       lf.inert = !(showR || showL);
-      lf.querySelector(".face--r").classList.toggle("is-vis", showR);
-      const fl = lf.querySelector(".face--l"); fl && fl.classList.toggle("is-vis", showL);
+      const fl = lf.querySelector(".face--l");
+      setVis(lf.querySelector(".face--r"), showR, fly && changed ? FLIGHT : 0);
+      setVis(fl, showL, fly && changed ? FLIGHT : 0);
     });
     bk.style.setProperty("--s", cur); bk.dataset.s = cur;
     bk.classList.toggle("is-closed", !single && cur === 0);
