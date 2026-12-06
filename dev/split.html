@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><script type="importmap">{"imports":{"three":"../assets/vendor/three.module.min.js"}}</script>
+<body><script type="module">
+import * as THREE from "three"; import { FBXLoader } from "../assets/vendor/jsm/loaders/FBXLoader.js";
+const obj=await new Promise((a,b)=>new FBXLoader().load("../assets/models/restaurante.fbx",a,undefined,b));
+const kit=new THREE.Group(); kit.rotation.x=-Math.PI/2; kit.scale.setScalar(.3048); kit.add(obj); kit.updateMatrixWorld(true);
+const out=[];
+obj.traverse(m=>{ if(!m.isMesh||!/^Mobles/.test(m.name))return; const g=m.geometry,p=g.attributes.position,idx=g.index; const n=idx?idx.count:p.count;
+ const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*50)).join(",");
+ const par=new Map(); const find=k=>{while(par.get(k)!==k){par.set(k,par.get(par.get(k)));k=par.get(k);}return k;};
+ const vi=t=>idx?idx.getX(t):t;
+ for(let t=0;t<n;t++){const k=key(vi(t)); if(!par.has(k))par.set(k,k);}
+ for(let t=0;t<n;t+=3){const a=key(vi(t)),b=key(vi(t+1)),c=key(vi(t+2)); par.set(find(a),find(b)); par.set(find(b),find(c));}
+ const comp=new Map(); for(let t=0;t<n;t+=3){const r=find(key(vi(t))); const e=comp.get(r)||{tris:0,box:new THREE.Box3()}; e.tris++; for(let k=0;k<3;k++){const v=new THREE.Vector3(p.getX(vi(t+k)),p.getY(vi(t+k)),p.getZ(vi(t+k))).applyMatrix4(m.matrixWorld); e.box.expandByPoint(v);} comp.set(r,e);}
+ out.push({name:m.name,indexed:!!idx,verts:p.count,comps:[...comp.values()].map(e=>[e.tris,...e.box.min.toArray().map(v=>+v.toFixed(2)),...e.box.max.toArray().map(v=>+v.toFixed(2))])});
+});
+window.__out=out; document.title="done";
+</script>

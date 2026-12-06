@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><script type="importmap">{"imports":{"three":"../assets/vendor/three.module.min.js"}}</script>
+<body><script type="module">
+import * as THREE from "three"; import { FBXLoader } from "../assets/vendor/jsm/loaders/FBXLoader.js";
+const obj=await new Promise((a,b)=>new FBXLoader().load("../assets/models/restaurante.fbx",a,undefined,b));
+const kit=new THREE.Group(); kit.rotation.x=-Math.PI/2; kit.scale.setScalar(.3048); kit.add(obj); kit.updateMatrixWorld(true);
+const groups={walls:[],furn:[],open:[]}; const v=new THREE.Vector3();
+let minx=1e9,maxx=-1e9,minz=1e9,maxz=-1e9;
+obj.traverse(m=>{ if(!m.isMesh)return; const n=m.name; let g=/^Muro/.test(n)?"walls":/^Mobles|Seating|pendant/.test(n)?"furn":/Puerta|Windows/.test(n)?"open":null; if(/^Suelo/.test(n)){const b=new THREE.Box3().setFromObject(m);minx=b.min.x;maxx=b.max.x;minz=b.min.z;maxz=b.max.z;} if(!g)return;
+ const eg=new THREE.EdgesGeometry(m.geometry,35),pa=eg.attributes.position; m.updateWorldMatrix(true,false);
+ for(let i=0;i<pa.count;i+=2){const a=v.fromBufferAttribute(pa,i).applyMatrix4(m.matrixWorld).clone(); const b=v.fromBufferAttribute(pa,i+1).applyMatrix4(m.matrixWorld).clone(); groups[g].push([a.x,a.z,b.x,b.z]);}});
+const W=maxx-minx,H=maxz-minz,S=100/Math.max(W,H);
+const path=(a,MIN)=>{const seen=new Set();let d="";for(const [x1,z1,x2,z2] of a){const p=[(x1-minx)*S,(z1-minz)*S,(x2-minx)*S,(z2-minz)*S].map(t=>+t.toFixed(1)); if(Math.hypot(p[0]-p[2],p[1]-p[3])<MIN)continue; const k=p.join(","); if(seen.has(k))continue; seen.add(k); d+=`M${p[0]} ${p[1]}L${p[2]} ${p[3]}`;} return d;};
+window.__out={w:+(W*S).toFixed(1),h:+(H*S).toFixed(1),meters:[+W.toFixed(2),+H.toFixed(2)],walls:path(groups.walls,.15),furn:path(groups.furn,1.1),open:path(groups.open,.6)}; document.title="done";
+</script>

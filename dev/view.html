@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><script type="importmap">{"imports":{"three":"../assets/vendor/three.module.min.js"}}</script>
+<body style="margin:0"><script type="module">
+import * as THREE from "three"; import { FBXLoader } from "../assets/vendor/jsm/loaders/FBXLoader.js";
+const r=new THREE.WebGLRenderer({antialias:true}); r.setSize(1280,800); document.body.append(r.domElement);
+const s=new THREE.Scene(); s.background=new THREE.Color(0xdedad3);
+s.add(new THREE.HemisphereLight(0xffffff,0x887766,1.6)); const d=new THREE.DirectionalLight(0xffffff,2); d.position.set(5,10,6); s.add(d);
+const obj=await new Promise((a,b)=>new FBXLoader().load("../assets/models/restaurante.fbx",a,undefined,b));
+obj.traverse(o=>{if(o.isMesh){const n=o.name; if(/Techo|Cubierta/i.test(n))o.visible=false; o.material=new THREE.MeshStandardMaterial({color:/Muro/.test(n)?0xe9e4da:/Suelo/.test(n)?0xb08a5e:/Seating/.test(n)?0x256f82:/Mobles/.test(n)?0x6b5a48:0xaaaaaa,roughness:.8,side:2});}});
+const g=new THREE.Group(); g.add(obj); obj.rotation.x=-Math.PI/2; obj.scale.setScalar(.3048); s.add(g); g.updateMatrixWorld(true); {const b0=new THREE.Box3().setFromObject(g); const c0=b0.getCenter(new THREE.Vector3()); obj.position.set(-c0.x,-b0.min.y,-c0.z);} g.updateMatrixWorld(true);
+const bx=new THREE.Box3().setFromObject(g),c=bx.getCenter(new THREE.Vector3()),z=bx.getSize(new THREE.Vector3());
+window.__info={c:c.toArray(),z:z.toArray(),min:bx.min.toArray(),max:bx.max.toArray(),rot:obj.rotation.toArray(),sc:obj.scale.toArray()};
+const cam=new THREE.PerspectiveCamera(40,1.6,.1,500); const q=new URLSearchParams(location.search).get("v")||"a";
+const R=Math.max(z.x,z.y,z.z);
+if(q=="i"){cam.position.set(c.x+R*.1,c.y+.2,c.z+R*.55);} else if(q=="a"){cam.position.set(c.x+R,c.y+R*.9,c.z+R);} else if(q=="t"){cam.position.set(c.x,c.y+R*1.6,c.z+.01);} else {cam.position.set(c.x-R*.9,c.y+R*.5,c.z+R*.9);}
+window.__bb=[];obj.traverse(o=>{if(o.isMesh){const b=new THREE.Box3().setFromObject(o);const sz=b.getSize(new THREE.Vector3());if(sz.length()>.5)window.__bb.push([o.name.slice(0,30),b.min.toArray().map(v=>+v.toFixed(2)),b.max.toArray().map(v=>+v.toFixed(2))]);}});cam.lookAt(c); r.render(s,cam); document.title="done";
+</script>

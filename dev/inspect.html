@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><script type="importmap">{"imports":{"three":"../assets/vendor/three.module.min.js"}}</script>
+<body><script type="module">
+import * as THREE from "three"; import { FBXLoader } from "../assets/vendor/jsm/loaders/FBXLoader.js";
+let out={};
+try{
+const obj=await new Promise((res,rej)=>new FBXLoader().load("../assets/models/restaurante.fbx",res,undefined,rej));
+const box=new THREE.Box3().setFromObject(obj); const sz=box.getSize(new THREE.Vector3()), c=box.getCenter(new THREE.Vector3());
+let meshes=0,tris=0; const mats=new Map(), names=[]; const texs=new Set();
+obj.traverse(o=>{ if(o.isMesh){meshes++; const g=o.geometry; tris+=(g.index?g.index.count:g.attributes.position.count)/3; (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{mats.set(m.name||m.uuid,(mats.get(m.name||m.uuid)||0)+1); ["map","normalMap","roughnessMap"].forEach(k=>{if(m[k]) texs.add(m[k].name||m[k].image?.src||k)});}); if(names.length<400)names.push(o.name+"|"+(Array.isArray(o.material)?o.material.map(m=>m.name).join(","):o.material.name));}});
+out={meshes,tris:Math.round(tris),size:sz.toArray().map(v=>+v.toFixed(2)),center:c.toArray().map(v=>+v.toFixed(2)),mats:[...mats.entries()].slice(0,80),texs:[...texs].slice(0,20),names:names.slice(0,120),top:obj.children.map(c=>c.name+":"+c.type+":"+c.children.length).slice(0,40), anim:obj.animations?.length};
+}catch(e){out={error:String(e)}}
+window.__out=out; document.title="done";
+</script>
