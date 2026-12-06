@@ -542,3 +542,41 @@ html[data-view="folder"] .mark { background: transparent; color: #f6efe3; --logo
 .fd-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #f6efe3; opacity: .35; transition: opacity .25s, width .25s var(--ease), border-radius .25s; }
 .fd-dots button.on::before { opacity: 1; width: 20px; border-radius: 99px; background: #d98f6d; }
 @media (max-aspect-ratio: 1/1) { .fd-ui { gap: 10px; bottom: 14px; } .fd-prog { min-width: 140px; } .fd-count { font-size: 18px; } }
+
+/* ---- Mesa de maquetas: etiquetas, chinchetas, visor ---- */
+.mq-over { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.mq-lab { position: absolute; left: 0; top: 0; color: #f6efe3; text-align: center; white-space: nowrap; will-change: transform; transition: opacity .4s; }
+.mq-soon { display: grid; gap: 2px; justify-items: center; }
+.mq-soon b { font: 400 clamp(34px, 5vw, 64px)/1 var(--serif); color: #2a2620; opacity: .55; }
+.mq-soon i { font: 400 clamp(17px, 1.9vw, 24px)/1 "Caveat", cursive; color: #5a5144; opacity: .8; }
+.mq-title { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 10px; border-radius: 99px; background: rgb(18 12 7 / .62); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgb(246 239 227 / .25); transition: opacity .5s; }
+.mq-title b { font: 400 22px/1 var(--serif); color: #d98f6d; }
+.mq-title span { font: 500 14px/1 var(--sans, "Schibsted Grotesk", sans-serif); }
+.mq-pin { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; border: 0; border-radius: 99px; cursor: pointer; color: #1a130e; background: #f6efe3; font: 600 14px/1 "Schibsted Grotesk", sans-serif; box-shadow: 0 6px 18px rgb(0 0 0 / .45); opacity: 0; pointer-events: none; transition: opacity .5s, scale .2s var(--ease), background-color .2s; will-change: transform; }
+.mq-pin i { width: 20px; height: 20px; border-radius: 50%; background: #d2663a; box-shadow: 0 0 0 0 rgb(210 102 58 / .6); animation: mqpulse 2s infinite; }
+.mq-pin:hover { scale: 1.07; background: #fff; }
+@keyframes mqpulse { 70% { box-shadow: 0 0 0 11px rgb(210 102 58 / 0); } 100% { box-shadow: 0 0 0 0 rgb(210 102 58 / 0); } }
+.mq-cta { position: absolute; left: 50%; bottom: 96px; translate: -50% 0; display: flex; gap: 10px; z-index: 5; }
+.mq-go, .mq-ghost { height: 46px; padding: 0 22px; border: 0; border-radius: 99px; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; font: 600 15px/1 "Schibsted Grotesk", sans-serif; transition: background-color .2s, transform .16s var(--ease); }
+.mq-go { background: #256f82; color: #fff; } .mq-go:hover { background: #1b5767; }
+.mq-ghost { background: rgb(18 12 7 / .55); color: #f6efe3; box-shadow: inset 0 0 0 1px rgb(246 239 227 / .35); backdrop-filter: blur(6px); }
+.mq-go:active, .mq-ghost:active { transform: scale(.97); }
+.mq-go[hidden], .mq-ghost[hidden] { display: none; }
+.mq-hint { position: absolute; left: 24px; bottom: 28px; margin: 0; z-index: 4; font: 400 18px/1 "Caveat", cursive; color: #f6efe3; opacity: .65; }
+.mq-box { position: absolute; inset: 0; z-index: 20; display: grid; grid-template-rows: 1fr auto; gap: 12px; padding: 70px 24px 20px; background: rgb(12 8 5 / .88); backdrop-filter: blur(8px); opacity: 0; transition: opacity .26s; }
+.mq-box.is-in { opacity: 1; } .mq-box[hidden] { display: none; }
+.mq-box figure { margin: 0; min-height: 0; display: grid; grid-template-rows: 1fr auto; gap: 10px; justify-items: center; }
+.mq-box figure > img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 8px; box-shadow: 0 20px 60px rgb(0 0 0 / .6); scale: .96; transition: scale .3s var(--ease); }
+.mq-box.is-in figure > img { scale: 1; }
+.mq-box figcaption { font: 400 22px/1 "Caveat", cursive; color: #f6efe3; }
+.mq-th { display: flex; gap: 8px; justify-content: center; }
+.mq-th button { all: unset; cursor: pointer; width: 78px; height: 52px; border-radius: 6px; overflow: hidden; opacity: .5; box-shadow: 0 0 0 2px transparent; transition: opacity .2s, box-shadow .2s; }
+.mq-th button.on, .mq-th button:hover { opacity: 1; box-shadow: 0 0 0 2px #d98f6d; } .mq-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mq-x { position: absolute; top: 74px; right: 22px; width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer; font: 300 28px/1 sans-serif; color: #f6efe3; background: rgb(246 239 227 / .12); }
+@media (max-aspect-ratio: 1/1) { .mq-cta { bottom: 92px; } .mq-hint { display: none; } .mq-title span { font-size: 12px; } .mq-th button { width: 58px; height: 40px; } }
+
+.fd-ui { padding: 8px 12px; border-radius: 99px; background: rgb(18 12 7 / .6); backdrop-filter: blur(8px); }
+.mq-go, .mq-ghost { white-space: nowrap; }
+.fd-count { max-width: min(56vw, 420px); overflow: hidden; text-overflow: ellipsis; }
+@media (max-aspect-ratio: 1/1) { .fd-ui { gap: 8px; padding: 6px 8px; max-width: 94vw; } .fd-prog { min-width: 0; } .fd-count { max-width: 52vw; font-size: 17px; } .mq-go, .mq-ghost { height: 42px; padding: 0 16px; font-size: 14px; } }
+@media (max-aspect-ratio: 1/1) { .fd-ui { width: min(92vw, 420px); justify-content: space-between; } .fd-prog { flex: 1; min-width: 0; } .fd-count { max-width: 100%; } .fd-btn { flex: none; } }
