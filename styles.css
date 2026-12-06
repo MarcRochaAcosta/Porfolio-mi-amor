@@ -365,3 +365,7 @@ html[data-view="home"] .pill--about { background: transparent; color: #1f1b16; b
 @media (prefers-reduced-motion: reduce) { .about, .about > *, .about::backdrop { transition-duration: 1ms !important; transition-delay: 0s !important; } }
 .bar .pill, .bar .btn { white-space: nowrap; }
 @media (max-width: 600px) { .bar__name { display: none; } .bar__logo { padding: 0 12px; } .bar__nav { gap: 6px; } }
+/* portada: orden de la primera pantalla */
+.home__art { overflow: clip; overflow-clip-margin: 0; }
+.stamp { right: auto; left: 3%; top: 9%; width: clamp(96px, 9.5vw, 144px); }
+@media (max-width: 860px) { .stamp { left: auto; right: 3%; top: 2%; width: 88px; } }
