@@ -15,9 +15,9 @@ const PROJECT = {
 const VIEWS = [
   { id: "v1", src: "assets/projects/p1-planta.jpg", title: "Planta de distribución", tag: "Plano A102", alt: "Planta de distribución del establecimiento, plano A102" },
   { id: "v2", src: "assets/projects/p1-materiales.jpg", title: "Láminas de materiales", tag: "Axonometría", alt: "Axonometría con los materiales señalados" },
-  { id: "v3", src: "assets/projects/p1-render-barra.jpg", title: "Barra curva y entrada", tag: "Render", alt: "Render de la barra curva de madera con tira de luz, pilar de ladrillo y barra alta con taburetes" },
-  { id: "v4", src: "assets/projects/p1-render-mesa.jpg", title: "Mesa central y vitrina", tag: "Render", alt: "Render de la mesa redonda central con planta, vitrina de fruta y barra alta" },
-  { id: "v5", src: "assets/projects/p1-render-banquetas.jpg", title: "Banquetas y apliques", tag: "Render", alt: "Render de las banquetas verdes, mesas de mármol, apliques de madera y círculo de musgo" },
+  { id: "v3", src: "assets/projects/p1-render-barra-hd.jpg", title: "Barra curva y entrada", tag: "Render", alt: "Render de la barra curva de madera con tira de luz, pilar de ladrillo y barra alta con taburetes" },
+  { id: "v4", src: "assets/projects/p1-render-mesa-hd.jpg", title: "Mesa central y vitrina", tag: "Render", alt: "Render de la mesa redonda central con planta, vitrina de fruta y barra alta" },
+  { id: "v5", src: "assets/projects/p1-render-banquetas-hd.jpg", title: "Banquetas y apliques", tag: "Render", alt: "Render de las banquetas verdes, mesas de mármol, apliques de madera y círculo de musgo" },
 ];
 /* lienzos de los marcos (recorte centrado de cada imagen) */
 VIEWS.forEach((v) => { v.canvas = document.createElement("canvas"); v.canvas.width = 1280; v.canvas.height = 896; const g = v.canvas.getContext("2d"); g.fillStyle = "#e9e3d6"; g.fillRect(0, 0, 1280, 896);
