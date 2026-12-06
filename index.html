@@ -29,7 +29,8 @@
   <nav class="bar__nav" aria-label="Principal">
     <button class="pill" type="button" data-view="map" data-only="home">Trabajos</button>
     <button class="pill" type="button" data-view="home" data-only="map">Inicio</button>
-    <button class="pill" type="button" data-view="map" data-only="project">&larr; Planos</button>
+    <button class="pill" type="button" data-view="map" data-only="folder">&larr; Planos</button>
+    <button class="pill" type="button" data-view="folder" data-only="project">&larr; Carpeta</button>
     <button class="pill pill--about" type="button" data-about data-only="home map">Sobre mí</button>
     <a class="btn" href="mailto:hola@nombre-apellido.example">Contacto</a>
   </nav>
@@ -69,7 +70,10 @@
   <p class="map__legend" aria-hidden="true"><span class="north"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="1"/><path d="M12 3l3.5 9H8.5z" fill="#fff"/></svg>N</span><span class="scale"><i></i>Esc. 1:50</span></p>
 </section>
 
-<!-- 3 · Proyecto: el recorrido -->
+<!-- 3 · Carpeta de diseños -->
+<section class="view folder" id="folder" aria-label="Carpeta del proyecto"></section>
+
+<!-- 4 · Proyecto: el recorrido -->
 <main id="project" hidden>
   <section class="ch" id="plano" data-ch="0" data-tone="light" aria-labelledby="h-plano">
     <div class="ch__in" data-side="left">
@@ -146,7 +150,7 @@
         <h2 id="h-contacto">Si te interesa mi trabajo</h2>
         <p>Escríbeme y hablamos.</p>
         <a class="btn btn--solid btn--xl" href="mailto:hola@nombre-apellido.example">Escribir un correo</a>
-        <footer class="foot"><span>&copy; 2026 Noa Giménez Sevillano</span><button class="linkbtn" type="button" data-view="map">Volver a los planos</button></footer>
+        <footer class="foot"><span>&copy; 2026 Noa Giménez Sevillano</span><button class="linkbtn" type="button" data-view="folder">Volver a la carpeta</button></footer>
       </div>
     </div>
   </section>

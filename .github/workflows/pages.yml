@@ -28,7 +28,7 @@ jobs:
       - name: Preparar solo los archivos de la web
         run: |
           mkdir _site
-          cp index.html styles.css main.js world.js textures.js plans.js scroll-conductor.js favicon.svg .nojekyll _site/
+          cp index.html styles.css main.js world.js textures.js plans.js folder.js scroll-conductor.js favicon.svg .nojekyll _site/
           [ -d assets ] && cp -r assets _site/assets || true
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

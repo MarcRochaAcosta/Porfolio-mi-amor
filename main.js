@@ -1,5 +1,6 @@
 import { createWorld } from "./world.js";
 import { PLAN_P1 } from "./plans.js";
+import { createFolder } from "./folder.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -131,12 +132,14 @@ if (world) {
 
 /* ---- vistas: portada → mapa → proyecto ---- */
 let view = null, timer = 0;
-const HASH = { home: "", map: "#planos", project: "#proyecto-1" };
+const HASH = { home: "", map: "#planos", folder: "#proyecto-1", project: "#recorrido-3d" };
+const folderApi = createFolder($("#folder"), { project: PROJECT, views: VIEWS, plan: PLAN_P1, open: (id, el) => openProject(id, el), tour: () => setView("project"), back: () => setView("map") });
 function setView(v, { push = true, origin = null } = {}) {
   if (v === view) return;
   const prev = view; view = v; clearTimeout(timer);
   if (push) history.pushState({ v }, "", location.pathname + location.search + HASH[v]);
   if (prev === "project") { conductor && conductor.stop(); activeCh = -1; cancel(); projectEl.hidden = true; scrollTo(0, 0); document.body.dataset.tone = "light"; }
+  if (prev === "folder") folderApi.leave();
   if (v === "project") {
     if (origin) { mapEl.style.setProperty("--ox", origin[0] + "px"); mapEl.style.setProperty("--oy", origin[1] + "px"); mapEl.classList.add("is-leaving"); setTimeout(() => mapEl.classList.remove("is-leaving"), 1000); }
     world && (world.setMode("scroll"), world.set(0), world.replayIntro());
@@ -146,17 +149,21 @@ function setView(v, { push = true, origin = null } = {}) {
     return;
   }
   root.dataset.view = v; document.body.dataset.tone = "light";
+  if (v === "folder") {
+    if (origin) { mapEl.style.setProperty("--ox", origin[0] + "px"); mapEl.style.setProperty("--oy", origin[1] + "px"); mapEl.classList.add("is-leaving"); setTimeout(() => mapEl.classList.remove("is-leaving"), 1000); }
+    world && world.setMode("paused"); folderApi.enter();
+  }
   if (v === "home") { world && world.setMode("paused"); const h = $("#home"); h.classList.remove("play"); void h.offsetWidth; h.classList.add("play"); }
   if (v === "map") { mapEl.classList.remove("is-leaving"); mapEl.scrollTop = 0; world && (prev === "project" ? world.setMode("scroll") : 0); timer = setTimeout(() => world && view === "map" && world.setMode("paused"), 1100); }
   const t = v === "home" ? $("#home .go") : null; t && !push && 0;
 }
 document.addEventListener("click", (e) => {
   const sh = e.target.closest("[data-project]");
-  if (sh) { const r = sh.getBoundingClientRect(); setView("project", { origin: [r.left + r.width / 2, r.top + r.height / 2] }); return; }
+  if (sh) { const r = sh.getBoundingClientRect(); setView("folder", { origin: [r.left + r.width / 2, r.top + r.height / 2] }); return; }
   const b = e.target.closest("[data-view]"); if (b) setView(b.dataset.view);
 });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && view === "map" && !dlg.open) setView("home"); });
-const fromHash = () => (location.hash === "#planos" ? "map" : location.hash === "#proyecto-1" ? "project" : "home");
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !dlg.open && !document.querySelector("dialog[open]")) { if (view === "map") setView("home"); else if (view === "folder") setView("map"); else if (view === "project") setView("folder"); } });
+const fromHash = () => (location.hash === "#planos" ? "map" : location.hash === "#proyecto-1" ? "folder" : location.hash === "#recorrido-3d" ? "project" : "home");
 addEventListener("popstate", () => setView(fromHash(), { push: false }));
 history.replaceState({ v: fromHash() }, "");
 setView(fromHash(), { push: false });
