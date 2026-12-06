@@ -1,6 +1,6 @@
 import { createWorld } from "./world.js";
 import { PLAN_P1 } from "./plans.js";
-import { createFolder } from "./folder.js";
+import { createFolder } from "./folder.js?v=6";
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -11,7 +11,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
   const pn = (i) => String(i).padStart(2, "0"), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3), back = (x) => { x = clamp(x, 0, 1); const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
   const N = projects.length, V = Object.fromEntries(views.map((v) => [v.id, v]));
-  const PINS = [{ v: "v3", t: "Barra", x: 90, y: 30 }, { v: "v4", t: "Mesa", x: 36, y: 24 }, { v: "v5", t: "Banquetas", x: 30, y: 78 }];
+  const PINS = [{ v: "v3", t: "Barra", fx: 0.8, fz: 0.32 }, { v: "v4", t: "Mesa", fx: 0.5, fz: 0.6 }, { v: "v5", t: "Banquetas", fx: 0.28, fz: 0.82 }];
   const ARROW = `<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const BACK = `<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M13 8H2M7 3.5 2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -70,7 +70,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
   }
 
   /* ---------- el modelo real (FBX de Revit: pies, Z arriba) ---------- */
-  const SC = 0.3048, SQ = 0.4; let TX, kit, modelP = null, pieces = [], wallsM = [], bbox0 = null;
+  const SC = 0.3048, SQ = 1; const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 10); let modelC = new THREE.Vector3(), modelR = 1; let TX, kit, modelP = null, pieces = [], wallsM = [], bbox0 = null;
   const Mt = (color, rough = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...extra });
   const withTex = (t, rep, color, rough, extra = {}) => { const { ns, ...rest } = extra; const m = new THREE.MeshStandardMaterial({ color, roughness: rough, ...rest }); const cl = (x) => { const c = x.clone(); c.needsUpdate = true; c.repeat.set(rep[0], rep[1]); c.anisotropy = 8; return c; };
     if (t.map) m.map = cl(t.map); if (t.normal) { m.normalMap = cl(t.normal); m.normalScale = new THREE.Vector2(ns ?? 1, ns ?? 1); } if (t.rough) m.roughnessMap = cl(t.rough); return m; };
@@ -101,7 +101,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
           else if (/Seating/.test(n)) m.material = mSeat; else if (/pendant/i.test(n)) { m.material = mPend; mapUV(m); } else if (/Foco/.test(n)) { m.material = mStrip; m.castShadow = false; } else if (/Puerta/.test(n)) m.material = mDoor; else if (/Windows/.test(n)) { m.material = glassMat; m.castShadow = false; glass = true; }
           else if (/Simon|Schuko|Electrical|Mechanism|Single_Pole/.test(n)) { m.material = mWhite; mapUV(m); } else { m.material = /Ceramic-Glass-Hob/.test(n) ? mBlack : /island-hood/.test(n) ? mHood : /built_in_sink/.test(n) ? mGranite : /Taps/.test(n) ? mChrome : mSteel; if (m.material !== mChrome && m.material !== mBlack) mapUV(m); }
           const b = new THREE.Box3().setFromObject(m); const cx = (b.min.x + b.max.x) / 2;
-          if (wall || glass || /^Puerta/.test(n)) { m.geometry.computeBoundingBox(); wallsM.push({ m, cx, glass, z0: m.geometry.boundingBox.min.z * m.scale.z + m.position.z, pz: m.position.z, mz: m.geometry.boundingBox.min.z }); } else if (/^Suelo/.test(n)) { m.userData.floor = true; } else { const g = new THREE.Group(); m.parent.add(g); g.attach(m); pieces.push({ g, cx, cz: (b.min.z + b.max.z) / 2 }); } });
+          if (wall || glass || /^Puerta/.test(n)) { m.material = m.material.clone ? m.material.clone() : m.material; m.material.clippingPlanes = [cutPlane]; m.material.clipShadows = true; m.geometry.computeBoundingBox(); wallsM.push({ m, cx, glass, z0: m.geometry.boundingBox.min.z * m.scale.z + m.position.z, pz: m.position.z, mz: m.geometry.boundingBox.min.z }); } else if (/^Suelo/.test(n)) { m.userData.floor = true; } else { const g = new THREE.Group(); m.parent.add(g); g.attach(m); pieces.push({ g, cx, cz: (b.min.z + b.max.z) / 2 }); } });
         const fb = new THREE.Box3().setFromObject(kit); bbox0 = { w: fb.max.x - fb.min.x, d: fb.max.z - fb.min.z }; res(true);
       }, undefined, () => res(false));
     }));
@@ -111,11 +111,11 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
     const f = Math.min((s0.w - 0.45) / bbox0.w, (s0.d - 0.45) / bbox0.d), top0 = new THREE.Box3().setFromObject(kit);
     kit.scale.setScalar(SC * f); kit.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(kit), c = bb.getCenter(new THREE.Vector3());
     kit.position.set(s0.x - c.x, 0.07 - bb.min.y, s0.z - c.z); kit.updateMatrixWorld(true);
-    const fb = new THREE.Box3().setFromObject(kit);
+    const fb = new THREE.Box3().setFromObject(kit); fb.getCenter(modelC); modelR = Math.max(fb.max.x - fb.min.x, fb.max.z - fb.min.z);
     pieces.forEach((p, i) => { p.g.visible = false; p.g.position.z = 9; p.delay = 1.6 + ((p.cx - top0.min.x) / (top0.max.x - top0.min.x || 1)) * 1.4 + (i % 7) * 0.035; });
     wallsM.forEach((w) => { w.m.scale.z = 0.0001; w.m.position.z = w.pz + w.mz; w.delay = 0.3 + ((w.cx - top0.min.x) / (top0.max.x - top0.min.x || 1)) * 1.3; });
-    kitAnim = true;
-    PINS.forEach((p) => { const o = new THREE.Object3D(); o.position.set(fb.min.x + (p.x / 95.4) * (fb.max.x - fb.min.x), fb.min.y + 0.72, fb.min.z + ((p.y + 2.9) / 102.9) * (fb.max.z - fb.min.z)); world.add(o); const el = document.createElement("button"); el.type = "button"; el.className = "mq-pin"; el.innerHTML = `<i></i><span>${p.t}</span>`; el.addEventListener("click", () => openBox(p.v)); over.append(el); pins.push({ el, obj3: o, v: new THREE.Vector3() }); });
+    kitAnim = true; if (!kit.userData.lit) { kit.userData.lit = 1; const fbb = fb; [[0.42, 0.55, 0.45, 0xffbb77, 1.6], [0.78, 0.5, 0.3, 0xffb56b, 1.2]].forEach(([a, b2, c2, col, it]) => { const l = new THREE.PointLight(col, it, 3.2, 2); l.position.set(fbb.min.x + a * (fbb.max.x - fbb.min.x), fbb.min.y + b2 * 1.6, fbb.min.z + c2 * (fbb.max.z - fbb.min.z)); world.add(l); }); }
+    PINS.forEach((p) => { const o = new THREE.Object3D(); o.position.set(fb.min.x + p.fx * (fb.max.x - fb.min.x), fb.min.y + 1.15, fb.min.z + p.fz * (fb.max.z - fb.min.z)); world.add(o); const el = document.createElement("button"); el.type = "button"; el.className = "mq-pin"; el.innerHTML = `<i></i><span>${p.t}</span>`; el.addEventListener("click", () => openBox(p.v)); over.append(el); pins.push({ el, obj3: o, v: new THREE.Vector3() }); });
   }
   let kitAnim = false;
 
@@ -124,7 +124,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
   function fitDist(w, d) { const vf = (camera.fov * Math.PI) / 180, th = Math.tan(vf / 2); const needW = w / 2 / (th * aspect), needH = (d * Math.sin(goal.el) + 0.9) / 2 / th; return Math.max(needW, needH); }
   function focusGoal(i) {
     if (i < 0) { goal.tx = 0; goal.tz = 0.1; goal.az = portrait ? 0 : -0.1; goal.el = portrait ? 1.1 : 0.92; goal.d = fitDist(portrait ? 5.8 : 9.4, portrait ? 9.6 : 4.6) * (portrait ? 1.0 : 1.02); }
-    else { const s = slots[i]; goal.tx = s.x; goal.tz = s.z + 0.1; goal.el = i ? 1.05 : 0.88; goal.az = i ? 0 : -0.35; goal.d = fitDist(s.w + (portrait ? 0.5 : 0.9), s.d) * (i ? 1.05 : 1.3); }
+    else { const s = slots[i]; goal.tx = s.x; goal.tz = s.z + 0.1; goal.el = i ? 1.05 : 0.88; goal.az = i ? 0 : -0.35; goal.d = fitDist(s.w + (portrait ? 0.5 : 0.9), s.d) * (i ? 1.05 : 1.65); }
     goal.dmin = goal.d * 0.55; goal.dmax = goal.d * 1.45;
   }
   function layoutCamera() { const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight; if (!renderer) return; renderer.setSize(w, h, false); aspect = w / h; camera.aspect = aspect; camera.updateProjectionMatrix(); focusGoal(focus); }
@@ -179,7 +179,8 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
     raf = requestAnimationFrame(loop); const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now; lastDt = dt; tBuild += dt;
     anim.forEach((m) => { const g = m.userData.g, k = reduced ? 1 : (g.over ? back : ease)((tBuild - g.delay) / g.dur); m.scale.y = Math.max(0.0001, g.h * k); });
     if (kitAnim) { pieces.forEach((p) => { const k = reduced ? 1 : ease((tBuild - p.delay) / 0.75); p.g.visible = k > 0.001 || reduced; p.g.position.z = (1 - k) * 9; }); wallsM.forEach((w) => { const k = reduced ? 1 : ease((tBuild - w.delay) / 0.9); const sz = Math.max(0.0001, SQ * k); w.m.scale.z = sz; w.m.position.z = w.pz + w.mz * (1 - sz); }); }
-    placeCamera(); labels.forEach(project); pins.forEach(project); renderer.render(scene, camera);
+    placeCamera(); if (kit) { const ux = Math.sin(cam.az), uz = Math.cos(cam.az); cutPlane.normal.set(-ux, 0, -uz); cutPlane.constant = modelR * 0.2 + ux * modelC.x + uz * modelC.z; }
+    labels.forEach(project); pins.forEach(project); renderer.render(scene, camera);
   }
   function show(el, on) { el.style.opacity = on ? 1 : 0; el.style.pointerEvents = on ? "auto" : "none"; }
   setInterval(() => { if (!active) return; labels.forEach((l) => l.el.classList.toggle("dim", focus >= 0 && !l.el.classList.contains("mq-title") && focus !== labels.indexOf(l) + 1 && false)); pins.forEach((p) => show(p.el, focus === 0 && tBuild > 3.4)); labels.forEach((l) => { if (l.el.classList.contains("mq-title")) show(l.el, focus < 1 || focus === 0); }); }, 120);
