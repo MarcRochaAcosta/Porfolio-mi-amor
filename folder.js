@@ -3,6 +3,8 @@
    real (muros, mobiliario y huecos); los demás son solares reservados. Se orbita con el dedo/ratón y se vuela de
    una maqueta a otra. Los renders cuelgan de la maqueta como chinchetas. */
 import * as THREE from "./assets/vendor/three.module.min.js";
+import { buildTextures } from "./textures.js";
+import { FBXLoader } from "./assets/vendor/jsm/loaders/FBXLoader.js";
 
 export function createFolder(host, { projects, views, plan, enter: enterProject }) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, mq = matchMedia("(max-aspect-ratio: 1/1)");
@@ -18,15 +20,6 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
   const cam = { tx: 0, ty: 0, tz: 0, az: 0, el: 0.95, d: 9 }, goal = { tx: 0, ty: 0, tz: 0, az: 0, el: 0.95, d: 9 };
   const ui = {}; let over, box;
 
-  /* ---------- datos del plano ---------- */
-  const segs = (d) => (d.match(/M[-\d.]+ [-\d.]+L[-\d.]+ [-\d.]+/g) || []).map((q) => q.slice(1).split("L").map((p) => p.split(" ").map(Number))).map(([a, b]) => ({ a, b }));
-  const wallSegs = (() => { const seen = new Set(), out = []; segs(plan.walls).forEach((s) => { if (Math.hypot(s.a[0] - s.b[0], s.a[1] - s.b[1]) < 0.45) return; const k = [s.a, s.b].map((p) => p.map((v) => Math.round(v * 5)).join(",")).sort().join("|"); if (!seen.has(k)) { seen.add(k); out.push(s); } }); return out; })();
-  const furnBoxes = (() => { const S = segs(plan.furn), par = new Map(), key = (p) => Math.round(p[0] * 4) + "," + Math.round(p[1] * 4), find = (k) => { while (par.get(k) !== k) { par.set(k, par.get(par.get(k))); k = par.get(k); } return k; };
-    S.forEach((s) => { [s.a, s.b].forEach((p) => { const k = key(p); if (!par.has(k)) par.set(k, k); }); par.set(find(key(s.a)), find(key(s.b))); });
-    const g = new Map(); S.forEach((s) => { const r = find(key(s.a)); const o = g.get(r) || { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 }; [s.a, s.b].forEach((p) => { o.x0 = Math.min(o.x0, p[0]); o.x1 = Math.max(o.x1, p[0]); o.y0 = Math.min(o.y0, p[1]); o.y1 = Math.max(o.y1, p[1]); }); g.set(r, o); });
-    return [...g.values()].map((o) => ({ ...o, w: o.x1 - o.x0, d: o.y1 - o.y0 })).filter((o) => o.w > 0.7 && o.d > 0.7 || Math.max(o.w, o.d) > 9).sort((a, b) => a.x0 - b.x0); })();
-  const openSegs = segs(plan.open);
-
   /* ---------- escena ---------- */
   function matGrid() { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d"); x.fillStyle = "#33422d"; x.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 4000; i++) { x.fillStyle = `rgba(${Math.random() > 0.5 ? "255,255,255" : "0,0,0"},${Math.random() * 0.035})`; x.fillRect(Math.random() * 512, Math.random() * 512, 2, 2); }
@@ -36,12 +29,13 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
 
   function initGL() {
     try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch (e) { glOK = false; return; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; canvas = renderer.domElement; canvas.className = "bk3d"; canvas.setAttribute("aria-hidden", "true");
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2.5)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true; renderer.localClippingEnabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; canvas = renderer.domElement; canvas.className = "bk3d"; canvas.setAttribute("aria-hidden", "true");
     scene = new THREE.Scene(); scene.background = new THREE.Color(0x120c07); scene.fog = new THREE.Fog(0x120c07, 14, 30);
     camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
-    scene.add(new THREE.HemisphereLight(0xfff0d8, 0x3a2a1a, 1.0));
-    const sun = new THREE.DirectionalLight(0xffe2bd, 2.6); sun.position.set(-4.5, 8, 5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -7; sc.right = 7; sc.top = 7; sc.bottom = -7; sc.near = 1; sc.far = 24; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4; scene.add(sun);
+    scene.add(new THREE.HemisphereLight(0xfff0d8, 0x3a2a1a, 0.55));
+    { const envS = new THREE.Scene(); const room = new THREE.Mesh(new THREE.BoxGeometry(30, 14, 30), new THREE.MeshBasicMaterial({ color: 0x8c867c, side: THREE.BackSide })); room.position.y = 5; envS.add(room); const pnl = (c, w, h, x, y, z, ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); p.position.set(x, y, z); p.rotation.y = ry; envS.add(p); return p; }; pnl(0xffffff, 14, 7, 0, 6, 14.5, Math.PI); pnl(0xffe2b8, 8, 4, -14.5, 5, -2, Math.PI / 2); pnl(0xbcd4e0, 12, 12, 0, 12.9, 0, 0).rotation.x = Math.PI / 2; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envS, 0.04).texture; pm.dispose(); scene.environmentIntensity = 0.75; }
+    const sun = new THREE.DirectionalLight(0xffe2bd, 2.3); sun.position.set(-4.5, 8, 5); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); const sc = sun.shadow.camera; sc.left = -7; sc.right = 7; sc.top = 7; sc.bottom = -7; sc.near = 1; sc.far = 24; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4; scene.add(sun);
     const fill = new THREE.DirectionalLight(0xbcd0ff, 0.45); fill.position.set(5, 4, -3); scene.add(fill);
     const desk = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ map: (() => { const t = woodTex(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 30); return t; })(), roughness: 0.8 })); desk.rotation.x = -Math.PI / 2; desk.position.y = -0.05; desk.receiveShadow = true; scene.add(desk);
     host.prepend(canvas);
@@ -68,26 +62,69 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
         const crossPts = [new THREE.Vector3(s.x - (s.w - 0.2) / 2, 0.056, s.z - (s.d - 0.2) / 2), new THREE.Vector3(s.x + (s.w - 0.2) / 2, 0.056, s.z + (s.d - 0.2) / 2), new THREE.Vector3(s.x + (s.w - 0.2) / 2, 0.056, s.z - (s.d - 0.2) / 2), new THREE.Vector3(s.x - (s.w - 0.2) / 2, 0.056, s.z + (s.d - 0.2) / 2)]; world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(crossPts), new THREE.LineBasicMaterial({ color: 0xcfc6b2, transparent: true, opacity: 0.55 })));
         const o = new THREE.Object3D(); o.position.set(s.x, 0.06, s.z); world.add(o); addLabel(`<b>${pn(i + 1)}</b><i>Próximamente</i>`, "mq-soon", o); }
     });
-    /* maqueta del proyecto 01 */
-    const s0 = slots[0], S = (s0.d - 0.5) / 106, cx = 47.7, cy = 48.5, X = (x) => s0.x + (x - cx) * S, Z = (y) => s0.z + (y - cy) * S, FY = 0.12;
-    const base = new THREE.Mesh(new THREE.BoxGeometry(s0.w, 0.07, s0.d), M.foam); base.position.set(s0.x, 0.035, s0.z); base.castShadow = base.receiveShadow = true; world.add(base);
-    const fl = new THREE.Mesh(new THREE.BoxGeometry(95.4 * S, FY - 0.07, 102.9 * S), M.floor); fl.position.set(X(47.7), 0.07 + (FY - 0.07) / 2, Z(48.55)); fl.receiveShadow = true; world.add(fl);
-    const grow = (mesh, delay, dur, h, over) => { mesh.userData.g = { delay, dur, h, over }; mesh.scale.y = 0.0001; anim.push(mesh); };
-    wallSegs.forEach((s) => { const dx = (s.b[0] - s.a[0]) * S, dz = (s.b[1] - s.a[1]) * S, len = Math.hypot(dx, dz), m = new THREE.Mesh(unit, M.wall); m.position.set(X((s.a[0] + s.b[0]) / 2), FY, Z((s.a[1] + s.b[1]) / 2)); m.rotation.y = -Math.atan2(dz, dx); m.scale.set(len + 0.012, 0.0001, 0.02); m.castShadow = m.receiveShadow = true; world.add(m); grow(m, 0.35 + (((s.a[0] + s.b[0]) / 2) / 95) * 1.5, 0.8, 0.62, false); });
-    furnBoxes.forEach((f, k) => { const long = Math.max(f.w, f.d), area = f.w * f.d, h = long > 38 ? 0.26 : area > 220 ? 0.07 : area < 140 ? 0.2 : 0.13, mt2 = long > 38 ? M.wood : area < 140 ? (k % 3 ? M.ochre : M.dark) : k % 2 ? M.olive : M.wood;
-      const m = new THREE.Mesh(unit, mt2); m.position.set(X((f.x0 + f.x1) / 2), FY, Z((f.y0 + f.y1) / 2)); m.scale.set(Math.max(0.03, f.w * S), 0.0001, Math.max(0.03, f.d * S)); m.castShadow = m.receiveShadow = true; world.add(m); grow(m, 2.0 + (f.x0 / 95) * 1.4 + (k % 5) * 0.04, 0.7, h, true); });
-    const op = []; openSegs.forEach((s) => op.push(new THREE.Vector3(X(s.a[0]), FY + 0.004, Z(s.a[1])), new THREE.Vector3(X(s.b[0]), FY + 0.004, Z(s.b[1])))); if (op.length) world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(op), M.open));
-    const tt = new THREE.Object3D(); tt.position.set(s0.x, 0.75, s0.z - s0.d / 2 + 0.05); world.add(tt); addLabel(`<b>01</b><span>${esc(projects[0].title)}</span>`, "mq-title", tt);
-    PINS.forEach((p, k) => { const o = new THREE.Object3D(); o.position.set(X(p.x), FY + 0.5, Z(p.y)); world.add(o); const el = document.createElement("button"); el.type = "button"; el.className = "mq-pin"; el.innerHTML = `<i></i><span>${p.t}</span>`; el.addEventListener("click", () => openBox(p.v)); over.append(el); pins.push({ el, obj3: o, v: new THREE.Vector3() }); });
+    /* maqueta del proyecto 01: el modelo 3D real de Revit, cortado a media altura */
+    const s0 = slots[0]; const base = new THREE.Mesh(new THREE.BoxGeometry(s0.w, 0.07, s0.d), M.foam); base.position.set(s0.x, 0.035, s0.z); base.castShadow = base.receiveShadow = true; world.add(base);
+    const tt = new THREE.Object3D(); tt.position.set(s0.x, 0.85, s0.z - s0.d / 2 + 0.05); world.add(tt); addLabel(`<b>01</b><span>${esc(projects[0].title)}</span>`, "mq-title", tt);
+    loadModel().then(() => placeModel(s0));
     layoutCamera(); setFocus(focus, true);
   }
+
+  /* ---------- el modelo real (FBX de Revit: pies, Z arriba) ---------- */
+  const SC = 0.3048, SQ = 0.4; let TX, kit, modelP = null, pieces = [], wallsM = [], bbox0 = null;
+  const Mt = (color, rough = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...extra });
+  const withTex = (t, rep, color, rough, extra = {}) => { const { ns, ...rest } = extra; const m = new THREE.MeshStandardMaterial({ color, roughness: rough, ...rest }); const cl = (x) => { const c = x.clone(); c.needsUpdate = true; c.repeat.set(rep[0], rep[1]); c.anisotropy = 8; return c; };
+    if (t.map) m.map = cl(t.map); if (t.normal) { m.normalMap = cl(t.normal); m.normalScale = new THREE.Vector2(ns ?? 1, ns ?? 1); } if (t.rough) m.roughnessMap = cl(t.rough); return m; };
+  const mapUV = (m, worktop) => { const g = m.geometry, p = g.attributes.position, n = g.attributes.normal; if (!n) return; const uv = new Float32Array(p.count * 2), col = worktop ? new Float32Array(p.count * 3) : null, v = new THREE.Vector3(), nn = new THREE.Vector3(), c = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); nn.fromBufferAttribute(n, i).transformDirection(m.matrixWorld); const ax = Math.abs(nn.x), ay = Math.abs(nn.y), az = Math.abs(nn.z);
+      if (ay >= ax && ay >= az) { uv[i * 2] = v.x; uv[i * 2 + 1] = v.z; } else if (ax >= az) { uv[i * 2] = v.z; uv[i * 2 + 1] = v.y; } else { uv[i * 2] = v.x; uv[i * 2 + 1] = v.y; }
+      if (col) { const top = nn.y > 0.9 && v.y > 1.0 && v.y < 1.3; c.set(top ? "#e4dfd5" : "#b4a18b"); col.set([c.r, c.g, c.b], i * 3); } }
+    g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); if (col) g.setAttribute("color", new THREE.BufferAttribute(col, 3)); };
+  const splitPieces = (m) => { const g = m.geometry, p = g.attributes.position, nrm = g.attributes.normal, idx = g.index, n = idx ? idx.count : p.count; const vi = (t) => (idx ? idx.getX(t) : t), key = (i) => Math.round(p.getX(i) * 50) + "," + Math.round(p.getY(i) * 50) + "," + Math.round(p.getZ(i) * 50);
+    const par = new Map(); const find = (k) => { while (par.get(k) !== k) { par.set(k, par.get(par.get(k))); k = par.get(k); } return k; }; for (let t = 0; t < n; t++) { const k = key(vi(t)); if (!par.has(k)) par.set(k, k); }
+    for (let t = 0; t < n; t += 3) { const a = key(vi(t)), b = key(vi(t + 1)), c = key(vi(t + 2)); par.set(find(a), find(b)); par.set(find(b), find(c)); }
+    const groups = new Map(); for (let t = 0; t < n; t += 3) { const r = find(key(vi(t))); (groups.get(r) || groups.set(r, []).get(r)).push(t); } if (groups.size < 2) return [m];
+    const out = []; let k = 0; groups.forEach((tris) => { const pos = new Float32Array(tris.length * 9), nor = nrm ? new Float32Array(tris.length * 9) : null; tris.forEach((t, j) => { for (let c = 0; c < 3; c++) { const v = vi(t + c); pos.set([p.getX(v), p.getY(v), p.getZ(v)], j * 9 + c * 3); if (nor) nor.set([nrm.getX(v), nrm.getY(v), nrm.getZ(v)], j * 9 + c * 3); } });
+      const ng = new THREE.BufferGeometry(); ng.setAttribute("position", new THREE.BufferAttribute(pos, 3)); if (nor) ng.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); const pm = new THREE.Mesh(ng, m.material); pm.name = m.name + "_" + k++; pm.position.copy(m.position); pm.quaternion.copy(m.quaternion); pm.scale.copy(m.scale); m.parent.add(pm); out.push(pm); });
+    m.parent.remove(m); m.geometry.dispose(); return out; };
+  function loadModel() {
+    if (modelP) return modelP;
+    return (modelP = new Promise((res) => {
+      TX = buildTextures(); const mWall = withTex(TX.plaster, [0.4, 0.4], "#f1ebe1", 0.95, { ns: 0.7 }), mFloor = withTex(TX.floor, [0.32, 0.32], "#ffffff", 0.7, { ns: 1 }), mCab = withTex(TX.wood, [0.7, 0.7], "#ffffff", 0.5, { ns: 0.8, vertexColors: true });
+      mFloor.color.set("#bfb19d"); const mSeat = withTex(TX.fabric, [3, 3], "#2a7a8f", 0.96, { ns: 1.2 }), mSteel = withTex(TX.steel, [2, 2], "#d9dcde", 1, { ns: 0.5, metalness: 0.92 }), mHood = withTex(TX.steel, [2, 2], "#5a5e63", 1, { ns: 0.5, metalness: 0.7 }), mBlack = Mt("#0b0c0e", 0.08, { metalness: 0.25 }), mGranite = withTex(TX.granite, [3, 3], "#ffffff", 0.5, { ns: 0.5 }), mChrome = Mt("#f3f5f6", 0.1, { metalness: 1 }), mWhite = Mt("#f3f0ea", 0.45), mDoor = Mt("#c9a67a", 0.6), mPend = Mt("#2a2a2a", 0.5, { metalness: 0.7, emissive: new THREE.Color("#ffbf80"), emissiveIntensity: 0.5 }), mStrip = Mt("#ffe2b0", 0.4, { emissive: new THREE.Color("#ffb56b"), emissiveIntensity: 1.2 }), glassMat = new THREE.MeshStandardMaterial({ color: "#8fb0bd", transparent: true, opacity: 0.4, side: THREE.DoubleSide, roughness: 0.05, metalness: 0.1 });
+      new FBXLoader().load("./assets/models/restaurante.fbx", (obj) => {
+        kit = new THREE.Group(); kit.rotation.x = -Math.PI / 2; kit.scale.setScalar(SC); kit.add(obj); kit.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(kit), cc = bb.getCenter(new THREE.Vector3()); kit.position.set(-cc.x, -bb.min.y, -cc.z); kit.updateMatrixWorld(true);
+        let meshes = []; obj.traverse((o) => o.isMesh && meshes.push(o)); meshes = meshes.flatMap((m) => (/^Mobles/.test(m.name) ? splitPieces(m) : [m])); kit.updateMatrixWorld(true);
+        pieces = []; wallsM = [];
+        meshes.forEach((m) => { const n = m.name; m.castShadow = m.receiveShadow = true; let wall = false, glass = false;
+          if (/^Muro/.test(n)) { m.material = mWall.clone(); mapUV(m); wall = true; } else if (/^Suelo/.test(n)) { m.material = mFloor; mapUV(m); } else if (/^Mobles/.test(n)) { m.material = mCab; mapUV(m, true); }
+          else if (/Seating/.test(n)) m.material = mSeat; else if (/pendant/i.test(n)) { m.material = mPend; mapUV(m); } else if (/Foco/.test(n)) { m.material = mStrip; m.castShadow = false; } else if (/Puerta/.test(n)) m.material = mDoor; else if (/Windows/.test(n)) { m.material = glassMat; m.castShadow = false; glass = true; }
+          else if (/Simon|Schuko|Electrical|Mechanism|Single_Pole/.test(n)) { m.material = mWhite; mapUV(m); } else { m.material = /Ceramic-Glass-Hob/.test(n) ? mBlack : /island-hood/.test(n) ? mHood : /built_in_sink/.test(n) ? mGranite : /Taps/.test(n) ? mChrome : mSteel; if (m.material !== mChrome && m.material !== mBlack) mapUV(m); }
+          const b = new THREE.Box3().setFromObject(m); const cx = (b.min.x + b.max.x) / 2;
+          if (wall || glass || /^Puerta/.test(n)) { m.geometry.computeBoundingBox(); wallsM.push({ m, cx, glass, z0: m.geometry.boundingBox.min.z * m.scale.z + m.position.z, pz: m.position.z, mz: m.geometry.boundingBox.min.z }); } else if (/^Suelo/.test(n)) { m.userData.floor = true; } else { const g = new THREE.Group(); m.parent.add(g); g.attach(m); pieces.push({ g, cx, cz: (b.min.z + b.max.z) / 2 }); } });
+        const fb = new THREE.Box3().setFromObject(kit); bbox0 = { w: fb.max.x - fb.min.x, d: fb.max.z - fb.min.z }; res(true);
+      }, undefined, () => res(false));
+    }));
+  }
+  function placeModel(s0) {
+    if (!kit || !world) return; world.add(kit); kit.scale.setScalar(SC); kit.position.set(0, 0, 0); kit.updateMatrixWorld(true);
+    const f = Math.min((s0.w - 0.45) / bbox0.w, (s0.d - 0.45) / bbox0.d), top0 = new THREE.Box3().setFromObject(kit);
+    kit.scale.setScalar(SC * f); kit.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(kit), c = bb.getCenter(new THREE.Vector3());
+    kit.position.set(s0.x - c.x, 0.07 - bb.min.y, s0.z - c.z); kit.updateMatrixWorld(true);
+    const fb = new THREE.Box3().setFromObject(kit);
+    pieces.forEach((p, i) => { p.g.visible = false; p.g.position.z = 9; p.delay = 1.6 + ((p.cx - top0.min.x) / (top0.max.x - top0.min.x || 1)) * 1.4 + (i % 7) * 0.035; });
+    wallsM.forEach((w) => { w.m.scale.z = 0.0001; w.m.position.z = w.pz + w.mz; w.delay = 0.3 + ((w.cx - top0.min.x) / (top0.max.x - top0.min.x || 1)) * 1.3; });
+    kitAnim = true;
+    PINS.forEach((p) => { const o = new THREE.Object3D(); o.position.set(fb.min.x + (p.x / 95.4) * (fb.max.x - fb.min.x), fb.min.y + 0.72, fb.min.z + ((p.y + 2.9) / 102.9) * (fb.max.z - fb.min.z)); world.add(o); const el = document.createElement("button"); el.type = "button"; el.className = "mq-pin"; el.innerHTML = `<i></i><span>${p.t}</span>`; el.addEventListener("click", () => openBox(p.v)); over.append(el); pins.push({ el, obj3: o, v: new THREE.Vector3() }); });
+  }
+  let kitAnim = false;
 
   /* ---------- cámara ---------- */
   let aspect = 1.6;
   function fitDist(w, d) { const vf = (camera.fov * Math.PI) / 180, th = Math.tan(vf / 2); const needW = w / 2 / (th * aspect), needH = (d * Math.sin(goal.el) + 0.9) / 2 / th; return Math.max(needW, needH); }
   function focusGoal(i) {
     if (i < 0) { goal.tx = 0; goal.tz = 0.1; goal.az = portrait ? 0 : -0.1; goal.el = portrait ? 1.1 : 0.92; goal.d = fitDist(portrait ? 5.8 : 9.4, portrait ? 9.6 : 4.6) * (portrait ? 1.0 : 1.02); }
-    else { const s = slots[i]; goal.tx = s.x; goal.tz = s.z + 0.1; goal.el = i ? 1.05 : 0.88; goal.az = i ? 0 : -0.35; goal.d = fitDist(s.w + (portrait ? 0.5 : 0.9), s.d) * (i ? 1.05 : 1.12); }
+    else { const s = slots[i]; goal.tx = s.x; goal.tz = s.z + 0.1; goal.el = i ? 1.05 : 0.88; goal.az = i ? 0 : -0.35; goal.d = fitDist(s.w + (portrait ? 0.5 : 0.9), s.d) * (i ? 1.05 : 1.3); }
     goal.dmin = goal.d * 0.55; goal.dmax = goal.d * 1.45;
   }
   function layoutCamera() { const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight; if (!renderer) return; renderer.setSize(w, h, false); aspect = w / h; camera.aspect = aspect; camera.updateProjectionMatrix(); focusGoal(focus); }
@@ -141,6 +178,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
   function loop(now) {
     raf = requestAnimationFrame(loop); const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now; lastDt = dt; tBuild += dt;
     anim.forEach((m) => { const g = m.userData.g, k = reduced ? 1 : (g.over ? back : ease)((tBuild - g.delay) / g.dur); m.scale.y = Math.max(0.0001, g.h * k); });
+    if (kitAnim) { pieces.forEach((p) => { const k = reduced ? 1 : ease((tBuild - p.delay) / 0.75); p.g.visible = k > 0.001 || reduced; p.g.position.z = (1 - k) * 9; }); wallsM.forEach((w) => { const k = reduced ? 1 : ease((tBuild - w.delay) / 0.9); const sz = Math.max(0.0001, SQ * k); w.m.scale.z = sz; w.m.position.z = w.pz + w.mz * (1 - sz); }); }
     placeCamera(); labels.forEach(project); pins.forEach(project); renderer.render(scene, camera);
   }
   function show(el, on) { el.style.opacity = on ? 1 : 0; el.style.pointerEvents = on ? "auto" : "none"; }
