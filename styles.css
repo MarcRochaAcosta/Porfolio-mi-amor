@@ -714,3 +714,22 @@ html[data-view="folder"] .mark { background: transparent; color: #f6efe3; --logo
 @media (max-aspect-ratio: 1/1) { .pg__grid { padding-bottom: 13cqw; } }
 .fd.is-in { transition: transform .3s var(--ease), opacity .8s var(--ease); }
 .pg .btn:active, .pg .more:active { transform: none; }
+
+/* trabajos: hoja de proyecto y hojas reservadas */
+.thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1cqw; margin-top: .4cqw; }
+.thumbs img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; padding: .45cqw; background: #fff; box-shadow: 0 8px 14px -10px rgb(0 0 0 / .5); }
+.thumbs img:nth-child(1) { rotate: -1.5deg; } .thumbs img:nth-child(3) { rotate: 1.4deg; }
+.tagsline { font: 400 clamp(14px, 1.6cqw, 22px)/1 "Caveat", cursive; color: #a2502b; }
+.pg .btn--xl[data-enter] { width: max-content; margin-top: .4cqw; }
+.pg__grid--plan .pg__txt { gap: 1.1cqw; }
+.pg__grid--empty { grid-template-columns: 1fr 1fr; }
+.empty { aspect-ratio: 3 / 2; width: 100%; max-height: 100%; position: relative; border: 1.5px dashed rgb(31 27 22 / .4);
+  background: linear-gradient(to top right, transparent calc(50% - .6px), rgb(31 27 22 / .25) 50%, transparent calc(50% + .6px)), linear-gradient(to top left, transparent calc(50% - .6px), rgb(31 27 22 / .25) 50%, transparent calc(50% + .6px)); }
+.empty b { position: absolute; left: 1.6cqw; top: 1.2cqw; font: 400 clamp(26px, 4cqw, 56px)/1 var(--serif); color: #1f1b16; background: var(--sheet); padding: 0 .6cqw; }
+@media (max-aspect-ratio: 1/1) {
+  .thumbs { display: none; }
+  .tagsline { font-size: clamp(14px, 4.6cqw, 20px); }
+  .pg__grid--empty { grid-template-columns: 1fr; grid-template-rows: auto auto; }
+  .pg__grid--plan .lead { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .pg .btn--xl[data-enter] { height: 46px; font-size: 14.5px; padding: 0 20px; }
+}

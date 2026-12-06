@@ -60,7 +60,7 @@ const sections = [...document.querySelectorAll(".ch")];
 const rail = $("#rail");
 const NAMES = ["Inicio", "Planta", "Materiales", "Ambiente", "Proyecto", "Sobre mí", "Contacto"];
 rail.innerHTML = NAMES.map((n, i) => `<li><button type="button" aria-label="${n}" data-go="${i}"></button></li>`).join("");
-const projectEl = $("#project"), mapEl = $("#map");
+const projectEl = $("#project");
 
 const world = createWorld($("#world"), {
   reduced,
@@ -72,24 +72,9 @@ const world = createWorld($("#world"), {
 
 /* ---- mapa de planos: cada trabajo es una lámina; solo el 01 tiene material real, el resto son huecos por rellenar ---- */
 const PROJECTS = [
-  { id: "p1", n: "01", title: "Establecimiento de restauración", meta: "Planta · Materiales · Renders", plan: PLAN_P1 },
-  { n: "02" }, { n: "03" }, { n: "04" }, { n: "05" },
+  { id: "p1", real: true, title: PROJECT.title, meta: PROJECT.meta, desc: PROJECT.desc, tags: "Planta · Materiales · Renders" },
+  { id: "p2" }, { id: "p3" }, { id: "p4" }, { id: "p5" },
 ];
-/* cada trazo del plano se dibuja por separado, uno tras otro, como si se estuviera delineando en ese momento */
-const draft = (d, cls, t0, span, dur) => { const ps = d.split(/(?=M)/).filter(Boolean); return ps.map((q, i) => `<path class="${cls}" style="--d:${(t0 + span * i / ps.length).toFixed(2)}s;--t:${dur}s" d="${q}"/>`).join(""); };
-$("#sheets").innerHTML = PROJECTS.map((p) => {
-  if (!p.plan) return `<li><div class="sheet sheet--empty" aria-label="Proyecto ${p.n}: próximamente"><span class="cross"></span><b>${p.n}</b><span>Próximamente</span></div></li>`;
-  const { w, h } = p.plan;
-  return `<li><button class="sheet" type="button" data-project="${p.id}" aria-label="Abrir proyecto ${p.n}: ${p.title}">
-    <svg class="sheet__plan" viewBox="-4 -4 ${w + 8} ${h + 8}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${draft(p.plan.walls, "w", .45, 1.5, .7)}${draft(p.plan.furn, "f", 1.6, 3.2, .55)}${draft(p.plan.open, "o", 3.4, 1.4, .5)}</svg>
-    <span class="sheet__tb"><b>${p.n}</b><span>${p.title}</span><span class="sheet__go">Abrir <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><i>${p.meta}</i></span></button></li>`;
-}).join("");
-/* longitud real de cada trazo (para que el dibujo sea continuo) y grosor constante en pantalla */
-document.querySelectorAll(".sheet__plan").forEach((svg) => {
-  svg.querySelectorAll("path").forEach((p) => { const L = p.getTotalLength(); p.style.setProperty("--len", (L + .5).toFixed(2)); p.style.setProperty("--t", Math.min(1.1, Math.max(.22, L / 55)).toFixed(2) + "s"); });
-  const fit = () => { const k = svg.getScreenCTM(); k && k.a > 0 && svg.style.setProperty("--u", (1 / k.a).toFixed(4)); };
-  new ResizeObserver(fit).observe(svg); fit();
-});
 
 if (!world) { root.classList.add("no-gl"); sections.forEach((s) => s.classList.add("is-active")); }
 
@@ -132,8 +117,8 @@ if (world) {
 
 /* ---- vistas: portada → mapa → proyecto ---- */
 let view = null, timer = 0;
-const HASH = { home: "", map: "#planos", folder: "#proyecto-1", project: "#recorrido-3d" };
-const folderApi = createFolder($("#folder"), { project: PROJECT, views: VIEWS, plan: PLAN_P1, open: (id, el) => openProject(id, el), tour: () => setView("project"), back: () => setView("map") });
+const HASH = { home: "", folder: "#trabajos", project: "#proyecto-1" };
+const folderApi = createFolder($("#folder"), { projects: PROJECTS, views: VIEWS, plan: PLAN_P1, enter: () => setView("project") });
 function setView(v, { push = true, origin = null } = {}) {
   if (v === view) return;
   const prev = view; view = v; clearTimeout(timer);
@@ -141,7 +126,6 @@ function setView(v, { push = true, origin = null } = {}) {
   if (prev === "project") { conductor && conductor.stop(); activeCh = -1; cancel(); projectEl.hidden = true; scrollTo(0, 0); document.body.dataset.tone = "light"; }
   if (prev === "folder") folderApi.leave();
   if (v === "project") {
-    if (origin) { mapEl.style.setProperty("--ox", origin[0] + "px"); mapEl.style.setProperty("--oy", origin[1] + "px"); mapEl.classList.add("is-leaving"); setTimeout(() => mapEl.classList.remove("is-leaving"), 1000); }
     world && (world.setMode("scroll"), world.set(0), world.replayIntro());
     projectEl.hidden = false; scrollTo(0, 0); root.dataset.view = "project"; void projectEl.offsetHeight;
     conductor && (conductor.start(), activeCh = -1, setActive(Math.max(0, Math.min(sections.length - 1, Math.round(conductor.getState().exact)))));
@@ -150,20 +134,16 @@ function setView(v, { push = true, origin = null } = {}) {
   }
   root.dataset.view = v; document.body.dataset.tone = "light";
   if (v === "folder") {
-    if (origin) { mapEl.style.setProperty("--ox", origin[0] + "px"); mapEl.style.setProperty("--oy", origin[1] + "px"); mapEl.classList.add("is-leaving"); setTimeout(() => mapEl.classList.remove("is-leaving"), 1000); }
     world && world.setMode("paused"); folderApi.enter();
   }
   if (v === "home") { world && world.setMode("paused"); const h = $("#home"); h.classList.remove("play"); void h.offsetWidth; h.classList.add("play"); }
-  if (v === "map") { mapEl.classList.remove("is-leaving"); mapEl.scrollTop = 0; world && (prev === "project" ? world.setMode("scroll") : 0); timer = setTimeout(() => world && view === "map" && world.setMode("paused"), 1100); }
   const t = v === "home" ? $("#home .go") : null; t && !push && 0;
 }
 document.addEventListener("click", (e) => {
-  const sh = e.target.closest("[data-project]");
-  if (sh) { const r = sh.getBoundingClientRect(); setView("folder", { origin: [r.left + r.width / 2, r.top + r.height / 2] }); return; }
   const b = e.target.closest("[data-view]"); if (b) setView(b.dataset.view);
 });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && !dlg.open && !document.querySelector("dialog[open]")) { if (view === "map") setView("home"); else if (view === "folder") setView("map"); else if (view === "project") setView("folder"); } });
-const fromHash = () => (location.hash === "#planos" ? "map" : location.hash === "#proyecto-1" ? "folder" : location.hash === "#recorrido-3d" ? "project" : "home");
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !dlg.open && !document.querySelector("dialog[open]")) { if (view === "folder") setView("home"); else if (view === "project") setView("folder"); } });
+const fromHash = () => (location.hash === "#trabajos" || location.hash === "#planos" ? "folder" : location.hash === "#proyecto-1" ? "project" : "home");
 addEventListener("popstate", () => setView(fromHash(), { push: false }));
 history.replaceState({ v: fromHash() }, "");
 setView(fromHash(), { push: false });
