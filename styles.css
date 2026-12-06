@@ -211,8 +211,8 @@ html[data-view="map"] .bar .btn { background: #fff; color: #1558a6; }
 html[data-view="map"] .sheets > li { opacity: 1; transform: none; transition: opacity 800ms var(--ease), transform 800ms var(--ease); }
 html[data-view="map"] .sheets > li:nth-child(1) { transition-delay: 250ms; } html[data-view="map"] .sheets > li:nth-child(2) { transition-delay: 380ms; } html[data-view="map"] .sheets > li:nth-child(3) { transition-delay: 460ms; } html[data-view="map"] .sheets > li:nth-child(4) { transition-delay: 540ms; } html[data-view="map"] .sheets > li:nth-child(5) { transition-delay: 620ms; }
 .sheet__plan path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-html[data-view="map"] .sheet__plan path { animation: draw 2.2s var(--ease) .5s forwards; }
-html[data-view="map"] .sheet__plan .f { animation-delay: .9s; } html[data-view="map"] .sheet__plan .o { animation-delay: .7s; }
+html[data-view="map"] .sheet__plan path { animation: draw var(--t, 1s) cubic-bezier(.4,0,.2,1) var(--d, .5s) forwards; }
+
 @keyframes draw { to { stroke-dashoffset: 0; } }
 /* salida del mapa hacia el proyecto: se entra en el plano */
 .map.is-leaving { transform: scale(2.4); opacity: 0; visibility: visible; transition: transform 900ms var(--drawer), opacity 700ms var(--ease) 200ms; pointer-events: none; }
@@ -338,3 +338,30 @@ html[data-view="map"] .mark { color: #fff; }
   .art .ln, .art .stripe { stroke-dashoffset: 0 !important; animation: none !important; } .art .fl, .art .dim, .art .glow { opacity: 1 !important; animation: none !important; }
   .art .swing, .art .sway, .stamp__ring, .ticker__in { animation: none !important; }
 }
+
+/* ---------- sobre mí ---------- */
+.about { border: 0; padding: clamp(28px, 4vw, 48px); width: min(520px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow: auto; background: #f1ebe0; color: #1f1b16; border-radius: 22px; box-shadow: 0 30px 80px rgb(0 0 0 / .35); margin: auto; opacity: 0; transform: translateY(18px) scale(.97); transition: opacity 400ms var(--ease), transform 500ms var(--drawer), overlay 400ms allow-discrete, display 400ms allow-discrete; }
+.about[open] { opacity: 1; transform: none; }
+@starting-style { .about[open] { opacity: 0; transform: translateY(18px) scale(.97); } }
+.about::backdrop { background: rgb(20 18 14 / 0); backdrop-filter: blur(0); transition: background 400ms var(--ease), backdrop-filter 400ms var(--ease), overlay 400ms allow-discrete, display 400ms allow-discrete; }
+.about[open]::backdrop { background: rgb(20 18 14 / .45); backdrop-filter: blur(6px); }
+@starting-style { .about[open]::backdrop { background: rgb(20 18 14 / 0); backdrop-filter: blur(0); } }
+.about__x { position: absolute; right: 14px; top: 14px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; font-size: 26px; line-height: 1; cursor: pointer; color: inherit; transition: background-color 200ms var(--ease), transform 160ms var(--ease); }
+.about__x:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .about__x:hover { background: rgb(31 27 22 / .08); } }
+.about__mark { width: 34px; height: 41px; color: #256f82; --logo-dot: #d98f6d; display: block; margin-bottom: 18px; }
+.about__eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #6a6258; margin: 0 0 6px; }
+.about h2 { font: 400 clamp(2.4rem, 7vw, 3.4rem)/1 var(--serif); margin: 0 0 18px; letter-spacing: -.01em; }
+.about h2 em { color: #256f82; }
+.about p { margin: 0 0 14px; line-height: 1.6; color: #3d372f; font-size: 1.02rem; }
+.about__tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 24px; padding: 0; }
+.about__tags li { padding: 6px 13px; border: 1px solid rgb(31 27 22 / .3); border-radius: 999px; font-size: 13px; }
+.about__cta { background: #1f1b16; color: #f1ebe0; }
+@media (hover: hover) and (pointer: fine) { .about__cta:hover { background: #256f82; } }
+.about > * { opacity: 0; transform: translateY(10px); }
+.about[open] > * { opacity: 1; transform: none; transition: opacity 600ms var(--ease) calc(120ms + var(--i, 0) * 70ms), transform 700ms var(--ease) calc(120ms + var(--i, 0) * 70ms); }
+.about > :nth-child(3){--i:1}.about > :nth-child(4){--i:2}.about > :nth-child(5){--i:3}.about > :nth-child(6){--i:4}.about > :nth-child(7){--i:5}.about > :nth-child(8){--i:6}
+html[data-view="home"] .pill--about { background: transparent; color: #1f1b16; box-shadow: inset 0 0 0 1px rgb(31 27 22 / .3); }
+@media (prefers-reduced-motion: reduce) { .about, .about > *, .about::backdrop { transition-duration: 1ms !important; transition-delay: 0s !important; } }
+.bar .pill, .bar .btn { white-space: nowrap; }
+@media (max-width: 600px) { .bar__name { display: none; } .bar__logo { padding: 0 12px; } .bar__nav { gap: 6px; } }

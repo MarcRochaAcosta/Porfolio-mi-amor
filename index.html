@@ -30,6 +30,7 @@
     <button class="pill" type="button" data-view="map" data-only="home">Trabajos</button>
     <button class="pill" type="button" data-view="home" data-only="map">Inicio</button>
     <button class="pill" type="button" data-view="map" data-only="project">&larr; Planos</button>
+    <button class="pill pill--about" type="button" data-about data-only="home map">Sobre mí</button>
     <a class="btn" href="mailto:hola@nombre-apellido.example">Contacto</a>
   </nav>
 </header>
@@ -162,6 +163,16 @@
   </section>
 </main>
 
+<dialog class="about" id="about" aria-labelledby="about-t">
+  <form method="dialog"><button class="about__x" aria-label="Cerrar">&times;</button></form>
+  <svg class="about__mark" viewBox="0 0 40 48" aria-hidden="true"><use href="#logo"/></svg>
+  <p class="about__eyebrow">Sobre mí</p>
+  <h2 id="about-t" tabindex="-1" autofocus style="outline:0">Hola, soy <em>Noa</em>.</h2>
+  <p>Estudio diseño de interiores y lo que más me gusta es el momento en que un plano empieza a convertirse en un lugar. Me interesa pensar el espacio entero: cómo se distribuye, cómo se recorre, qué materiales lo visten y cómo lo ilumina la luz.</p>
+  <p>Dibujo, mido y construyo en 3D para poder comprobarlo todo antes de levantar una sola pared. Aquí reúno mis proyectos, empezando por un establecimiento de restauración, de la planta al último detalle.</p>
+  <ul class="about__tags"><li>Distribución</li><li>Materiales</li><li>Iluminación</li><li>Renders</li></ul>
+  <a class="btn about__cta" href="mailto:hola@nombre-apellido.example">Escríbeme</a>
+</dialog>
 <dialog class="pd" id="pd" aria-labelledby="pd-title">
   <div class="pd__handle" id="pd-handle" aria-hidden="true"><span></span></div>
   <button class="btn btn--line pd__close" type="button" id="pd-close">Cerrar</button>

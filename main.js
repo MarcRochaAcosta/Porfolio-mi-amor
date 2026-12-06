@@ -74,11 +74,13 @@ const PROJECTS = [
   { id: "p1", n: "01", title: "Establecimiento de restauración", meta: "Planta · Materiales · Renders", plan: PLAN_P1 },
   { n: "02" }, { n: "03" }, { n: "04" }, { n: "05" },
 ];
+/* cada trazo del plano se dibuja por separado, uno tras otro, como si se estuviera delineando en ese momento */
+const draft = (d, cls, t0, span, dur) => { const ps = d.split(/(?=M)/).filter(Boolean); return ps.map((q, i) => `<path class="${cls}" pathLength="1" style="--d:${(t0 + span * i / ps.length).toFixed(2)}s;--t:${dur}s" d="${q}"/>`).join(""); };
 $("#sheets").innerHTML = PROJECTS.map((p) => {
   if (!p.plan) return `<li><div class="sheet sheet--empty" aria-label="Proyecto ${p.n}: próximamente"><span class="cross"></span><b>${p.n}</b><span>Próximamente</span></div></li>`;
   const { w, h } = p.plan;
   return `<li><button class="sheet" type="button" data-project="${p.id}" aria-label="Abrir proyecto ${p.n}: ${p.title}">
-    <svg class="sheet__plan" viewBox="-4 -4 ${w + 8} ${h + 8}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="o" pathLength="1" d="${p.plan.open}"/><path class="f" pathLength="1" d="${p.plan.furn}"/><path class="w" pathLength="1" d="${p.plan.walls}"/></svg>
+    <svg class="sheet__plan" viewBox="-4 -4 ${w + 8} ${h + 8}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${draft(p.plan.walls, "w", .45, 1.5, .7)}${draft(p.plan.furn, "f", 1.6, 3.2, .55)}${draft(p.plan.open, "o", 3.4, 1.4, .5)}</svg>
     <span class="sheet__tb"><b>${p.n}</b><span>${p.title}</span><span class="sheet__go">Abrir <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><i>${p.meta}</i></span></button></li>`;
 }).join("");
 
@@ -163,4 +165,13 @@ setView(fromHash(), { push: false });
       art.style.setProperty("--py", ((e.clientY / innerHeight - .5) * 2).toFixed(3));
     }, { passive: true });
   }
+}
+
+/* sobre mí */
+{
+  const ab = $("#about");
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-about]")) { ab.showModal(); return; }
+    if (e.target === ab) ab.close();
+  });
 }
