@@ -75,7 +75,7 @@ const PROJECTS = [
   { n: "02" }, { n: "03" }, { n: "04" }, { n: "05" },
 ];
 /* cada trazo del plano se dibuja por separado, uno tras otro, como si se estuviera delineando en ese momento */
-const draft = (d, cls, t0, span, dur) => { const ps = d.split(/(?=M)/).filter(Boolean); return ps.map((q, i) => `<path class="${cls}" pathLength="1" style="--d:${(t0 + span * i / ps.length).toFixed(2)}s;--t:${dur}s" d="${q}"/>`).join(""); };
+const draft = (d, cls, t0, span, dur) => { const ps = d.split(/(?=M)/).filter(Boolean); return ps.map((q, i) => `<path class="${cls}" style="--d:${(t0 + span * i / ps.length).toFixed(2)}s;--t:${dur}s" d="${q}"/>`).join(""); };
 $("#sheets").innerHTML = PROJECTS.map((p) => {
   if (!p.plan) return `<li><div class="sheet sheet--empty" aria-label="Proyecto ${p.n}: próximamente"><span class="cross"></span><b>${p.n}</b><span>Próximamente</span></div></li>`;
   const { w, h } = p.plan;
@@ -83,6 +83,12 @@ $("#sheets").innerHTML = PROJECTS.map((p) => {
     <svg class="sheet__plan" viewBox="-4 -4 ${w + 8} ${h + 8}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${draft(p.plan.walls, "w", .45, 1.5, .7)}${draft(p.plan.furn, "f", 1.6, 3.2, .55)}${draft(p.plan.open, "o", 3.4, 1.4, .5)}</svg>
     <span class="sheet__tb"><b>${p.n}</b><span>${p.title}</span><span class="sheet__go">Abrir <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><i>${p.meta}</i></span></button></li>`;
 }).join("");
+/* longitud real de cada trazo (para que el dibujo sea continuo) y grosor constante en pantalla */
+document.querySelectorAll(".sheet__plan").forEach((svg) => {
+  svg.querySelectorAll("path").forEach((p) => { const L = p.getTotalLength(); p.style.setProperty("--len", (L + .5).toFixed(2)); p.style.setProperty("--t", Math.min(1.1, Math.max(.22, L / 55)).toFixed(2) + "s"); });
+  const fit = () => { const k = svg.getScreenCTM(); k && k.a > 0 && svg.style.setProperty("--u", (1 / k.a).toFixed(4)); };
+  new ResizeObserver(fit).observe(svg); fit();
+});
 
 if (!world) { root.classList.add("no-gl"); sections.forEach((s) => s.classList.add("is-active")); }
 

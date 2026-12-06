@@ -191,8 +191,8 @@ html[data-view="map"] .bar .btn { background: #fff; color: #1558a6; }
 .sheet:active { transform: scale(.985); }
 @media (hover: hover) and (pointer: fine) { .sheet:hover { background: rgb(255 255 255 / .09); } .sheet:hover::before, .sheet:hover::after { width: 26px; height: 26px; } .sheet:hover .sheet__go { opacity: 1; transform: none; } .sheet:hover .sheet__plan { --w: 1.3; } }
 .sheet__plan { width: 100%; height: 100%; min-height: 0; display: block; overflow: visible; }
-.sheet__plan path { fill: none; stroke: #fff; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; stroke-width: calc(var(--w, 1) * 1px); pathLength: 1; transition: stroke-width 250ms var(--ease); }
-.sheet__plan .w { stroke-width: calc(var(--w, 1) * 2px); } .sheet__plan .o { stroke-opacity: .6; } .sheet__plan .f { stroke-opacity: .9; }
+.sheet__plan path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-width: calc(var(--w, 1) * var(--u, 1)); transition: stroke-width 250ms var(--ease); }
+.sheet__plan .w { stroke-width: calc(var(--w, 1) * 2 * var(--u, 1)); } .sheet__plan .o { stroke-opacity: .6; } .sheet__plan .f { stroke-opacity: .9; }
 .sheet__tb { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 4px 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .sheet__tb b { font: 600 22px/1 var(--font); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .sheet__tb span { font-size: 17px; font-weight: 500; letter-spacing: -.01em; }
@@ -210,8 +210,8 @@ html[data-view="map"] .bar .btn { background: #fff; color: #1558a6; }
 .sheets > li { opacity: 0; transform: translateY(14px) scale(.985); }
 html[data-view="map"] .sheets > li { opacity: 1; transform: none; transition: opacity 800ms var(--ease), transform 800ms var(--ease); }
 html[data-view="map"] .sheets > li:nth-child(1) { transition-delay: 250ms; } html[data-view="map"] .sheets > li:nth-child(2) { transition-delay: 380ms; } html[data-view="map"] .sheets > li:nth-child(3) { transition-delay: 460ms; } html[data-view="map"] .sheets > li:nth-child(4) { transition-delay: 540ms; } html[data-view="map"] .sheets > li:nth-child(5) { transition-delay: 620ms; }
-.sheet__plan path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-html[data-view="map"] .sheet__plan path { animation: draw var(--t, 1s) cubic-bezier(.4,0,.2,1) var(--d, .5s) forwards; }
+.sheet__plan path { stroke-dasharray: var(--len, 1); stroke-dashoffset: var(--len, 1); }
+html[data-view="map"] .sheet__plan path { animation: draw var(--t, 1s) cubic-bezier(.45,0,.25,1) var(--d, .5s) forwards; }
 
 @keyframes draw { to { stroke-dashoffset: 0; } }
 /* salida del mapa hacia el proyecto: se entra en el plano */
