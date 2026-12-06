@@ -181,3 +181,12 @@ setView(fromHash(), { push: false });
     if (e.target === ab) ab.close();
   });
 }
+
+/* la lámpara de la portada: enciende / apaga la luz de la sala */
+{
+  const home = $("#home"), btn = $("[data-lamp]");
+  const set = (on) => { home.classList.toggle("night", on); document.documentElement.classList.toggle("night", on); btn.setAttribute("aria-pressed", on); btn.querySelector(".note__t").textContent = on ? "apaga la luz" : "enciende la luz"; };
+  btn.addEventListener("click", () => set(!home.classList.contains("night")));
+  home.addEventListener("click", (e) => { if (e.target.closest(".pend")) set(!home.classList.contains("night")); });
+  addEventListener("popstate", () => set(false));
+}

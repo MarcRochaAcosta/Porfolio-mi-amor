@@ -369,3 +369,36 @@ html[data-view="home"] .pill--about { background: transparent; color: #1f1b16; b
 .home__art { overflow: clip; overflow-clip-margin: 0; }
 .stamp { right: auto; left: 3%; top: 9%; width: clamp(96px, 9.5vw, 144px); }
 @media (max-width: 860px) { .stamp { left: auto; right: 3%; top: 2%; width: 88px; } }
+
+/* personalidad: subrayado a mano, notas manuscritas y luz de la sala */
+.home h1 em { position: relative; display: inline-block; }
+.uline { position: absolute; left: 2%; bottom: -.02em; width: 96%; height: .09em; overflow: visible; }
+.uline path { fill: none; stroke: #d98f6d; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; }
+.home.play .uline path { animation: draw 1s var(--ease) 1.6s forwards; }
+.home .pend { cursor: pointer; }
+.note { position: absolute; left: 60%; top: 3%; z-index: 3; display: flex; align-items: flex-start; gap: 4px; background: none; border: 0; padding: 6px 8px; color: #d98f6d; font: 600 clamp(1.15rem, 1.7vw, 1.55rem)/1 "Caveat", cursive; cursor: pointer; transform: rotate(-4deg); opacity: 0; }
+.note svg { width: 44px; height: 38px; margin-top: 18px; margin-left: -18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transform: scaleX(1); }
+.note svg path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.home.play .note { opacity: 1; transition: opacity 600ms var(--ease) 3.1s; }
+.home.play .note svg path { animation: draw .8s var(--ease) 3.3s forwards; }
+.note:active { transform: rotate(-4deg) scale(.95); }
+@media (hover: hover) and (pointer: fine) { .note:hover .note__t { text-decoration: underline wavy 1px; text-underline-offset: 5px; } }
+.home::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 900ms var(--ease); background: radial-gradient(circle at 74% 24%, rgb(236 180 87 / .55), rgb(236 180 87 / .12) 34%, transparent 62%); }
+.home.night { --hp: #241f1b; --hi: #f1ebe0; --hm: #b9ad9c; }
+.home { transition: background-color 900ms var(--ease), color 900ms var(--ease); }
+.home.night::before { mix-blend-mode: screen; opacity: .12; }
+.home.night::after { opacity: 1; }
+.home.night .lead { color: #d8cfc1; } .home.night .home__sheet { border-color: rgb(241 235 224 / .3); }
+.home.night .ticker { border-color: rgb(241 235 224 / .3); }
+.home.night .home__sheet::before, .home.night .home__sheet::after { border-color: #f1ebe0; }
+.home.night h1 em { color: #5aa3b3; } .home.night .go { background: #f1ebe0; color: #241f1b; }
+.home.night .stamp { color: #f1ebe0; } .home.night .stamp__mark { color: #5aa3b3; }
+.home.night .art .dim { fill: #b9ad9c; }
+.home.night .art .pend .ln { stroke: #f1ebe0; }
+.home.night .art .glow { transform: scale(2.2); opacity: 1 !important; animation: none; }
+.art .glow { transition: transform 900ms var(--ease); }
+html.night[data-view="home"] .bar__logo, html.night[data-view="home"] .pill { color: #f1ebe0; box-shadow: inset 0 0 0 1px rgb(241 235 224 / .35); }
+html.night[data-view="home"] .mark { color: #f1ebe0; }
+@media (max-width: 860px) { .note { left: 8%; top: 4%; } .home::after { background: radial-gradient(circle at 54% 30%, rgb(236 180 87 / .5), transparent 60%); } }
+@media (prefers-reduced-motion: reduce) { .note { opacity: 1 !important; } .note svg path, .uline path { stroke-dashoffset: 0 !important; animation: none !important; } }
+@media (max-width: 860px) { .note { left: 14%; top: 6%; } .note svg { transform: scaleX(-1); margin-left: -6px; } }
