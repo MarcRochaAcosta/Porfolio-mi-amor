@@ -291,7 +291,7 @@ html.no-gl[data-view="project"] #project { display: block; }
 @keyframes wash { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fade { to { opacity: 1; } }
 @keyframes pulse { 50% { opacity: .62; transform: scale(1.12); } }
-.art .swing { transform-origin: 330px -20px; }
+.art .swing { transform-origin: 330px 60px; }
 .home.play .art .swing { animation: swing 7s ease-in-out 3s infinite alternate; }
 @keyframes swing { from { transform: rotate(-2.6deg); } to { transform: rotate(2.6deg); } }
 .home.play .art .sway { animation: sway 6s ease-in-out var(--sd, 0s) infinite alternate; }
@@ -428,4 +428,11 @@ html.night[data-view="home"] .mark { color: #f1ebe0; }
   .home__sheet { grid-template-rows: auto auto minmax(0, 1fr) auto; }
   .home h1 { grid-row: 1; } .home__copy { grid-row: 2; grid-column: 1; } .home__art { grid-row: 3; grid-column: 1; } .ticker { grid-row: 4; }
   .index { display: none; }
+}
+
+.art { clip-path: inset(0 round 22px 22px 0 0); }
+@media (max-width: 860px) {
+  .home__sheet { grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
+  .home .go { grid-column: 1; grid-row: 3; justify-self: start; margin: 4px 0 8px; }
+  .home__art { grid-row: 4; } .ticker { grid-row: 5; }
 }
