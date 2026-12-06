@@ -505,3 +505,16 @@ html[data-view="home"] .mark { color: #f6efe3; --logo-dot: #ecb457; }
 .home h1, .home .role { text-shadow: 0 2px 34px rgb(10 6 3 / .45); }
 .home__shade { background: linear-gradient(90deg, rgb(18 12 8 / .76) 0%, rgb(18 12 8 / .58) 34%, rgb(18 12 8 / .14) 70%, rgb(18 12 8 / .05) 100%), linear-gradient(180deg, rgb(18 12 8 / .5) 0%, transparent 22%, transparent 70%, rgb(18 12 8 / .4) 100%); }
 @media (max-aspect-ratio: 1/1) { .home__shade { background: linear-gradient(180deg, rgb(18 12 8 / .8) 0%, rgb(18 12 8 / .62) 40%, rgb(18 12 8 / .12) 72%, rgb(18 12 8 / .35) 100%); } }
+
+/* móvil: el render va enmarcado en su proporción (no recortado a pantalla completa) para que se vea nítido */
+@media (max-aspect-ratio: 1/1) {
+  .home { display: flex; flex-direction: column; background: radial-gradient(120% 60% at 50% 100%, #3a2616 0%, #1a130e 70%); }
+  .home__ui { position: relative; left: auto; right: auto; top: auto; padding: clamp(76px, 10.5vh, 104px) 24px 0; flex: none; }
+  .home__art { position: relative; inset: auto; flex: 1 1 0; min-height: 0; margin: clamp(14px, 2.4vh, 24px) 14px 14px; border-radius: 24px; box-shadow: 0 20px 50px rgb(0 0 0 / .45), inset 0 0 0 1px rgb(246 239 227 / .12); }
+  .home__shade { background: linear-gradient(180deg, rgb(18 12 8 / .22) 0%, transparent 30%, transparent 70%, rgb(18 12 8 / .3) 100%); border-radius: inherit; }
+  .home__art .bg:nth-of-type(1) { object-position: 40% 50%; } .home__art .bg:nth-of-type(2) { object-position: 64% 50%; } .home__art .bg:nth-of-type(3) { object-position: 52% 50%; }
+  .home h1 { font-size: clamp(3.3rem, min(18vw, 10.5vh), 5.8rem); }
+  .home h1, .home .role { text-shadow: none; }
+}
+@media (max-aspect-ratio: 1/1) { .home__ui { order: 1; } .home__art { order: 2; } }
+@media (max-width: 400px) { .bar__nav { gap: 4px; } .bar__nav .pill, .bar .btn { padding: 0 11px; font-size: 13px; } .bar__logo { padding: 0 9px; } }
