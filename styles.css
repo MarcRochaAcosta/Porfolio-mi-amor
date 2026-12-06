@@ -436,3 +436,44 @@ html.night[data-view="home"] .mark { color: #f1ebe0; }
   .home .go { grid-column: 1; grid-row: 3; justify-self: start; margin: 4px 0 8px; }
   .home__art { grid-row: 4; } .ticker { grid-row: 5; }
 }
+
+/* ---------- portada v4: la escena cubre toda la pantalla, solo el nombre y poco más ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.home { background: #ecdfcb; }
+.home__art { position: absolute; inset: 0; overflow: hidden; margin: 0; display: block; grid-column: auto; grid-row: auto; --px: 0; --py: 0; }
+.art { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: none; overflow: visible; }
+.art--tall { display: none; }
+.art .el { opacity: 0; transform: translateY(34px); }
+.home.play .art .el { animation: rise 1.3s var(--drawer) var(--d, 0s) forwards; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+.art .ly1 { transform: translate(calc(var(--px) * -4px), calc(var(--py) * -2px)); }
+.art .ly2 { transform: translate(calc(var(--px) * -10px), calc(var(--py) * -5px)); }
+.art .ly3 { transform: translate(calc(var(--px) * -16px), calc(var(--py) * -8px)); }
+.art .veil { opacity: 0; transition: opacity 1000ms var(--ease); pointer-events: none; }
+.home.night .art .veil { opacity: 1; }
+.art .lampnote { font: 600 34px/1 "Caveat", cursive; fill: #c9764f; text-anchor: start; }
+.art .lampnote-a { fill: none; stroke: #c9764f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.art .lampnote-g { opacity: 0; } .home.play .art .lampnote-g { opacity: 1; transition: opacity 800ms var(--ease) 2.6s; }
+.home.night .art .lampnote { fill: #f1c98a; } .home.night .art .lampnote-a { stroke: #f1c98a; }
+.art .glow { transition: transform 1000ms var(--ease); opacity: 1; animation: none; }
+.home.play .art .glow { opacity: 1; animation: pulse 5s ease-in-out 3s infinite; }
+.home.night .art .glow { transform: scale(2.4); animation: none; opacity: 1; }
+.home::after { display: none; }
+.home.night { --hp: #241f1b; --hi: #f1ebe0; } .home.night { background: #17120e; }
+
+.home__ui { position: absolute; z-index: 3; left: clamp(26px, 6vw, 112px); top: clamp(86px, 17vh, 170px); display: grid; gap: clamp(12px, 2.4vh, 24px); justify-items: start; }
+.home h1 .l { justify-self: start !important; grid-column: auto !important; grid-row: auto !important; align-self: auto !important; }
+.home h1 { display: block; font: 400 clamp(3.8rem, min(9.4vw, 15.5vh), 9.6rem)/.84 var(--serif); margin: 0 0 0 -.04em; }
+.home .role { margin: 0; }
+.home .go { margin-top: clamp(4px, 1.4vh, 14px); }
+.home .go, .home .role { opacity: 0; transform: translateY(14px); }
+.home.play .go, .home.play .role { opacity: 1; transform: none; }
+.home.night .role { color: #f1ebe0; }
+@media (max-aspect-ratio: 1/1) {
+  .art--wide { display: none; } .art--tall { display: block; }
+  .home__ui { left: 24px; right: 24px; top: clamp(78px, 11vh, 110px); }
+  .home h1 { font-size: clamp(3.4rem, min(19vw, 11vh), 6rem); }
+  .home .go { height: 52px; }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) { .home h1 { font-size: 22vh; } .home__ui { top: 74px; } }
+@media (prefers-reduced-motion: reduce) { .art .el { opacity: 1 !important; transform: none !important; animation: none !important; } .art .lampnote-g { opacity: 1 !important; } }
