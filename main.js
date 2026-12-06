@@ -138,7 +138,7 @@ function setView(v, { push = true, origin = null } = {}) {
     return;
   }
   root.dataset.view = v; document.body.dataset.tone = "light";
-  if (v === "home") world && world.setMode("showcase");
+  if (v === "home") { world && world.setMode("paused"); const h = $("#home"); h.classList.remove("play"); void h.offsetWidth; h.classList.add("play"); }
   if (v === "map") { mapEl.classList.remove("is-leaving"); mapEl.scrollTop = 0; world && (prev === "project" ? world.setMode("scroll") : 0); timer = setTimeout(() => world && view === "map" && world.setMode("paused"), 1100); }
   const t = v === "home" ? $("#home .go") : null; t && !push && 0;
 }
@@ -152,3 +152,15 @@ const fromHash = () => (location.hash === "#planos" ? "map" : location.hash === 
 addEventListener("popstate", () => setView(fromHash(), { push: false }));
 history.replaceState({ v: fromHash() }, "");
 setView(fromHash(), { push: false });
+
+/* portada: parallax suave del dibujo con el puntero (solo con ratón) */
+{
+  const art = $(".home__art");
+  if (art && !reduced && matchMedia("(hover:hover) and (pointer:fine)").matches) {
+    addEventListener("pointermove", (e) => {
+      if (view !== "home") return;
+      art.style.setProperty("--px", ((e.clientX / innerWidth - .5) * 2).toFixed(3));
+      art.style.setProperty("--py", ((e.clientY / innerHeight - .5) * 2).toFixed(3));
+    }, { passive: true });
+  }
+}
