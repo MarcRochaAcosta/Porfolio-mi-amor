@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><script type="importmap">{"imports":{"three":"../assets/vendor/three.module.min.js"}}</script><script type="module">
+import * as THREE from "../assets/vendor/three.module.min.js";
+import { buildTextures } from "../textures.js";
+import { FBXLoader } from "../assets/vendor/jsm/loaders/FBXLoader.js";
+const params = new URLSearchParams(location.search), W = +params.get("w") || 3840, H = +params.get("h") || 2160, VIEW = params.get("v") || "a";
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); renderer.setSize(W, H); document.body.append(renderer.domElement);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.localClippingEnabled = true;
+const scene = new THREE.Scene(); const SC = 0.3048; let TX, kit, pieces = [], wallsM = [];
+const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 100);
+  const Mt = (color, rough = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...extra });
+  const withTex = (t, rep, color, rough, extra = {}) => { const { ns, ...rest } = extra; const m = new THREE.MeshStandardMaterial({ color, roughness: rough, ...rest }); const cl = (x) => { const c = x.clone(); c.needsUpdate = true; c.repeat.set(rep[0], rep[1]); c.anisotropy = renderer.capabilities.getMaxAnisotropy(); return c; };
+    if (t.map) m.map = cl(t.map); if (t.normal) { m.normalMap = cl(t.normal); m.normalScale = new THREE.Vector2(ns ?? 1, ns ?? 1); } if (t.rough) m.roughnessMap = cl(t.rough); return m; };
+  const mapUV = (m, worktop) => { const g = m.geometry, p = g.attributes.position, n = g.attributes.normal; if (!n) return; const uv = new Float32Array(p.count * 2), col = worktop ? new Float32Array(p.count * 3) : null, v = new THREE.Vector3(), nn = new THREE.Vector3(), c = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); nn.fromBufferAttribute(n, i).transformDirection(m.matrixWorld); const ax = Math.abs(nn.x), ay = Math.abs(nn.y), az = Math.abs(nn.z);
+      if (ay >= ax && ay >= az) { uv[i * 2] = v.x; uv[i * 2 + 1] = v.z; } else if (ax >= az) { uv[i * 2] = v.z; uv[i * 2 + 1] = v.y; } else { uv[i * 2] = v.x; uv[i * 2 + 1] = v.y; }
+      if (col) { const top = nn.y > 0.9 && v.y > 1.0 && v.y < 1.3; c.set(top ? "#e4dfd5" : "#b4a18b"); col.set([c.r, c.g, c.b], i * 3); } }
+    g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); if (col) g.setAttribute("color", new THREE.BufferAttribute(col, 3)); };
+  const splitPieces = (m) => { const g = m.geometry, p = g.attributes.position, nrm = g.attributes.normal, idx = g.index, n = idx ? idx.count : p.count; const vi = (t) => (idx ? idx.getX(t) : t), key = (i) => Math.round(p.getX(i) * 50) + "," + Math.round(p.getY(i) * 50) + "," + Math.round(p.getZ(i) * 50);
+    const par = new Map(); const find = (k) => { while (par.get(k) !== k) { par.set(k, par.get(par.get(k))); k = par.get(k); } return k; }; for (let t = 0; t < n; t++) { const k = key(vi(t)); if (!par.has(k)) par.set(k, k); }
+    for (let t = 0; t < n; t += 3) { const a = key(vi(t)), b = key(vi(t + 1)), c = key(vi(t + 2)); par.set(find(a), find(b)); par.set(find(b), find(c)); }
+    const groups = new Map(); for (let t = 0; t < n; t += 3) { const r = find(key(vi(t))); (groups.get(r) || groups.set(r, []).get(r)).push(t); } if (groups.size < 2) return [m];
+    const out = []; let k = 0; groups.forEach((tris) => { const pos = new Float32Array(tris.length * 9), nor = nrm ? new Float32Array(tris.length * 9) : null; tris.forEach((t, j) => { for (let c = 0; c < 3; c++) { const v = vi(t + c); pos.set([p.getX(v), p.getY(v), p.getZ(v)], j * 9 + c * 3); if (nor) nor.set([nrm.getX(v), nrm.getY(v), nrm.getZ(v)], j * 9 + c * 3); } });
+      const ng = new THREE.BufferGeometry(); ng.setAttribute("position", new THREE.BufferAttribute(pos, 3)); if (nor) ng.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); const pm = new THREE.Mesh(ng, m.material); pm.name = m.name + "_" + k++; pm.position.copy(m.position); pm.quaternion.copy(m.quaternion); pm.scale.copy(m.scale); m.parent.add(pm); out.push(pm); });
+    m.parent.remove(m); m.geometry.dispose(); return out; };
+
+TX = buildTextures();
+      const mWall = withTex(TX.plaster, [0.4, 0.4], "#f1ebe1", 0.95, { ns: 0.7 }), mFloor = withTex(TX.floor, [0.32, 0.32], "#ffffff", 0.7, { ns: 1 }), mCab = withTex(TX.wood, [0.7, 0.7], "#ffffff", 0.5, { ns: 0.8, vertexColors: true });
+      mFloor.color.set("#bfb19d"); const mSeat = withTex(TX.fabric, [3, 3], "#2a7a8f", 0.96, { ns: 1.2 }), mSteel = withTex(TX.steel, [2, 2], "#d9dcde", 1, { ns: 0.5, metalness: 0.92 }), mHood = withTex(TX.steel, [2, 2], "#5a5e63", 1, { ns: 0.5, metalness: 0.7 }), mBlack = Mt("#0b0c0e", 0.08, { metalness: 0.25 }), mGranite = withTex(TX.granite, [3, 3], "#ffffff", 0.5, { ns: 0.5 }), mChrome = Mt("#f3f5f6", 0.1, { metalness: 1 }), mWhite = Mt("#f3f0ea", 0.45), mDoor = Mt("#c9a67a", 0.6), mPend = Mt("#2a2a2a", 0.5, { metalness: 0.7, emissive: new THREE.Color("#ffbf80"), emissiveIntensity: 0.5 }), mStrip = Mt("#ffe2b0", 0.4, { emissive: new THREE.Color("#ffb56b"), emissiveIntensity: 1.2 }), glassMat = new THREE.MeshStandardMaterial({ color: "#8fb0bd", transparent: true, opacity: 0.4, side: THREE.DoubleSide, roughness: 0.05, metalness: 0.1 });
+
+const lamps = [];
+await new Promise((res) => new FBXLoader().load("../assets/models/restaurante.fbx", (obj) => {
+  kit = new THREE.Group(); kit.rotation.x = -Math.PI / 2; kit.scale.setScalar(SC); kit.add(obj); kit.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(kit), cc = bb.getCenter(new THREE.Vector3()); kit.position.set(-cc.x, -bb.min.y, -cc.z); kit.updateMatrixWorld(true);
+  let meshes = []; obj.traverse((o) => o.isMesh && meshes.push(o)); meshes = meshes.flatMap((m) => (/^Mobles/.test(m.name) ? splitPieces(m) : [m])); kit.updateMatrixWorld(true);
+        meshes.forEach((m) => { const n = m.name; m.castShadow = m.receiveShadow = true; let wall = false, glass = false;
+          if (/^Muro/.test(n)) { m.material = mWall.clone(); mapUV(m); wall = true; } else if (/^Suelo/.test(n)) { m.material = mFloor; mapUV(m); } else if (/^Mobles/.test(n)) { m.material = mCab; mapUV(m, true); }
+          else if (/Seating/.test(n)) m.material = mSeat; else if (/pendant/i.test(n)) { m.material = mPend; mapUV(m); } else if (/Foco/.test(n)) { m.material = mStrip; m.castShadow = false; } else if (/Puerta/.test(n)) m.material = mDoor; else if (/Windows/.test(n)) { m.material = glassMat; m.castShadow = false; glass = true; }
+          else if (/Simon|Schuko|Electrical|Mechanism|Single_Pole/.test(n)) { m.material = mWhite; mapUV(m); } else { m.material = /Ceramic-Glass-Hob/.test(n) ? mBlack : /island-hood/.test(n) ? mHood : /built_in_sink/.test(n) ? mGranite : /Taps/.test(n) ? mChrome : mSteel; if (m.material !== mChrome && m.material !== mBlack) mapUV(m); }
+          const b = new THREE.Box3().setFromObject(m); const cx = (b.min.x + b.max.x) / 2;
+          if (wall || glass || /^Puerta/.test(n)) { m.material = m.material.clone ? m.material.clone() : m.material; m.material.clippingPlanes = [cutPlane]; m.material.clipShadows = true; m.geometry.computeBoundingBox(); wallsM.push(m); } else if (/^Suelo/.test(n)) { m.userData.floor = true; } else {  } });
+
+  scene.add(kit); res(); }));
+
+/* ---- escena ---- */
+{ const envS = new THREE.Scene(); const room = new THREE.Mesh(new THREE.BoxGeometry(30, 14, 30), new THREE.MeshBasicMaterial({ color: 0x8c867c, side: THREE.BackSide })); room.position.y = 5; envS.add(room); const pnl = (c, w, h, x, y, z, ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); p.position.set(x, y, z); p.rotation.y = ry; envS.add(p); return p; }; pnl(0xffffff, 14, 7, 0, 6, 14.5, Math.PI); pnl(0xffe2b8, 8, 4, -14.5, 5, -2, Math.PI / 2); pnl(0xbcd4e0, 12, 12, 0, 12.9, 0, 0).rotation.x = Math.PI / 2; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envS, 0.04).texture; pm.dispose(); }
+const fb = new THREE.Box3().setFromObject(kit), ctr = fb.getCenter(new THREE.Vector3());
+const night = VIEW === "b";
+scene.environmentIntensity = night ? 0.12 : 0.8;
+scene.background = new THREE.Color(night ? 0x0d1318 : 0xd9d2c6);
+scene.add(new THREE.HemisphereLight(night ? 0x6f86b8 : 0xfff3e2, night ? 0x0a0d12 : 0xb7aa96, night ? 0.35 : 0.9));
+const sun = new THREE.DirectionalLight(night ? 0x7d9bd0 : 0xffe9cc, night ? 0.5 : 2.8); sun.position.set(-5, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4; scene.add(sun);
+const g0 = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ color: night ? 0x0c1014 : 0xcfc8bb, roughness: 1 })); g0.rotation.x = -Math.PI / 2; g0.position.y = -0.03; g0.receiveShadow = true; scene.add(g0);
+const L = (c, i, x, y, z, d) => { const l = new THREE.PointLight(c, i, d, 2); l.position.set(x, y, z); l.castShadow = false; scene.add(l); };
+const lit = night ? 1 : 0.35; L(0xffbb77, 5.5 * lit, fb.min.x + 0.45 * (fb.max.x - fb.min.x), 1.9, fb.min.z + 0.5 * (fb.max.z - fb.min.z), 7); L(0xffb56b, 3.5 * lit, fb.min.x + 0.75 * (fb.max.x - fb.min.x), 1.5, fb.min.z + 0.28 * (fb.max.z - fb.min.z), 5);
+if (night) { kit.traverse((o) => { if (o.isMesh && o.material && o.material.emissive && o.material.emissive.getHex() !== 0) o.material.emissiveIntensity *= 2.2; }); }
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 80);
+const V = { a: { p: [-1.9, 1.55, 2.0], t: [1.0, 1.05, -1.1], f: 52, cut: false }, b: { p: [-5.4, 3.5, 6.2], t: [0, 0.85, 0], f: 29, cut: true }, d: { p: [-6.4, 4.0, 4.6], t: [0, 0.8, 0], f: 29, cut: true }, c: { p: [5.6, 3.7, 5.8], t: [0, 0.8, 0], f: 29, cut: true } }[VIEW];
+cam.position.set(...V.p); cam.lookAt(...V.t); cam.fov = V.f; cam.updateProjectionMatrix();
+if (V.cut) { const ux = V.p[0] - ctr.x, uz = V.p[2] - ctr.z, l = Math.hypot(ux, uz), nx = ux / l, nz = uz / l; cutPlane.normal.set(-nx, 0, -nz); cutPlane.constant = 0.9 + nx * ctr.x + nz * ctr.z; }
+renderer.compile(scene, cam); renderer.render(scene, cam);
+window.__ready = true;
+</script>
