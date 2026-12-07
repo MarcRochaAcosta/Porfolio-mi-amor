@@ -524,7 +524,7 @@ html[data-view="home"] .mark { color: #f6efe3; --logo-dot: #ecb457; }
    ===================================================================== */
 html[data-view="folder"] .bar__logo { padding: 0 12px; }
 html[data-view="folder"] .mark { background: transparent; color: #f6efe3; --logo-dot: #d98f6d; }
-.folder { background: #15171a; color: #f6efe3; overflow: hidden; }
+.folder { background: #1a1511; color: #f6efe3; overflow: hidden; }
 .bk3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
 .bk3d-fallback { position: absolute; inset: 0; display: grid; place-content: center; gap: 18px; text-align: center; padding: 24px; }
 .bk3d-fallback ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
@@ -587,3 +587,5 @@ html[data-view="folder"] .mark { background: transparent; color: #f6efe3; --logo
 
 .mq-soon b { font-size: clamp(22px, min(5vw, 8vh), 64px); } .mq-soon i { font-size: clamp(14px, min(1.9vw, 3.2vh), 24px); }
 @media (max-height: 520px) { .mq-soon i { display: none; } }
+
+.mq-pin { padding: 8px 16px 8px 8px; } .mq-pin::after { content: ""; position: absolute; inset: -10px; } .mq-pin:hover { scale: 1; }

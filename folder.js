@@ -21,17 +21,17 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
   const ui = {}; let over, box;
 
   /* ---------- escena ---------- */
-  function matGrid() { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d"); x.fillStyle = "#34414d"; x.fillRect(0, 0, 512, 512);
+  function matGrid() { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d"); x.fillStyle = "#1e5a6b"; x.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 4000; i++) { x.fillStyle = `rgba(${Math.random() > 0.5 ? "255,255,255" : "0,0,0"},${Math.random() * 0.035})`; x.fillRect(Math.random() * 512, Math.random() * 512, 2, 2); }
-    x.strokeStyle = "rgba(214,228,240,.2)"; x.lineWidth = 1; for (let i = 0; i <= 512; i += 51.2) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 512); x.moveTo(0, i); x.lineTo(512, i); x.stroke(); }
-    x.strokeStyle = "rgba(214,228,240,.4)"; x.lineWidth = 1.6; x.strokeRect(0, 0, 512, 512); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
-  function woodTex() { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d"); x.fillStyle = "#212428"; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${Math.random() > 0.5 ? "255,255,255" : "0,0,0"},${Math.random() * 0.05})`; x.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 3, 1 + Math.random() * 3); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+    x.strokeStyle = "rgba(200,236,244,.22)"; x.lineWidth = 1; for (let i = 0; i <= 512; i += 51.2) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 512); x.moveTo(0, i); x.lineTo(512, i); x.stroke(); }
+    x.strokeStyle = "rgba(200,236,244,.45)"; x.lineWidth = 1.6; x.strokeRect(0, 0, 512, 512); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+  function woodTex() { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d"); x.fillStyle = "#1d1814"; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${Math.random() > 0.5 ? "255,255,255" : "0,0,0"},${Math.random() * 0.05})`; x.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 3, 1 + Math.random() * 3); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 
   function initGL() {
     try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch (e) { glOK = false; return; }
     renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, 1.75), 2.5)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true; renderer.localClippingEnabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; canvas = renderer.domElement; canvas.className = "bk3d"; canvas.setAttribute("aria-hidden", "true");
-    scene = new THREE.Scene(); scene.background = new THREE.Color(0x15171a);
+    scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a1511);
     camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
     scene.add(new THREE.HemisphereLight(0xfff0d8, 0x3a2a1a, 0.55));
     { const envS = new THREE.Scene(); const room = new THREE.Mesh(new THREE.BoxGeometry(30, 14, 30), new THREE.MeshBasicMaterial({ color: 0x8c867c, side: THREE.BackSide })); room.position.y = 5; envS.add(room); const pnl = (c, w, h, x, y, z, ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); p.position.set(x, y, z); p.rotation.y = ry; envS.add(p); return p; }; pnl(0xffffff, 14, 7, 0, 6, 14.5, Math.PI); pnl(0xffe2b8, 8, 4, -14.5, 5, -2, Math.PI / 2); pnl(0xbcd4e0, 12, 12, 0, 12.9, 0, 0).rotation.x = Math.PI / 2; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envS, 0.04).texture; pm.dispose(); scene.environmentIntensity = 0.75; }
@@ -115,7 +115,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
     pieces.forEach((p, i) => { p.g.visible = false; p.g.position.z = 9; p.delay = 1.6 + ((p.cx - top0.min.x) / (top0.max.x - top0.min.x || 1)) * 1.4 + (i % 7) * 0.035; });
     wallsM.forEach((w) => { w.m.scale.z = 0.0001; w.m.position.z = w.pz + w.mz; w.delay = 0.3 + ((w.cx - top0.min.x) / (top0.max.x - top0.min.x || 1)) * 1.3; });
     kitAnim = true; if (!kit.userData.lit) { kit.userData.lit = 1; const fbb = fb; [[0.42, 0.55, 0.45, 0xffbb77, 1.6], [0.78, 0.5, 0.3, 0xffb56b, 1.2]].forEach(([a, b2, c2, col, it]) => { const l = new THREE.PointLight(col, it, 3.2, 2); l.position.set(fbb.min.x + a * (fbb.max.x - fbb.min.x), fbb.min.y + b2 * 1.6, fbb.min.z + c2 * (fbb.max.z - fbb.min.z)); world.add(l); }); }
-    PINS.forEach((p) => { const o = new THREE.Object3D(); o.position.set(fb.min.x + p.fx * (fb.max.x - fb.min.x), fb.min.y + 1.15, fb.min.z + p.fz * (fb.max.z - fb.min.z)); world.add(o); const el = document.createElement("button"); el.type = "button"; el.className = "mq-pin"; el.innerHTML = `<i></i><span>${p.t}</span>`; el.addEventListener("click", () => openBox(p.v)); over.append(el); pins.push({ el, obj3: o, v: new THREE.Vector3() }); });
+    PINS.forEach((p) => { const o = new THREE.Object3D(); o.position.set(fb.min.x + p.fx * (fb.max.x - fb.min.x), fb.min.y + 1.15, fb.min.z + p.fz * (fb.max.z - fb.min.z)); world.add(o); const el = document.createElement("button"); el.type = "button"; el.className = "mq-pin"; el.innerHTML = `<i></i><span>${p.t}</span>`; el.addEventListener("click", () => openBox(p.v)); el.addEventListener("pointerenter", () => (pinHover = true)); el.addEventListener("pointerleave", () => (pinHover = false)); over.append(el); pins.push({ el, obj3: o, v: new THREE.Vector3() }); });
   }
   let kitAnim = false;
 
@@ -128,8 +128,8 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
     goal.dmin = goal.d * 0.55; goal.dmax = goal.d * 1.45;
   }
   function layoutCamera() { const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight; if (!renderer) return; renderer.setSize(w, h, false); aspect = w / h; camera.aspect = aspect; camera.updateProjectionMatrix(); focusGoal(focus); }
-  function placeCamera() { const k = 1 - Math.exp(-lastDt * 4.2); ["tx", "ty", "tz", "az", "el", "d"].forEach((p) => (cam[p] += (goal[p] - cam[p]) * k)); const ce = Math.cos(cam.el); camera.position.set(cam.tx + Math.sin(cam.az) * ce * cam.d, cam.ty + Math.sin(cam.el) * cam.d, cam.tz + Math.cos(cam.az) * ce * cam.d); camera.lookAt(cam.tx, cam.ty, cam.tz); }
-  let lastDt = 0.016;
+  function placeCamera() { const k = pinHover ? 0 : 1 - Math.exp(-lastDt * 4.2); const ks = ["tx", "ty", "tz", "az", "el", "d"]; ks.forEach((p) => { cam[p] += (goal[p] - cam[p]) * k; if (Math.abs(goal[p] - cam[p]) < 0.0005) cam[p] = goal[p]; }); camMoving = ks.some((p) => cam[p] !== goal[p]); const ce = Math.cos(cam.el); camera.position.set(cam.tx + Math.sin(cam.az) * ce * cam.d, cam.ty + Math.sin(cam.el) * cam.d, cam.tz + Math.cos(cam.az) * ce * cam.d); camera.lookAt(cam.tx, cam.ty, cam.tz); }
+  let lastDt = 0.016, pinHover = false, camMoving = true;
 
   /* ---------- foco y controles ---------- */
   function setFocus(i, silent) {
@@ -175,7 +175,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
 
   /* ---------- bucle ---------- */
   const tmp = new THREE.Vector3();
-  function project(l) { l.obj3.getWorldPosition(tmp); tmp.y += l.dy || 0; tmp.project(camera); const w = host.clientWidth, h = host.clientHeight; const vis = tmp.z < 1; l.el.style.transform = `translate(${((tmp.x + 1) / 2) * w}px, ${((1 - tmp.y) / 2) * h}px) translate(-50%, -50%)`; l.el.style.visibility = vis ? "visible" : "hidden"; }
+  function project(l) { l.obj3.getWorldPosition(tmp); tmp.y += l.dy || 0; tmp.project(camera); const w = host.clientWidth, h = host.clientHeight; const vis = tmp.z < 1; l.el.style.transform = `translate(${Math.round(((tmp.x + 1) / 2) * w)}px, ${Math.round(((1 - tmp.y) / 2) * h)}px) translate(-50%, -50%)`; l.el.style.visibility = vis ? "visible" : "hidden"; }
   function loop(now) {
     raf = requestAnimationFrame(loop); const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now; lastDt = dt; tBuild += dt;
     anim.forEach((m) => { const g = m.userData.g, k = reduced ? 1 : (g.over ? back : ease)((tBuild - g.delay) / g.dur); m.scale.y = Math.max(0.0001, g.h * k); });
@@ -184,7 +184,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
     labels.forEach(project); pins.forEach(project); renderer.render(scene, camera);
   }
   function show(el, on) { el.style.opacity = on ? 1 : 0; el.style.pointerEvents = on ? "auto" : "none"; }
-  setInterval(() => { if (!active) return; labels.forEach((l) => l.el.classList.toggle("dim", focus >= 0 && !l.el.classList.contains("mq-title") && focus !== labels.indexOf(l) + 1 && false)); pins.forEach((p) => show(p.el, focus === 0 && tBuild > 3.4));  }, 120);
+  setInterval(() => { if (!active) return; labels.forEach((l) => l.el.classList.toggle("dim", focus >= 0 && !l.el.classList.contains("mq-title") && focus !== labels.indexOf(l) + 1 && false)); pins.forEach((p) => show(p.el, focus === 0 && tBuild > 3.4 && !camMoving));  }, 120);
 
   /* ---------- arranque ---------- */
   host.innerHTML = ""; initGL();
