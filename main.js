@@ -1,6 +1,6 @@
 import { createWorld } from "./world.js?v=2";
 import { PLAN_P1 } from "./plans.js";
-import { createFolder } from "./folder.js?v=8";
+import { createFolder } from "./folder.js?v=9";
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -8,13 +8,13 @@ const root = document.documentElement;
 
 /* ---- el proyecto: solo material real de Noa Giménez Sevillano ---- */
 const PROJECT = {
-  title: "Establecimiento de restauración",
-  meta: "Proyecto de interiorismo",
-  desc: "Local de restauración con barra curva de madera y piedra verde, banquetas tapizadas en verde oliva, mesa redonda central con jardinera, barra alta con taburetes de bouclé amarillo, ladrillo visto encalado y paneles de lamas de madera.",
-  facts: [["Documentación", "Planta A102 y láminas de materiales"], ["Imágenes", "3 renders"], ["Tipología", "Hostelería"]],
+  title: "Proyecto de interiorismo",
+  meta: "Planta, materiales y renders",
+  desc: "Barra curva de madera y piedra verde, banquetas tapizadas en verde oliva, mesa redonda central con jardinera, barra alta con taburetes de bouclé amarillo, ladrillo visto encalado y paneles de lamas de madera.",
+  facts: [["Documentación", "Planta A102 y láminas de materiales"], ["Imágenes", "3 renders"]],
 };
 const VIEWS = [
-  { id: "v1", src: "assets/projects/p1-planta.jpg", title: "Planta de distribución", tag: "Plano A102", alt: "Planta de distribución del establecimiento, plano A102" },
+  { id: "v1", src: "assets/projects/p1-planta.jpg", title: "Planta de distribución", tag: "Plano A102", alt: "Planta de distribución, plano A102" },
   { id: "v2", src: "assets/projects/p1-materiales.jpg", title: "Láminas de materiales", tag: "Axonometría", alt: "Axonometría con los materiales señalados" },
   { id: "v3", src: "assets/projects/p1-render-barra-hd.jpg", title: "Barra curva y entrada", tag: "Render", alt: "Render de la barra curva de madera con tira de luz, pilar de ladrillo y barra alta con taburetes" },
   { id: "v4", src: "assets/projects/p1-render-mesa-hd.jpg", title: "Mesa central y vitrina", tag: "Render", alt: "Render de la mesa redonda central con planta, vitrina de fruta y barra alta" },
