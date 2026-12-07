@@ -21,23 +21,23 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
   const ui = {}; let over, box;
 
   /* ---------- escena ---------- */
-  function matGrid() { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d"); x.fillStyle = "#33422d"; x.fillRect(0, 0, 512, 512);
+  function matGrid() { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d"); x.fillStyle = "#34414d"; x.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 4000; i++) { x.fillStyle = `rgba(${Math.random() > 0.5 ? "255,255,255" : "0,0,0"},${Math.random() * 0.035})`; x.fillRect(Math.random() * 512, Math.random() * 512, 2, 2); }
-    x.strokeStyle = "rgba(235,244,225,.22)"; x.lineWidth = 1; for (let i = 0; i <= 512; i += 51.2) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 512); x.moveTo(0, i); x.lineTo(512, i); x.stroke(); }
-    x.strokeStyle = "rgba(235,244,225,.45)"; x.lineWidth = 1.6; x.strokeRect(0, 0, 512, 512); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
-  function woodTex() { const c = document.createElement("canvas"); c.width = 1024; c.height = 256; const x = c.getContext("2d"); x.fillStyle = "#35230f"; x.fillRect(0, 0, 1024, 256); for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(${Math.random() > 0.5 ? "255,220,170" : "0,0,0"},${0.03 + Math.random() * 0.05})`; x.fillRect(0, Math.random() * 256, 1024, 1 + Math.random() * 2); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+    x.strokeStyle = "rgba(214,228,240,.2)"; x.lineWidth = 1; for (let i = 0; i <= 512; i += 51.2) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 512); x.moveTo(0, i); x.lineTo(512, i); x.stroke(); }
+    x.strokeStyle = "rgba(214,228,240,.4)"; x.lineWidth = 1.6; x.strokeRect(0, 0, 512, 512); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+  function woodTex() { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d"); x.fillStyle = "#212428"; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${Math.random() > 0.5 ? "255,255,255" : "0,0,0"},${Math.random() * 0.05})`; x.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 3, 1 + Math.random() * 3); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 
   function initGL() {
     try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch (e) { glOK = false; return; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2.5)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, 1.75), 2.5)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true; renderer.localClippingEnabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; canvas = renderer.domElement; canvas.className = "bk3d"; canvas.setAttribute("aria-hidden", "true");
-    scene = new THREE.Scene(); scene.background = new THREE.Color(0x120c07); scene.fog = new THREE.Fog(0x120c07, 14, 30);
+    scene = new THREE.Scene(); scene.background = new THREE.Color(0x15171a);
     camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
     scene.add(new THREE.HemisphereLight(0xfff0d8, 0x3a2a1a, 0.55));
     { const envS = new THREE.Scene(); const room = new THREE.Mesh(new THREE.BoxGeometry(30, 14, 30), new THREE.MeshBasicMaterial({ color: 0x8c867c, side: THREE.BackSide })); room.position.y = 5; envS.add(room); const pnl = (c, w, h, x, y, z, ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); p.position.set(x, y, z); p.rotation.y = ry; envS.add(p); return p; }; pnl(0xffffff, 14, 7, 0, 6, 14.5, Math.PI); pnl(0xffe2b8, 8, 4, -14.5, 5, -2, Math.PI / 2); pnl(0xbcd4e0, 12, 12, 0, 12.9, 0, 0).rotation.x = Math.PI / 2; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envS, 0.04).texture; pm.dispose(); scene.environmentIntensity = 0.75; }
     const sun = new THREE.DirectionalLight(0xffe2bd, 2.3); sun.position.set(-4.5, 8, 5); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); const sc = sun.shadow.camera; sc.left = -7; sc.right = 7; sc.top = 7; sc.bottom = -7; sc.near = 1; sc.far = 24; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4; scene.add(sun);
     const fill = new THREE.DirectionalLight(0xbcd0ff, 0.45); fill.position.set(5, 4, -3); scene.add(fill);
-    const desk = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ map: (() => { const t = woodTex(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 30); return t; })(), roughness: 0.8 })); desk.rotation.x = -Math.PI / 2; desk.position.y = -0.05; desk.receiveShadow = true; scene.add(desk);
+    const desk = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ map: (() => { const t = woodTex(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 16); return t; })(), roughness: 0.85 })); desk.rotation.x = -Math.PI / 2; desk.position.y = -0.05; desk.receiveShadow = true; scene.add(desk);
     host.prepend(canvas);
   }
 
@@ -64,7 +64,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
     });
     /* maqueta del proyecto 01: el modelo 3D real de Revit, cortado a media altura */
     const s0 = slots[0]; const base = new THREE.Mesh(new THREE.BoxGeometry(s0.w, 0.07, s0.d), M.foam); base.position.set(s0.x, 0.035, s0.z); base.castShadow = base.receiveShadow = true; world.add(base);
-    const tt = new THREE.Object3D(); tt.position.set(s0.x, 0.85, s0.z - s0.d / 2 + 0.05); world.add(tt); addLabel(`<b>01</b><span>${esc(projects[0].title)}</span>`, "mq-title", tt);
+    
     loadModel().then(() => placeModel(s0));
     layoutCamera(); setFocus(focus, true);
   }
@@ -72,7 +72,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
   /* ---------- el modelo real (FBX de Revit: pies, Z arriba) ---------- */
   const SC = 0.3048, SQ = 1; const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 10); let modelC = new THREE.Vector3(), modelR = 1; let TX, kit, modelP = null, pieces = [], wallsM = [], bbox0 = null;
   const Mt = (color, rough = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...extra });
-  const withTex = (t, rep, color, rough, extra = {}) => { const { ns, ...rest } = extra; const m = new THREE.MeshStandardMaterial({ color, roughness: rough, ...rest }); const cl = (x) => { const c = x.clone(); c.needsUpdate = true; c.repeat.set(rep[0], rep[1]); c.anisotropy = 8; return c; };
+  const withTex = (t, rep, color, rough, extra = {}) => { const { ns, ...rest } = extra; const m = new THREE.MeshStandardMaterial({ color, roughness: rough, ...rest }); const cl = (x) => { const c = x.clone(); c.needsUpdate = true; c.repeat.set(rep[0], rep[1]); c.anisotropy = renderer.capabilities.getMaxAnisotropy(); return c; };
     if (t.map) m.map = cl(t.map); if (t.normal) { m.normalMap = cl(t.normal); m.normalScale = new THREE.Vector2(ns ?? 1, ns ?? 1); } if (t.rough) m.roughnessMap = cl(t.rough); return m; };
   const mapUV = (m, worktop) => { const g = m.geometry, p = g.attributes.position, n = g.attributes.normal; if (!n) return; const uv = new Float32Array(p.count * 2), col = worktop ? new Float32Array(p.count * 3) : null, v = new THREE.Vector3(), nn = new THREE.Vector3(), c = new THREE.Color();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); nn.fromBufferAttribute(n, i).transformDirection(m.matrixWorld); const ax = Math.abs(nn.x), ay = Math.abs(nn.y), az = Math.abs(nn.z);
@@ -124,7 +124,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
   function fitDist(w, d) { const vf = (camera.fov * Math.PI) / 180, th = Math.tan(vf / 2); const needW = w / 2 / (th * aspect), needH = (d * Math.sin(goal.el) + 0.9) / 2 / th; return Math.max(needW, needH); }
   function focusGoal(i) {
     if (i < 0) { goal.tx = 0; goal.tz = 0.1; goal.az = portrait ? 0 : -0.1; goal.el = portrait ? 1.1 : 0.92; goal.d = fitDist(portrait ? 5.8 : 9.4, portrait ? 9.6 : 4.6) * (portrait ? 1.0 : 1.02); }
-    else { const s = slots[i]; goal.tx = s.x; goal.tz = s.z + 0.1; goal.el = i ? 1.05 : 0.88; goal.az = i ? 0 : -0.35; goal.d = fitDist(s.w + (portrait ? 0.5 : 0.9), s.d) * (i ? 1.05 : 1.65); }
+    else { const s = slots[i]; goal.tx = s.x; goal.tz = s.z + 0.1; goal.el = i ? 1.05 : 0.88; goal.az = i ? 0 : -0.35; goal.d = fitDist(s.w + (portrait ? 0.5 : 0.9), s.d) * (i ? 1.1 : 1.8); }
     goal.dmin = goal.d * 0.55; goal.dmax = goal.d * 1.45;
   }
   function layoutCamera() { const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight; if (!renderer) return; renderer.setSize(w, h, false); aspect = w / h; camera.aspect = aspect; camera.updateProjectionMatrix(); focusGoal(focus); }
@@ -136,7 +136,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
     focus = clamp(i, -1, N - 1); focusGoal(focus); if (!silent && reduced) Object.assign(cam, goal);
     const p = projects[focus]; ui.count.textContent = focus < 0 ? `Mesa de maquetas · ${pn(N)} proyectos` : `${pn(focus + 1)} / ${pn(N)} · ${p && p.real ? p.title : "Próximamente"}`;
     ui.dots.forEach((d, k) => d.classList.toggle("on", k === focus)); ui.prev.disabled = focus < 0; ui.next.disabled = focus >= N - 1;
-    ui.go.hidden = !(focus === 0); ui.all.hidden = focus < 0; over.dataset.f = String(focus);
+    ui.go.hidden = !(focus === 0); ui.title.hidden = focus !== 0; ui.all.hidden = focus < 0; over.dataset.f = String(focus);
   }
   const next = () => setFocus(focus + 1), prev = () => setFocus(focus - 1);
   function openBox(id) { const v = V[id] || views[0]; box.hidden = false; box.querySelector("img").src = v.src; box.querySelector("img").alt = v.alt || v.title || ""; box.querySelector("figcaption").textContent = v.title || v.alt || ""; box.querySelectorAll("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === id)); box.dataset.open = "1"; setTimeout(() => box.classList.add("is-in"), 10); }
@@ -165,10 +165,11 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
       <div class="fd-ui" role="group" aria-label="Proyectos"><button type="button" class="fd-btn" data-prev aria-label="Proyecto anterior">${BACK}</button>
         <div class="fd-prog"><span class="fd-count" aria-live="polite"></span><div class="fd-dots">${projects.map((p, i) => `<button type="button" data-f="${i}" aria-label="Proyecto ${pn(i + 1)}"></button>`).join("")}</div></div>
         <button type="button" class="fd-btn" data-next aria-label="Proyecto siguiente">${ARROW}</button></div>
+      <div class="mq-title" hidden><b>01</b><span>${esc(projects[0].title)}</span></div>
       <p class="mq-hint">Arrastra para girar · rueda para acercar</p>
       <div class="mq-box" hidden role="dialog" aria-label="Renders del proyecto 01"><figure><img alt=""><figcaption></figcaption></figure><div class="mq-th">${views.map((v) => `<button type="button" data-v="${v.id}" aria-label="${esc(v.title || v.id)}"><img src="${v.src}" alt=""></button>`).join("")}</div><button type="button" class="mq-x" aria-label="Cerrar">×</button></div>`);
     over = host.querySelector(".mq-over"); box = host.querySelector(".mq-box"); const q = (s) => host.querySelector(s);
-    Object.assign(ui, { count: q(".fd-count"), dots: [...host.querySelectorAll(".fd-dots button")], prev: q("[data-prev]"), next: q("[data-next]"), go: q("[data-go]"), all: q("[data-all]") });
+    Object.assign(ui, { count: q(".fd-count"), dots: [...host.querySelectorAll(".fd-dots button")], prev: q("[data-prev]"), next: q("[data-next]"), go: q("[data-go]"), title: q(".mq-title"), all: q("[data-all]") });
     host.addEventListener("click", (e) => { const t = e.target; if (t.closest("[data-next]")) return next(); if (t.closest("[data-prev]")) return prev(); const f = t.closest("[data-f]"); if (f) return setFocus(+f.dataset.f); if (t.closest("[data-all]")) return setFocus(-1); if (t.closest("[data-go]")) return enterProject(projects[0].id); const en = t.closest("[data-enter]"); if (en) return enterProject(en.dataset.enter); const v = t.closest("[data-v]"); if (v) return openBox(v.dataset.v); if (t.closest(".mq-x") || t === box) closeBox(); });
   }
 
@@ -183,7 +184,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
     labels.forEach(project); pins.forEach(project); renderer.render(scene, camera);
   }
   function show(el, on) { el.style.opacity = on ? 1 : 0; el.style.pointerEvents = on ? "auto" : "none"; }
-  setInterval(() => { if (!active) return; labels.forEach((l) => l.el.classList.toggle("dim", focus >= 0 && !l.el.classList.contains("mq-title") && focus !== labels.indexOf(l) + 1 && false)); pins.forEach((p) => show(p.el, focus === 0 && tBuild > 3.4)); labels.forEach((l) => { if (l.el.classList.contains("mq-title")) show(l.el, focus < 1 || focus === 0); }); }, 120);
+  setInterval(() => { if (!active) return; labels.forEach((l) => l.el.classList.toggle("dim", focus >= 0 && !l.el.classList.contains("mq-title") && focus !== labels.indexOf(l) + 1 && false)); pins.forEach((p) => show(p.el, focus === 0 && tBuild > 3.4));  }, 120);
 
   /* ---------- arranque ---------- */
   host.innerHTML = ""; initGL();

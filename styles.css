@@ -524,7 +524,7 @@ html[data-view="home"] .mark { color: #f6efe3; --logo-dot: #ecb457; }
    ===================================================================== */
 html[data-view="folder"] .bar__logo { padding: 0 12px; }
 html[data-view="folder"] .mark { background: transparent; color: #f6efe3; --logo-dot: #d98f6d; }
-.folder { background: #120c07; color: #f6efe3; overflow: hidden; }
+.folder { background: #15171a; color: #f6efe3; overflow: hidden; }
 .bk3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
 .bk3d-fallback { position: absolute; inset: 0; display: grid; place-content: center; gap: 18px; text-align: center; padding: 24px; }
 .bk3d-fallback ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
@@ -580,3 +580,10 @@ html[data-view="folder"] .mark { background: transparent; color: #f6efe3; --logo
 .fd-count { max-width: min(56vw, 420px); overflow: hidden; text-overflow: ellipsis; }
 @media (max-aspect-ratio: 1/1) { .fd-ui { gap: 8px; padding: 6px 8px; max-width: 94vw; } .fd-prog { min-width: 0; } .fd-count { max-width: 52vw; font-size: 17px; } .mq-go, .mq-ghost { height: 42px; padding: 0 16px; font-size: 14px; } }
 @media (max-aspect-ratio: 1/1) { .fd-ui { width: min(92vw, 420px); justify-content: space-between; } .fd-prog { flex: 1; min-width: 0; } .fd-count { max-width: 100%; } .fd-btn { flex: none; } }
+
+.mq-title { position: absolute; left: 24px; top: 78px; z-index: 4; }
+.mq-title[hidden] { display: none; }
+@media (max-aspect-ratio: 1/1) { .mq-title { left: 50%; translate: -50% 0; top: 70px; } }
+
+.mq-soon b { font-size: clamp(22px, min(5vw, 8vh), 64px); } .mq-soon i { font-size: clamp(14px, min(1.9vw, 3.2vh), 24px); }
+@media (max-height: 520px) { .mq-soon i { display: none; } }
