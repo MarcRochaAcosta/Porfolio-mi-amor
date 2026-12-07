@@ -1,4 +1,4 @@
-import { createWorld } from "./world.js";
+import { createWorld } from "./world.js?v=2";
 import { PLAN_P1 } from "./plans.js";
 import { createFolder } from "./folder.js?v=8";
 

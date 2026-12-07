@@ -4,7 +4,7 @@ import * as THREE from "./assets/vendor/three.module.min.js";
 import { buildTextures } from "./textures.js";
 import { FBXLoader } from "./assets/vendor/jsm/loaders/FBXLoader.js";
 
-const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+const _v3 = new WeakMap(); const V3 = (a) => _v3.get(a) || (_v3.set(a, new THREE.Vector3(a[0], a[1], a[2])), _v3.get(a));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const eo4 = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 4);
@@ -219,9 +219,22 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
     const pl = new THREE.PointLight("#ffbb77", 0, 8, 2); pl.position.set(pc.x, pb.min.y + 0.15, pc.z); drops.pend.add(pl);
     lamps.push({ l: pl, m: sel.pend, k: 7, ei: 1.6 });
     (sel.foco || []).forEach((m) => { const b2 = new THREE.Box3().setFromObject(m), c2 = b2.getCenter(new THREE.Vector3()); const l = new THREE.PointLight("#ffb56b", 0, 4, 2); l.position.set(c2.x - 0.15, c2.y - 0.1, c2.z); drops.foco.add(l); lamps.push({ l, m, k: 2.2, ei: 2.6 }); });
+    warm();
     modelReady = true; intro = 0; introStart = performance.now(); need(); onReady();
   }, undefined, () => { document.documentElement.classList.add("no-gl"); });
 
+  /* precalentamiento: compila shaders y sube texturas/sombras con todo visible una vez, para que ningún capítulo tropiece al aparecer una pieza nueva */
+  function warm() {
+    try {
+      const vis = items.map((g) => g.visible), wv = walls.map((w) => w.m.visible), pv = plan.visible, planes = walls.map((w) => w.plane.constant), pos = items.map((g) => g.position.y);
+      items.forEach((g) => { g.visible = true; g.position.y = 0; }); walls.forEach((w) => { w.m.visible = true; w.plane.constant = WALL_H + 0.1; }); plan.visible = true;
+      const keep = [camera.position.clone(), camera.fov]; camera.position.set(-6.2, 5.6, 7.0); camera.lookAt(0, 0.9, 0); camera.updateProjectionMatrix();
+      lamps.forEach((L) => { if (L.l) L.l.intensity = 0.0001; });
+      renderer.compile(scene, camera); renderer.render(scene, camera);
+      items.forEach((g, i) => { g.visible = vis[i]; g.position.y = pos[i]; }); walls.forEach((w, i) => { w.m.visible = wv[i]; w.plane.constant = planes[i]; }); plan.visible = pv;
+      camera.position.copy(keep[0]); camera.fov = keep[1]; camera.updateProjectionMatrix();
+    } catch (e) {}
+  }
   // marcos de proyecto: paneles de exposición junto al modelo con los renders reales
   frames.forEach((f, i) => {
     const z = FZ[i % FZ.length], y = 1.5, w = 1.0, h = 0.72;
@@ -250,7 +263,7 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
   const N = KF.length;
   const posC = new THREE.CatmullRomCurve3(KF.map((k) => V3(k.p)), false, "catmullrom", 0.5);
   const tgtC = new THREE.CatmullRomCurve3(KF.map((k) => V3(k.t)), false, "catmullrom", 0.5);
-  const col = (h) => new THREE.Color(h);
+  const _cc = new Map(); const col = (h) => _cc.get(h) || (_cc.set(h, new THREE.Color(h)), _cc.get(h));
   const tmpA = new THREE.Color(), tmpB = new THREE.Color();
   const mix = (ca, cb, t, out) => out.copy(col(ca)).lerp(col(cb), t);
 
@@ -332,7 +345,6 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
   function frame(now) {
     raf = 0; if (!running || paused) return;
     clearTimeout(settleT);
-    if (curPr !== motionPr && !(lastT && now - lastT > 400 && false)) setPr(motionPr);
     if (lastT && now - lastT < 120) { const d = now - lastT; if (d > 34) { slow++; fast = 0; } else if (d < 20) { fast++; slow = Math.max(0, slow - 1); } else { slow = Math.max(0, slow - 1); }
       if (slow > 12 && motionPr > 1) { motionPr = Math.max(1, motionPr - 0.25); slow = 0; setPr(motionPr); } }
     lastT = now;
@@ -340,7 +352,7 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
     apply(state.progress);
     renderer.render(scene, camera);
     if (dirty || intro < 1) { dirty = false; raf = requestAnimationFrame(frame); }
-    else { lastT = 0; settleT = setTimeout(() => { if (running && !paused && !raf) { setPr(maxPr); apply(state.progress); renderer.render(scene, camera); } }, 220); }
+    else { lastT = 0; }
   }
   function setPr(v) { if (Math.abs(v - curPr) < 0.01) return; curPr = v; renderer.setPixelRatio(v); renderer.setSize(size[0], size[1], false); }
 
