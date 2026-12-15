@@ -5,6 +5,7 @@
 import * as THREE from "./assets/vendor/three.module.min.js";
 import { buildTextures } from "./textures.js";
 import { FBXLoader } from "./assets/vendor/jsm/loaders/FBXLoader.js";
+import { createCity } from "./ciudad.js?v=3";
 
 export function createFolder(host, { projects, views, plan, enter: enterProject, openPlan = () => {} }) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, mq = matchMedia("(max-aspect-ratio: 1/1)");
@@ -16,6 +17,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject,
   const BACK = `<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M13 8H2M7 3.5 2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   let renderer, scene, camera, canvas, world, active = false, raf = 0, lastT = 0, tBuild = 0, glOK = true, portrait = mq.matches;
+  let sunL, hemiL, fillL, city = null, nightGoal = 0, nightNow = 0; const kitLightList = [];
   let slots = [], anim = [], labels = [], pins = [], hits = [], focus = -1, tourTimer = 0;
   const cam = { tx: 0, ty: 0, tz: 0, az: 0, el: 0.95, d: 9 }, goal = { tx: 0, ty: 0, tz: 0, az: 0, el: 0.95, d: 9 };
   const ui = {}; let over, box;
@@ -33,10 +35,10 @@ export function createFolder(host, { projects, views, plan, enter: enterProject,
     renderer.shadowMap.enabled = true; renderer.localClippingEnabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; canvas = renderer.domElement; canvas.className = "bk3d"; canvas.setAttribute("aria-hidden", "true");
     scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a1511);
     camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
-    scene.add(new THREE.HemisphereLight(0xfff0d8, 0x3a2a1a, 0.55));
+    hemiL = new THREE.HemisphereLight(0xfff0d8, 0x3a2a1a, 0.55); scene.add(hemiL);
     { const envS = new THREE.Scene(); const room = new THREE.Mesh(new THREE.BoxGeometry(30, 14, 30), new THREE.MeshBasicMaterial({ color: 0x8c867c, side: THREE.BackSide })); room.position.y = 5; envS.add(room); const pnl = (c, w, h, x, y, z, ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); p.position.set(x, y, z); p.rotation.y = ry; envS.add(p); return p; }; pnl(0xffffff, 14, 7, 0, 6, 14.5, Math.PI); pnl(0xffe2b8, 8, 4, -14.5, 5, -2, Math.PI / 2); pnl(0xbcd4e0, 12, 12, 0, 12.9, 0, 0).rotation.x = Math.PI / 2; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envS, 0.04).texture; pm.dispose(); scene.environmentIntensity = 0.75; }
-    const sun = new THREE.DirectionalLight(0xffe2bd, 2.3); sun.position.set(-4.5, 8, 5); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); const sc = sun.shadow.camera; sc.left = -7; sc.right = 7; sc.top = 7; sc.bottom = -7; sc.near = 1; sc.far = 24; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4; scene.add(sun);
-    const fill = new THREE.DirectionalLight(0xbcd0ff, 0.45); fill.position.set(5, 4, -3); scene.add(fill);
+    const sun = sunL = new THREE.DirectionalLight(0xffe2bd, 2.3); sun.position.set(-4.5, 8, 5); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); const sc = sun.shadow.camera; sc.left = -8.5; sc.right = 8.5; sc.top = 8.5; sc.bottom = -8.5; sc.near = 1; sc.far = 26; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4; scene.add(sun);
+    const fill = fillL = new THREE.DirectionalLight(0xbcd0ff, 0.45); fill.position.set(5, 4, -3); scene.add(fill);
     const desk = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ map: (() => { const t = woodTex(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 16); return t; })(), roughness: 0.85 })); desk.rotation.x = -Math.PI / 2; desk.position.y = -0.05; desk.receiveShadow = true; scene.add(desk);
     host.prepend(canvas);
   }
@@ -50,19 +52,16 @@ export function createFolder(host, { projects, views, plan, enter: enterProject,
     if (world) { scene.remove(world); labels.forEach((l) => l.el.remove()); pins.forEach((p) => p.el.remove()); }
     world = new THREE.Group(); scene.add(world); anim = []; labels = []; pins = []; hits = []; mats();
     /* mesa de trabajo (tapete de corte) */
-    const W = portrait ? 5.2 : 8.8, D = portrait ? 9.4 : 4.4; const mat = matGrid(); mat.repeat.set(W / 0.5, D / 0.5);
-    const mt = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), new THREE.MeshStandardMaterial({ map: mat, roughness: 0.92 })); mt.position.set(0, -0.03, 0); mt.receiveShadow = true; world.add(mt);
     /* huecos: 0 = maqueta; 1..N-1 = solares */
-    const big = portrait ? { x: 0, z: -2.55, w: 3.5, d: 3.85 } : { x: -2.6, z: 0, w: 3.5, d: 3.85 }, sw = portrait ? 2.2 : 1.7, sd = portrait ? 2.3 : 1.85;
-    const grid = portrait ? [[-1.2, 0.2], [1.2, 0.2], [-1.2, 2.75], [1.2, 2.75]] : [[1.05, -1.05], [3.05, -1.05], [1.05, 1.05], [3.05, 1.05]];
+    const big = portrait ? { x: 0, z: -2.9, w: 3.5, d: 3.85 } : { x: -2.6, z: 0, w: 3.5, d: 3.85 }, sw = portrait ? 2.2 : 1.7, sd = portrait ? 2.1 : 1.85;
+    const grid = portrait ? [[-1.2, 0.45], [1.2, 0.45], [-1.2, 3.0], [1.2, 3.0]] : [[1.05, -1.05], [3.05, -1.05], [1.05, 1.05], [3.05, 1.05]];
     slots = [{ ...big }, ...grid.map(([x, z]) => ({ x, z, w: sw, d: sd }))];
+    city = createCity({ slots, portrait, houseData: projects[1] && projects[1].mini }); world.add(city.group);
     slots.forEach((s, i) => { s.i = i; const hit = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.5, s.d), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(s.x, 0.25, s.z); hit.userData.slot = i; world.add(hit); hits.push(hit);
-      if (i) { const slab = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.05, s.d), M.foam); slab.position.set(s.x, 0.025, s.z); slab.castShadow = slab.receiveShadow = true; world.add(slab);
-        const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new THREE.Vector3(s.x + (a * (s.w - 0.2)) / 2, 0.056, s.z + (b * (s.d - 0.2)) / 2)); const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0x8a7f6c, dashSize: 0.09, gapSize: 0.07 })); ln.computeLineDistances(); world.add(ln);
-        const crossPts = [new THREE.Vector3(s.x - (s.w - 0.2) / 2, 0.056, s.z - (s.d - 0.2) / 2), new THREE.Vector3(s.x + (s.w - 0.2) / 2, 0.056, s.z + (s.d - 0.2) / 2), new THREE.Vector3(s.x + (s.w - 0.2) / 2, 0.056, s.z - (s.d - 0.2) / 2), new THREE.Vector3(s.x - (s.w - 0.2) / 2, 0.056, s.z + (s.d - 0.2) / 2)]; world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(crossPts), new THREE.LineBasicMaterial({ color: 0xcfc6b2, transparent: true, opacity: 0.55 })));
+      if (i) {
         const o = new THREE.Object3D(); o.position.set(s.x, 0.06, s.z); world.add(o);
-        if (projects[i] && projects[i].mini) { buildMini(projects[i].mini, s); o.position.y = 0.95; addLabel(`<b>${pn(i + 1)}</b><i>Obra de ejemplo</i>`, "mq-soon mq-ex", o); }
-        else addLabel(`<b>${pn(i + 1)}</b><i>Próximamente</i>`, "mq-soon", o); }
+        if (projects[i] && projects[i].mini) { o.position.y = 0.95; addLabel(`<b>${pn(i + 1)}</b><i>Obra de ejemplo</i>`, "mq-soon mq-ex", o); }
+        else { o.position.y = 0.34; addLabel(`<b>${pn(i + 1)}</b><i>Próximamente</i>`, "mq-soon", o); } }
     });
     /* maqueta del proyecto 01: el modelo 3D real de Revit, cortado a media altura */
     const s0 = slots[0]; const base = new THREE.Mesh(new THREE.BoxGeometry(s0.w, 0.07, s0.d), M.foam); base.position.set(s0.x, 0.035, s0.z); base.castShadow = base.receiveShadow = true; world.add(base);
@@ -134,7 +133,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject,
     const fb = new THREE.Box3().setFromObject(kit); fb.getCenter(modelC); modelR = Math.max(fb.max.x - fb.min.x, fb.max.z - fb.min.z);
     pieces.forEach((p, i) => { p.g.visible = false; p.g.position.z = 9; p.delay = 1.6 + ((p.cx - top0.min.x) / (top0.max.x - top0.min.x || 1)) * 1.4 + (i % 7) * 0.035; });
     wallsM.forEach((w) => { w.m.scale.z = 0.0001; w.m.position.z = w.pz + w.mz; w.delay = 0.3 + ((w.cx - top0.min.x) / (top0.max.x - top0.min.x || 1)) * 1.3; });
-    kitAnim = true; if (!kit.userData.lit) { kit.userData.lit = 1; const fbb = fb; [[0.42, 0.55, 0.45, 0xffbb77, 1.6], [0.78, 0.5, 0.3, 0xffb56b, 1.2]].forEach(([a, b2, c2, col, it]) => { const l = new THREE.PointLight(col, it, 3.2, 2); l.position.set(fbb.min.x + a * (fbb.max.x - fbb.min.x), fbb.min.y + b2 * 1.6, fbb.min.z + c2 * (fbb.max.z - fbb.min.z)); world.add(l); }); }
+    kitAnim = true; if (!kit.userData.lit) { kit.userData.lit = 1; const fbb = fb; [[0.42, 0.55, 0.45, 0xffbb77, 1.6], [0.78, 0.5, 0.3, 0xffb56b, 1.2]].forEach(([a, b2, c2, col, it]) => { const l = new THREE.PointLight(col, it, 3.2, 2); kitLightList.push([l, it]); l.position.set(fbb.min.x + a * (fbb.max.x - fbb.min.x), fbb.min.y + b2 * 1.6, fbb.min.z + c2 * (fbb.max.z - fbb.min.z)); world.add(l); }); }
     PINS.forEach((p) => { const o = new THREE.Object3D(); o.position.set(fb.min.x + p.fx * (fb.max.x - fb.min.x), fb.min.y + 1.15, fb.min.z + p.fz * (fb.max.z - fb.min.z)); world.add(o); const el = document.createElement("button"); el.type = "button"; el.className = "mq-pin"; el.innerHTML = `<i></i><span>${p.t}</span>`; el.addEventListener("click", () => openBox(p.v)); el.addEventListener("pointerenter", () => (pinHover = true)); el.addEventListener("pointerleave", () => (pinHover = false)); over.append(el); pins.push({ el, obj3: o, v: new THREE.Vector3() }); });
   }
   let kitAnim = false;
@@ -143,7 +142,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject,
   let aspect = 1.6;
   function fitDist(w, d) { const vf = (camera.fov * Math.PI) / 180, th = Math.tan(vf / 2); const needW = w / 2 / (th * aspect), needH = (d * Math.sin(goal.el) + 0.9) / 2 / th; return Math.max(needW, needH); }
   function focusGoal(i) {
-    if (i < 0) { goal.tx = 0; goal.tz = 0.1; goal.az = portrait ? 0 : -0.1; goal.el = portrait ? 1.1 : 0.92; goal.d = fitDist(portrait ? 5.8 : 9.4, portrait ? 9.6 : 4.6) * (portrait ? 1.0 : 1.02); }
+    if (i < 0) { goal.tx = 0; goal.tz = 0.1; goal.az = portrait ? 0 : -0.1; goal.el = portrait ? 1.1 : 0.92; const cb = city ? city.bounds : { w: portrait ? 5.8 : 9.6, d: portrait ? 9.6 : 5.6, cx: 0, cz: 0 }; goal.tx = cb.cx; goal.tz = cb.cz + 0.1; goal.d = fitDist(cb.w, cb.d) * (portrait ? 1.08 : 1.2); }
     else { const s = slots[i]; goal.tx = s.x; goal.tz = s.z + 0.1; goal.el = i ? 1.05 : 0.88; goal.az = i ? 0 : -0.35; goal.d = fitDist(s.w + (portrait ? 0.5 : 0.9), s.d) * (i ? 1.1 : 1.8); }
     goal.dmin = goal.d * 0.55; goal.dmax = goal.d * 1.45;
   }
@@ -186,11 +185,12 @@ export function createFolder(host, { projects, views, plan, enter: enterProject,
         <div class="fd-prog"><span class="fd-count" aria-live="polite"></span><div class="fd-dots">${projects.map((p, i) => `<button type="button" data-f="${i}" aria-label="Proyecto ${pn(i + 1)}"></button>`).join("")}</div></div>
         <button type="button" class="fd-btn" data-next aria-label="Proyecto siguiente">${ARROW}</button></div>
       <div class="mq-title" hidden><b>01</b><span></span></div>
+      <button type="button" class="mq-dn" data-dn aria-pressed="false"><span>Día</span></button>
       <p class="mq-hint">Arrastra para girar · rueda para acercar</p>
       <div class="mq-box" hidden role="dialog" aria-label="Renders del proyecto 01"><figure><img alt=""><figcaption></figcaption></figure><div class="mq-th">${views.map((v) => `<button type="button" data-v="${v.id}" aria-label="${esc(v.title || v.id)}"><img src="${v.src}" alt=""></button>`).join("")}</div><button type="button" class="mq-x" aria-label="Cerrar">×</button></div>`);
     over = host.querySelector(".mq-over"); box = host.querySelector(".mq-box"); const q = (s) => host.querySelector(s);
     Object.assign(ui, { count: q(".fd-count"), dots: [...host.querySelectorAll(".fd-dots button")], prev: q("[data-prev]"), next: q("[data-next]"), go: q("[data-go]"), plan: q("[data-plan]"), title: q(".mq-title"), all: q("[data-all]") });
-    host.addEventListener("click", (e) => { const t = e.target; if (t.closest("[data-next]")) return next(); if (t.closest("[data-prev]")) return prev(); const f = t.closest("[data-f]"); if (f) return setFocus(+f.dataset.f); if (t.closest("[data-all]")) return setFocus(-1); if (t.closest("[data-go]")) return enterProject(projects[0].id); if (t.closest("[data-plan]")) return openPlan(projects[focus].id); const en = t.closest("[data-enter]"); if (en) return enterProject(en.dataset.enter); const v = t.closest("[data-v]"); if (v) return openBox(v.dataset.v); if (t.closest(".mq-x") || t === box) closeBox(); });
+    host.addEventListener("click", (e) => { const t = e.target; if (t.closest("[data-next]")) return next(); if (t.closest("[data-prev]")) return prev(); const f = t.closest("[data-f]"); if (f) return setFocus(+f.dataset.f); if (t.closest("[data-all]")) return setFocus(-1); if (t.closest("[data-go]")) return enterProject(projects[0].id); if (t.closest("[data-plan]")) return openPlan(projects[focus].id); const dn = t.closest("[data-dn]"); if (dn) { nightGoal = nightGoal ? 0 : 1; dn.setAttribute("aria-pressed", String(!!nightGoal)); dn.firstElementChild.textContent = nightGoal ? "Noche" : "Día"; return; } const en = t.closest("[data-enter]"); if (en) return enterProject(en.dataset.enter); const v = t.closest("[data-v]"); if (v) return openBox(v.dataset.v); if (t.closest(".mq-x") || t === box) closeBox(); });
   }
 
   /* ---------- bucle ---------- */
@@ -200,9 +200,13 @@ export function createFolder(host, { projects, views, plan, enter: enterProject,
     raf = requestAnimationFrame(loop); const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now; lastDt = dt; tBuild += dt;
     anim.forEach((m) => { const g = m.userData.g, k = reduced ? 1 : (g.over ? back : ease)((tBuild - g.delay) / g.dur); m.scale.y = Math.max(0.0001, g.h * k); });
     if (kitAnim) { pieces.forEach((p) => { const k = reduced ? 1 : ease((tBuild - p.delay) / 0.75); p.g.visible = k > 0.001 || reduced; p.g.position.z = (1 - k) * 9; }); wallsM.forEach((w) => { const k = reduced ? 1 : ease((tBuild - w.delay) / 0.9); const sz = Math.max(0.0001, SQ * k); w.m.scale.z = sz; w.m.position.z = w.pz + w.mz * (1 - sz); }); }
+    if (city) { const n = city.update(dt, tBuild, nightGoal, focus, camera.position); applyNight(n); }
     placeCamera(); if (kit) { const ux = Math.sin(cam.az), uz = Math.cos(cam.az); cutPlane.normal.set(-ux, 0, -uz); cutPlane.constant = modelR * 0.2 + ux * modelC.x + uz * modelC.z; }
     labels.forEach(project); pins.forEach(project); renderer.render(scene, camera);
   }
+  const bgDay = new THREE.Color(0x241c15), bgNight = new THREE.Color(0x090b12), tmpC = new THREE.Color();
+  function applyNight(n) { nightNow = n; sunL.intensity = 2.3 - 2.05 * n; sunL.color.set(n > 0.5 ? 0x9bb3ff : 0xffe2bd); hemiL.intensity = 0.55 - 0.42 * n; fillL.intensity = 0.45 - 0.3 * n; scene.environmentIntensity = 0.75 - 0.6 * n; renderer.toneMappingExposure = 1.08 + 0.35 * n; scene.background = tmpC.copy(bgDay).lerp(bgNight, n);
+    kitLightList.forEach(([l, b]) => (l.intensity = b * (1 + n * 3.2))); }
   function show(el, on) { el.style.opacity = on ? 1 : 0; el.style.pointerEvents = on ? "auto" : "none"; }
   setInterval(() => { if (!active) return; labels.forEach((l) => l.el.classList.toggle("dim", focus >= 0 && !l.el.classList.contains("mq-title") && focus !== labels.indexOf(l) + 1 && false)); pins.forEach((p) => show(p.el, focus === 0 && tBuild > 3.4 && !camMoving));  }, 120);
 
