@@ -1,6 +1,7 @@
 import { createWorld } from "./world.js?v=2";
 import { PLAN_P1 } from "./plans.js";
-import { createFolder } from "./folder.js?v=9";
+import { createFolder } from "./folder.js?v=10";
+import { createPlano, HOUSE } from "./plano.js?v=1";
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -72,8 +73,9 @@ const world = createWorld($("#world"), {
 
 /* ---- mapa de planos: cada trabajo es una lámina; solo el 01 tiene material real, el resto son huecos por rellenar ---- */
 const PROJECTS = [
-  { id: "p1", real: true, title: PROJECT.title, meta: PROJECT.meta, desc: PROJECT.desc, tags: "Planta · Materiales · Renders" },
-  { id: "p2" }, { id: "p3" }, { id: "p4" }, { id: "p5" },
+  { id: "p1", real: true, plan: true, title: PROJECT.title, meta: PROJECT.meta, desc: PROJECT.desc, tags: "Planta · Materiales · Renders" },
+  { id: "p2", example: true, plan: true, title: HOUSE.title, meta: HOUSE.meta, mini: { w: 700, d: 420, x0: 30, y0: 30, levels: HOUSE.levels } },
+  { id: "p3" }, { id: "p4" }, { id: "p5" },
 ];
 
 if (!world) { root.classList.add("no-gl"); sections.forEach((s) => s.classList.add("is-active")); }
@@ -118,7 +120,8 @@ if (world) {
 /* ---- vistas: portada → mapa → proyecto ---- */
 let view = null, timer = 0;
 const HASH = { home: "", folder: "#trabajos", project: "#proyecto-1" };
-const folderApi = createFolder($("#folder"), { projects: PROJECTS, views: VIEWS, plan: PLAN_P1, enter: () => setView("project") });
+const planoApi = createPlano($("#xplan"));
+const folderApi = createFolder($("#folder"), { projects: PROJECTS, views: VIEWS, plan: PLAN_P1, enter: () => setView("project"), openPlan: (id) => planoApi.open(id) });
 function setView(v, { push = true, origin = null } = {}) {
   if (v === view) return;
   const prev = view; view = v; clearTimeout(timer);
@@ -142,7 +145,7 @@ function setView(v, { push = true, origin = null } = {}) {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-view]"); if (b) setView(b.dataset.view);
 });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && !dlg.open && !document.querySelector("dialog[open]")) { if (view === "folder") setView("home"); else if (view === "project") setView("folder"); } });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !dlg.open && !planoApi.isOpen && !document.querySelector("dialog[open]")) { if (view === "folder") setView("home"); else if (view === "project") setView("folder"); } });
 const fromHash = () => (location.hash === "#trabajos" || location.hash === "#planos" ? "folder" : location.hash === "#proyecto-1" ? "project" : "home");
 addEventListener("popstate", () => setView(fromHash(), { push: false }));
 history.replaceState({ v: fromHash() }, "");

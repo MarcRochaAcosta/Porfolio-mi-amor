@@ -6,7 +6,7 @@ import * as THREE from "./assets/vendor/three.module.min.js";
 import { buildTextures } from "./textures.js";
 import { FBXLoader } from "./assets/vendor/jsm/loaders/FBXLoader.js";
 
-export function createFolder(host, { projects, views, plan, enter: enterProject }) {
+export function createFolder(host, { projects, views, plan, enter: enterProject, openPlan = () => {} }) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, mq = matchMedia("(max-aspect-ratio: 1/1)");
   const pn = (i) => String(i).padStart(2, "0"), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3), back = (x) => { x = clamp(x, 0, 1); const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
@@ -60,7 +60,9 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
       if (i) { const slab = new THREE.Mesh(new THREE.BoxGeometry(s.w, 0.05, s.d), M.foam); slab.position.set(s.x, 0.025, s.z); slab.castShadow = slab.receiveShadow = true; world.add(slab);
         const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new THREE.Vector3(s.x + (a * (s.w - 0.2)) / 2, 0.056, s.z + (b * (s.d - 0.2)) / 2)); const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0x8a7f6c, dashSize: 0.09, gapSize: 0.07 })); ln.computeLineDistances(); world.add(ln);
         const crossPts = [new THREE.Vector3(s.x - (s.w - 0.2) / 2, 0.056, s.z - (s.d - 0.2) / 2), new THREE.Vector3(s.x + (s.w - 0.2) / 2, 0.056, s.z + (s.d - 0.2) / 2), new THREE.Vector3(s.x + (s.w - 0.2) / 2, 0.056, s.z - (s.d - 0.2) / 2), new THREE.Vector3(s.x - (s.w - 0.2) / 2, 0.056, s.z + (s.d - 0.2) / 2)]; world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(crossPts), new THREE.LineBasicMaterial({ color: 0xcfc6b2, transparent: true, opacity: 0.55 })));
-        const o = new THREE.Object3D(); o.position.set(s.x, 0.06, s.z); world.add(o); addLabel(`<b>${pn(i + 1)}</b><i>Próximamente</i>`, "mq-soon", o); }
+        const o = new THREE.Object3D(); o.position.set(s.x, 0.06, s.z); world.add(o);
+        if (projects[i] && projects[i].mini) { buildMini(projects[i].mini, s); o.position.y = 0.95; addLabel(`<b>${pn(i + 1)}</b><i>Obra de ejemplo</i>`, "mq-soon mq-ex", o); }
+        else addLabel(`<b>${pn(i + 1)}</b><i>Próximamente</i>`, "mq-soon", o); }
     });
     /* maqueta del proyecto 01: el modelo 3D real de Revit, cortado a media altura */
     const s0 = slots[0]; const base = new THREE.Mesh(new THREE.BoxGeometry(s0.w, 0.07, s0.d), M.foam); base.position.set(s0.x, 0.035, s0.z); base.castShadow = base.receiveShadow = true; world.add(base);
@@ -68,6 +70,24 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
     loadModel().then(() => placeModel(s0));
     layoutCamera(); setFocus(focus, true);
   }
+
+
+  /* maqueta de una vivienda a partir de su plano: dos plantas en vista explosionada (suelo + muros bajos por estancia) */
+  function buildMini(m, s) {
+    const g = new THREE.Group(), k = Math.min((s.w - 0.3) / m.w, (s.d - 0.3) / m.d), H = 0.2, T = 0.018;
+    const fl = { living: 0xe9dcc3, wet: 0xc9d6d0, circ: 0xdcd0b9, out: 0xb9c3a3 }, wm = M.wall;
+    m.levels.forEach((lv, li) => {
+      const y0 = 0.07 + li * 0.5, grp = new THREE.Group(); grp.position.y = y0; g.add(grp);
+      lv.rooms.forEach((r) => {
+        const cx = (r.x + r.w / 2 - m.w / 2 - m.x0) * k, cz = (r.y + r.h / 2 - m.d / 2 - m.y0) * k, w = r.w * k, d = r.h * k;
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), new THREE.MeshStandardMaterial({ color: fl[r.kind] || 0xe9dcc3, roughness: 0.9 })); slab.position.set(cx, 0.02, cz); slab.castShadow = slab.receiveShadow = true; grp.add(slab);
+        if (r.kind === "out") return;
+        [[0, -d / 2, w, T], [0, d / 2, w, T], [-w / 2, 0, T, d], [w / 2, 0, T, d]].forEach(([x, z, bw, bd]) => { const wl = new THREE.Mesh(new THREE.BoxGeometry(bw, H, bd), wm); wl.position.set(cx + x, 0.04 + H / 2, cz + z); wl.castShadow = wl.receiveShadow = true; grp.add(wl); });
+      });
+    });
+    g.position.set(s.x, 0, s.z); world.add(g); mini = g;
+  }
+  let mini = null;
 
   /* ---------- el modelo real (FBX de Revit: pies, Z arriba) ---------- */
   const SC = 0.3048, SQ = 1; const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 10); let modelC = new THREE.Vector3(), modelR = 1; let TX, kit, modelP = null, pieces = [], wallsM = [], bbox0 = null;
@@ -134,9 +154,9 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
   /* ---------- foco y controles ---------- */
   function setFocus(i, silent) {
     focus = clamp(i, -1, N - 1); focusGoal(focus); if (!silent && reduced) Object.assign(cam, goal);
-    const p = projects[focus]; ui.count.textContent = focus < 0 ? `Mesa de maquetas · ${pn(N)} proyectos` : `${pn(focus + 1)} / ${pn(N)} · ${p && p.real ? p.title : "Próximamente"}`;
+    const p = projects[focus]; ui.count.textContent = focus < 0 ? `Mesa de maquetas · ${pn(N)} proyectos` : `${pn(focus + 1)} / ${pn(N)} · ${p && (p.real || p.example) ? p.title : "Próximamente"}`;
     ui.dots.forEach((d, k) => d.classList.toggle("on", k === focus)); ui.prev.disabled = focus < 0; ui.next.disabled = focus >= N - 1;
-    ui.go.hidden = !(focus === 0); ui.title.hidden = focus !== 0; ui.all.hidden = focus < 0; over.dataset.f = String(focus);
+    const pj = projects[focus], hasPlan = !!(pj && pj.plan); ui.go.hidden = !(focus === 0); ui.plan.hidden = !hasPlan; ui.plan.classList.toggle("mq-go", hasPlan && focus !== 0); ui.title.hidden = !hasPlan; if (hasPlan) { ui.title.querySelector("b").textContent = pn(focus + 1); ui.title.querySelector("span").textContent = pj.title + (pj.example ? " · ejemplo" : ""); } ui.all.hidden = focus < 0; over.dataset.f = String(focus);
   }
   const next = () => setFocus(focus + 1), prev = () => setFocus(focus - 1);
   function openBox(id) { const v = V[id] || views[0]; box.hidden = false; box.querySelector("img").src = v.src; box.querySelector("img").alt = v.alt || v.title || ""; box.querySelector("figcaption").textContent = v.title || v.alt || ""; box.querySelectorAll("[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === id)); box.dataset.open = "1"; setTimeout(() => box.classList.add("is-in"), 10); }
@@ -152,7 +172,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
     canvas.addEventListener("wheel", (e) => { if (!active) return; e.preventDefault(); goal.d = clamp(goal.d * (1 + e.deltaY * 0.0012), goal.dmin || 2, goal.dmax || 20); }, { passive: false });
   }
   addEventListener("keydown", (e) => {
-    if (!active) return;
+    if (!active || document.querySelector(".plano:not([hidden])")) return;
     if (box && !box.hidden) { if (e.key === "Escape") { e.stopImmediatePropagation(); closeBox(); } return; }
     if (["ArrowRight", "ArrowDown", "PageDown"].includes(e.key)) { e.preventDefault(); next(); } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); prev(); } else if (e.key === "Home") setFocus(-1);
   }, true);
@@ -161,16 +181,16 @@ export function createFolder(host, { projects, views, plan, enter: enterProject 
   function buildUI() {
     host.insertAdjacentHTML("beforeend", `<div class="mq-over"></div>
       <nav class="sr-only" aria-label="Trabajos">${projects.map((p, i) => p.real ? `<button type="button" data-enter="${p.id}">Entrar al proyecto ${pn(i + 1)}: ${esc(p.title)}</button>` : `<span>Proyecto ${pn(i + 1)}: próximamente</span>`).join("")}</nav>
-      <div class="mq-cta"><button type="button" class="mq-ghost" data-all hidden>Ver la mesa</button><button type="button" class="mq-go" data-go hidden>Entrar al proyecto ${ARROW}</button></div>
+      <div class="mq-cta"><button type="button" class="mq-ghost" data-all hidden>Ver la mesa</button><button type="button" class="mq-ghost" data-plan hidden>Explorar plano</button><button type="button" class="mq-go" data-go hidden>Entrar al proyecto ${ARROW}</button></div>
       <div class="fd-ui" role="group" aria-label="Proyectos"><button type="button" class="fd-btn" data-prev aria-label="Proyecto anterior">${BACK}</button>
         <div class="fd-prog"><span class="fd-count" aria-live="polite"></span><div class="fd-dots">${projects.map((p, i) => `<button type="button" data-f="${i}" aria-label="Proyecto ${pn(i + 1)}"></button>`).join("")}</div></div>
         <button type="button" class="fd-btn" data-next aria-label="Proyecto siguiente">${ARROW}</button></div>
-      <div class="mq-title" hidden><b>01</b><span>${esc(projects[0].title)}</span></div>
+      <div class="mq-title" hidden><b>01</b><span></span></div>
       <p class="mq-hint">Arrastra para girar · rueda para acercar</p>
       <div class="mq-box" hidden role="dialog" aria-label="Renders del proyecto 01"><figure><img alt=""><figcaption></figcaption></figure><div class="mq-th">${views.map((v) => `<button type="button" data-v="${v.id}" aria-label="${esc(v.title || v.id)}"><img src="${v.src}" alt=""></button>`).join("")}</div><button type="button" class="mq-x" aria-label="Cerrar">×</button></div>`);
     over = host.querySelector(".mq-over"); box = host.querySelector(".mq-box"); const q = (s) => host.querySelector(s);
-    Object.assign(ui, { count: q(".fd-count"), dots: [...host.querySelectorAll(".fd-dots button")], prev: q("[data-prev]"), next: q("[data-next]"), go: q("[data-go]"), title: q(".mq-title"), all: q("[data-all]") });
-    host.addEventListener("click", (e) => { const t = e.target; if (t.closest("[data-next]")) return next(); if (t.closest("[data-prev]")) return prev(); const f = t.closest("[data-f]"); if (f) return setFocus(+f.dataset.f); if (t.closest("[data-all]")) return setFocus(-1); if (t.closest("[data-go]")) return enterProject(projects[0].id); const en = t.closest("[data-enter]"); if (en) return enterProject(en.dataset.enter); const v = t.closest("[data-v]"); if (v) return openBox(v.dataset.v); if (t.closest(".mq-x") || t === box) closeBox(); });
+    Object.assign(ui, { count: q(".fd-count"), dots: [...host.querySelectorAll(".fd-dots button")], prev: q("[data-prev]"), next: q("[data-next]"), go: q("[data-go]"), plan: q("[data-plan]"), title: q(".mq-title"), all: q("[data-all]") });
+    host.addEventListener("click", (e) => { const t = e.target; if (t.closest("[data-next]")) return next(); if (t.closest("[data-prev]")) return prev(); const f = t.closest("[data-f]"); if (f) return setFocus(+f.dataset.f); if (t.closest("[data-all]")) return setFocus(-1); if (t.closest("[data-go]")) return enterProject(projects[0].id); if (t.closest("[data-plan]")) return openPlan(projects[focus].id); const en = t.closest("[data-enter]"); if (en) return enterProject(en.dataset.enter); const v = t.closest("[data-v]"); if (v) return openBox(v.dataset.v); if (t.closest(".mq-x") || t === box) closeBox(); });
   }
 
   /* ---------- bucle ---------- */
