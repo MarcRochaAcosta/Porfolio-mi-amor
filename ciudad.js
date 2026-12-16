@@ -2,7 +2,7 @@
    calles con tráfico, peatones, árboles que se mueven, farolas, nubes, pájaros, una grúa y ciclo día/noche.
    Cada parcela es un proyecto: 01 el local (modelo real), 02 la casa de ejemplo (tejado que se levanta) y el resto, solares en obra. */
 import * as THREE from "./assets/vendor/three.module.min.js";
-import { buildHouse } from "./casa3d.js";
+import { buildHouse, rboxGeo } from "./casa3d.js?v=2";
 
 const rnd = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
@@ -10,6 +10,10 @@ export function createCity({ slots, portrait, houseData }) {
   const R = rnd(7), group = new THREE.Group(), std = (c, r = 0.9, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
   const A = { grass: std(0x7a9a52, 1), road: std(0x35322f, 0.95), walk: std(0xcfc6b2, 0.95), line: std(0xeadfbf, 0.9), wood: std(0x6b4a2f, 0.8), trunk: std(0x6b4a33), leaf: [std(0x5f8445), std(0x74994d), std(0x4d7a47), std(0x8aa24f)], car: [0xb8664a, 0x2a7a8f, 0xe0a73c, 0xf0ebe0, 0x38342f, 0x66783a].map((c) => std(c, 0.45, { metalness: 0.2 })), glass: std(0x1d2530, 0.2), skin: [0xe8c3a0, 0xc99572, 0x8c5e42, 0xf0d5ba].map((c) => std(c, 0.8)), cloth: [0xc4553b, 0x2a7a8f, 0xe0a73c, 0x3a3a46, 0xe9e0cf, 0x66783a].map((c) => std(c, 0.9)),
     lamp: std(0xfff0c8, 0.5, { emissive: 0xffd58a, emissiveIntensity: 0 }), head: std(0xfff4d6, 0.4, { emissive: 0xfff0b0, emissiveIntensity: 0 }), water: std(0x4aa3b8, 0.15, { metalness: 0.1 }), cloud: std(0xffffff, 1, { transparent: true, opacity: 0.88 }), metal: std(0xd2663a, 0.6), steel: std(0x8f969b, 0.5, { metalness: 0.6 }), pave: std(0xe6dcc6, 0.95) };
+  const cvt = (N, rep, f) => { const c = document.createElement("canvas"); c.width = c.height = N; f(c.getContext("2d"), N); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(rep, rep); t.anisotropy = 8; return t; };
+  A.grass.map = cvt(512, 14, (g, N) => { g.fillStyle = "#7d9c55"; g.fillRect(0, 0, N, N); for (let i = 0; i < 30000; i++) { const t = Math.random(); g.fillStyle = `rgba(${80 + t * 70},${110 + t * 60},${50 + t * 30},.55)`; g.fillRect(Math.random() * N, Math.random() * N, 1.5, 3); } for (let i = 0; i < 40; i++) { g.fillStyle = "rgba(60,80,40,.08)"; g.beginPath(); g.arc(Math.random() * N, Math.random() * N, 20 + Math.random() * 50, 0, 7); g.fill(); } }); A.grass.color.set(0xffffff);
+  A.pave.map = cvt(512, 6, (g, N) => { g.fillStyle = "#e3d9c3"; g.fillRect(0, 0, N, N); const q = N / 8; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const t = 220 + Math.random() * 18; g.fillStyle = `rgb(${t},${t - 8},${t - 24})`; g.fillRect(i * q + 1.5, j * q + 1.5, q - 3, q - 3); } }); A.pave.color.set(0xffffff);
+  A.walk.map = cvt(256, 10, (g, N) => { g.fillStyle = "#cfc6b2"; g.fillRect(0, 0, N, N); const q = N / 4; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const t = 196 + Math.random() * 20; g.fillStyle = `rgb(${t + 8},${t + 2},${t - 12})`; g.fillRect(i * q + 2, j * q + 2, q - 4, q - 4); } }); A.walk.color.set(0xffffff);
   const add = (g, mesh, sh = true) => { mesh.castShadow = sh; mesh.receiveShadow = true; g.add(mesh); return mesh; };
   const box = (g, w, h, d, x, y, z, mat, sh = true) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return add(g, m, sh); };
 
@@ -59,7 +63,11 @@ export function createCity({ slots, portrait, houseData }) {
     if (j === 0) {      // obra con grúa
       box(g, s.w * 0.62, 0.012, s.d * 0.6, 0, 0.006, 0.1, A.road, false);
       [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => box(g, 0.02, 0.16, 0.02, a * s.w * 0.36, 0.08, 0.1 + b * s.d * 0.34, A.metal)); box(g, s.w * 0.72, 0.01, 0.01, 0, 0.14, 0.1 - s.d * 0.34, A.metal); box(g, s.w * 0.72, 0.01, 0.01, 0, 0.14, 0.1 + s.d * 0.34, A.metal);
-      box(g, 0.34, 0.18, 0.3, -0.18, 0.09, 0.25, std(0xe9e0cf)); [0.1, 0.2].forEach((o) => box(g, 0.34, 0.04, 0.3, -0.18, 0.18 + o * 0.0 + 0.02, 0.25, std(0xdcd2c0)));
+      { const conc = std(0xc9c4bb, 0.95), sc = std(0xd9a23a, 0.6, { metalness: 0.3 }), net = std(0x3f7f6a, 1, { transparent: true, opacity: 0.55, side: THREE.DoubleSide }), bw = 0.62, bd = 0.42, fx = -0.12, fz = 0.12;
+        for (let f = 0; f < 3; f++) { const y = f * 0.11; box(g, bw, 0.014, bd, fx, y + 0.11, fz, conc); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) box(g, 0.016, 0.1, 0.016, fx - bw / 2 + 0.03 + i * (bw - 0.06) / 3, y + 0.055, fz - bd / 2 + 0.03 + j * (bd - 0.06) / 2, conc); }
+        box(g, bw, 0.01, bd, fx, 0.005, fz, conc); for (let i = 0; i < 6; i++) box(g, 0.004, 0.36, 0.004, fx - bw / 2 - 0.03 + i * (bw + 0.06) / 5, 0.18, fz + bd / 2 + 0.03, sc, false); for (let f = 1; f < 4; f++) box(g, bw + 0.06, 0.004, 0.004, fx, f * 0.11, fz + bd / 2 + 0.03, sc, false);
+        const nt = new THREE.Mesh(new THREE.PlaneGeometry(bw * 0.5, 0.2), net); nt.position.set(fx + 0.12, 0.25, fz + bd / 2 + 0.035); g.add(nt);
+        [[0.24, -0.3], [0.3, -0.24]].forEach(([a, b], k) => box(g, 0.08, 0.03, 0.05, a, 0.015 + k * 0.03, b, std(0x8a6a48))); }
       const tw = new THREE.Group(); tw.position.set(0.32, 0, -0.18); g.add(tw); box(tw, 0.045, 0.95, 0.045, 0, 0.475, 0, A.metal); box(tw, 0.06, 0.05, 0.06, 0, 0.97, 0, A.steel);
       boom = new THREE.Group(); boom.position.y = 1.0; tw.add(boom); box(boom, 0.85, 0.025, 0.03, -0.18, 0, 0, A.metal); box(boom, 0.12, 0.05, 0.05, 0.3, 0, 0, A.steel); box(boom, 0.03, 0.14, 0.03, -0.55, 0.07, 0, A.metal, false);
       hook = box(boom, 0.01, 0.5, 0.01, -0.5, -0.25, 0, A.steel, false); box(boom, 0.05, 0.03, 0.05, -0.5, -0.5, 0, A.metal, false); lotApi.crane = boom;
@@ -75,8 +83,9 @@ export function createCity({ slots, portrait, houseData }) {
   /* --- árboles --- */
   const inSlot = (x, z, pad = 0.05) => slots.some((s) => Math.abs(x - s.x) < s.w / 2 + pad && Math.abs(z - s.z) < s.d / 2 + pad);
   const onRoad = (x, z) => streets.some((s) => Math.abs(x - s.x) < s.w / 2 + 0.12 && Math.abs(z - s.z) < s.d / 2 + 0.12) || Math.abs(x - ring.x0) < 0.3 || Math.abs(x - ring.x1) < 0.3 || Math.abs(z - ring.z0) < 0.3 || Math.abs(z - ring.z1) < 0.3;
+  const leafGeo = (() => { const g = new THREE.SphereGeometry(1, 18, 12), P = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); v.multiplyScalar(1 + 0.12 * Math.sin(v.x * 7) * Math.sin(v.y * 6 + 1) * Math.sin(v.z * 8)); P.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; })();
   const trees = [], tree = (x, z, s = 1) => { const g = new THREE.Group(); g.position.set(x, 0.03, z); group.add(g); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.012 * s, 0.018 * s, 0.14 * s, 6), A.trunk); t.position.y = 0.07 * s; t.castShadow = true; g.add(t);
-    const lm = A.leaf[Math.floor(R() * A.leaf.length)], c1 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.075 * s, 1), lm); c1.position.y = 0.2 * s; c1.castShadow = true; g.add(c1); const c2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.052 * s, 1), lm); c2.position.set(0.04 * s, 0.27 * s, 0.02 * s); c2.castShadow = true; g.add(c2); g.userData = { ph: R() * 6.28, sp: 0.6 + R() * 0.8 }; trees.push(g); };
+    const lm = A.leaf[Math.floor(R() * A.leaf.length)]; if (R() < 0.22) { const cy = new THREE.Mesh(leafGeo, lm); cy.scale.set(0.035 * s, 0.16 * s, 0.035 * s); cy.position.y = 0.2 * s; cy.castShadow = true; g.add(cy); } else for (let k = 0; k < 5; k++) { const c = new THREE.Mesh(leafGeo, lm); const rr = (0.045 + R() * 0.03) * s; c.scale.setScalar(rr); c.position.set((R() - 0.5) * 0.08 * s, (0.17 + R() * 0.1) * s, (R() - 0.5) * 0.08 * s); c.castShadow = true; c.receiveShadow = true; g.add(c); } g.userData = { ph: R() * 6.28, sp: 0.6 + R() * 0.8 }; trees.push(g); };
   for (let i = 0; i < 90 && trees.length < 22; i++) { const x = ring.x0 + 0.5 + R() * (ring.x1 - ring.x0 - 1), z = ring.z0 + 0.5 + R() * (ring.z1 - ring.z0 - 1); if (!inSlot(x, z, 0.1) && !onRoad(x, z)) tree(x, z, 0.8 + R() * 0.6); }
   [[0, 0.05], [-0.32, -0.25], [0.35, -0.35], [0.4, 0.4], [-0.35, 0.4]].forEach(([a, b]) => lots[1] && tree(lots[1].x + a, lots[1].z + b, 1.0 + R() * 0.5));
   if (slots[1]) [[-0.7, 0.7], [0.7, 0.72], [-0.74, -0.1]].forEach(([a, b]) => tree(slots[1].x + a * slots[1].w * 0.55, slots[1].z + b * slots[1].d * 0.5, 0.85));
@@ -84,11 +93,15 @@ export function createCity({ slots, portrait, houseData }) {
   const out = (outside) => { void outside; };
 
   /* --- farolas --- */
-  const lampBulbs = [], lampAt = (x, z) => { box(group, 0.01, 0.16, 0.01, x, 0.12, z, A.steel); const b = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), A.lamp); b.position.set(x, 0.21, z); group.add(b); lampBulbs.push(b); };
+  const poolTex = cvt(128, 1, (g, N) => { const gr = g.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2); gr.addColorStop(0, "rgba(255,210,140,1)"); gr.addColorStop(0.4, "rgba(255,190,110,.35)"); gr.addColorStop(1, "rgba(255,180,100,0)"); g.fillStyle = gr; g.fillRect(0, 0, N, N); });
+  const poolM = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), pools = [];
+  const lampBulbs = [], lampAt = (x, z) => { box(group, 0.01, 0.16, 0.01, x, 0.12, z, A.steel); box(group, 0.04, 0.006, 0.012, x, 0.205, z, A.steel); const b = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 8), A.lamp); b.position.set(x, 0.196, z); group.add(b); lampBulbs.push(b);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), poolM); pl.rotation.x = -Math.PI / 2; pl.position.set(x, 0.056, z); pl.renderOrder = 2; group.add(pl); pools.push(pl); };
   for (let x = ring.x0 + 0.5; x < ring.x1 - 0.2; x += 1.1) { lampAt(x, ring.z0 + 0.22); lampAt(x, ring.z1 - 0.22); } for (let z = ring.z0 + 1.0; z < ring.z1 - 0.5; z += 1.2) { lampAt(ring.x0 + 0.22, z); lampAt(ring.x1 - 0.22, z); }
 
   /* --- coches --- */
-  const cars = [], mkCar = (mat) => { const g = new THREE.Group(); box(g, 0.15, 0.04, 0.07, 0, 0.04, 0, mat); box(g, 0.08, 0.035, 0.062, -0.01, 0.075, 0, mat); box(g, 0.075, 0.025, 0.064, -0.01, 0.077, 0, A.glass, false);
+  const rb = (g, w, h, d, x, y, z, mat, r) => { const m = new THREE.Mesh(rboxGeo(w, h, d, r, 1), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  const cars = [], mkCar = (mat) => { const g = new THREE.Group(); rb(g, 0.15, 0.042, 0.07, 0, 0.042, 0, mat, 0.014); rb(g, 0.082, 0.04, 0.064, -0.012, 0.078, 0, A.glass, 0.012); rb(g, 0.07, 0.008, 0.066, -0.012, 0.099, 0, mat, 0.004);
     [0.035, -0.035].forEach((z) => { box(g, 0.026, 0.026, 0.008, 0.045, 0.02, z * 1.0, A.glass, false); box(g, 0.026, 0.026, 0.008, -0.045, 0.02, z, A.glass, false); });
     [0.03, -0.03].forEach((z) => { const h = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), A.head); h.position.set(0.076, 0.044, z); g.add(h); lampBulbs.push(h); }); return g; };
   const ringPts = [[ring.x0 + 0.075, ring.z0 + 0.075], [ring.x1 - 0.075, ring.z0 + 0.075], [ring.x1 - 0.075, ring.z1 - 0.075], [ring.x0 + 0.075, ring.z1 - 0.075]];   // carril interior (sentido horario)
@@ -121,7 +134,7 @@ export function createCity({ slots, portrait, houseData }) {
     birds.forEach((g) => { const u = g.userData, a = t * u.sp + u.ph; g.position.set(cx0 + Math.cos(a) * u.r * 2, u.y + Math.sin(a * 2) * 0.1, cz0 + Math.sin(a) * u.r); g.rotation.y = -a - Math.PI / 2; u.w1.rotation.z = Math.sin(t * 14 + u.ph) * 0.7; u.w2.rotation.z = -Math.sin(t * 14 + u.ph) * 0.7; g.visible = night < 0.7; });
     if (boom) { boom.rotation.y = Math.sin(t * 0.25) * 1.1; hook.scale.y = 0.7 + 0.3 * Math.sin(t * 0.7); hook.position.y = -0.25 * hook.scale.y; }
     if (lotApi.jet) lotApi.jet.scale.y = 0.85 + 0.25 * Math.sin(t * 6);
-    A.lamp.emissiveIntensity = night * 2.6; A.head.emissiveIntensity = night * 3;
+    A.lamp.emissiveIntensity = night * 3.2; A.head.emissiveIntensity = night * 3.5; poolM.opacity = night * 0.55;
     if (house) { const goal = focus === 1 ? 1 : 0; roofT += (goal - roofT) * (1 - Math.exp(-dt * 3.2)); const e = roofT * roofT * (3 - 2 * roofT); house.roof.position.y = roofY0 + e * 5.2; house.roof.rotation.y = e * 0.18;
       const up = house.levels[houseData.levels[houseData.levels.length - 1].id]; up.children.forEach((c) => c.name === "ceil" && (c.visible = e < 0.15)); house.mats.glow.emissiveIntensity = night * 2.4 + 0.1; }
     return night;

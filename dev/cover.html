@@ -41,22 +41,32 @@ await new Promise((res) => new FBXLoader().load("../assets/models/restaurante.fb
 
   scene.add(kit); res(); }));
 
-/* ---- escena ---- */
-{ const envS = new THREE.Scene(); const room = new THREE.Mesh(new THREE.BoxGeometry(30, 14, 30), new THREE.MeshBasicMaterial({ color: 0x8c867c, side: THREE.BackSide })); room.position.y = 5; envS.add(room); const pnl = (c, w, h, x, y, z, ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); p.position.set(x, y, z); p.rotation.y = ry; envS.add(p); return p; }; pnl(0xffffff, 14, 7, 0, 6, 14.5, Math.PI); pnl(0xffe2b8, 8, 4, -14.5, 5, -2, Math.PI / 2); pnl(0xbcd4e0, 12, 12, 0, 12.9, 0, 0).rotation.x = Math.PI / 2; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envS, 0.04).texture; pm.dispose(); }
-const fb = new THREE.Box3().setFromObject(kit), ctr = fb.getCenter(new THREE.Vector3());
+/* ---- escena fotográfica (acumulación: cielo con sombras, sol suave, rebote) ---- */
+const { createFoto, skyDir, skyDome, halton } = await import("./foto.js");
+renderer.toneMapping = THREE.AgXToneMapping;
+const pmr = new THREE.PMREMGenerator(renderer); { const envS = new THREE.Scene(); envS.add(skyDome(0x8fb0cf, 0xf1ece2, 0x9b9282)); scene.environment = pmr.fromScene(envS, 0.03).texture; }
+const fb = new THREE.Box3().setFromObject(kit), ctr = fb.getCenter(new THREE.Vector3()), sz = fb.getSize(new THREE.Vector3());
 const night = VIEW === "b";
-scene.environmentIntensity = night ? 0.12 : 0.8;
-scene.background = new THREE.Color(night ? 0x0d1318 : 0xd9d2c6);
-scene.add(new THREE.HemisphereLight(night ? 0x6f86b8 : 0xfff3e2, night ? 0x0a0d12 : 0xb7aa96, night ? 0.35 : 0.9));
-const sun = new THREE.DirectionalLight(night ? 0x7d9bd0 : 0xffe9cc, night ? 0.5 : 2.8); sun.position.set(-5, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4; scene.add(sun);
-const g0 = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ color: night ? 0x0c1014 : 0xcfc8bb, roughness: 1 })); g0.rotation.x = -Math.PI / 2; g0.position.y = -0.03; g0.receiveShadow = true; scene.add(g0);
-const L = (c, i, x, y, z, d) => { const l = new THREE.PointLight(c, i, d, 2); l.position.set(x, y, z); l.castShadow = false; scene.add(l); };
-const lit = night ? 1 : 0.35; L(0xffbb77, 5.5 * lit, fb.min.x + 0.45 * (fb.max.x - fb.min.x), 1.9, fb.min.z + 0.5 * (fb.max.z - fb.min.z), 7); L(0xffb56b, 3.5 * lit, fb.min.x + 0.75 * (fb.max.x - fb.min.x), 1.5, fb.min.z + 0.28 * (fb.max.z - fb.min.z), 5);
-if (night) { kit.traverse((o) => { if (o.isMesh && o.material && o.material.emissive && o.material.emissive.getHex() !== 0) o.material.emissiveIntensity *= 2.2; }); }
-const cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 80);
+scene.environmentIntensity = night ? 0.03 : 0.35;
+const dome = skyDome(night ? 0x0c1220 : 0xe9e3d8, night ? 0x151b26 : 0xf4efe7, night ? 0x0b0e12 : 0xd8d0c2); scene.add(dome);
+const g0 = new THREE.Mesh(new THREE.CircleGeometry(60, 96), new THREE.MeshStandardMaterial({ color: night ? 0x1a1d22 : 0xd9d1c3, roughness: 0.95 })); g0.rotation.x = -Math.PI / 2; g0.position.y = -0.03; g0.receiveShadow = true; scene.add(g0);
+const sun = new THREE.DirectionalLight(0xfff0d8, 3); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 60 }); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target); sun.target.position.copy(ctr);
+const sky = new THREE.DirectionalLight(0xdfe6ee, 2); sky.castShadow = true; sky.shadow.mapSize.set(2048, 2048); Object.assign(sky.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 60 }); sky.shadow.bias = -0.0005; sky.shadow.normalBias = 0.03; scene.add(sky, sky.target); sky.target.position.copy(ctr);
+const bounce = new THREE.PointLight(0xffe7cc, 1.5, 0, 2); bounce.castShadow = true; bounce.shadow.mapSize.set(512, 512); bounce.shadow.bias = -0.003; scene.add(bounce);
+const lampPos = [[0.45, 1.9, 0.5], [0.75, 1.5, 0.28]].map(([a, y, c]) => new THREE.Vector3(fb.min.x + a * sz.x, y, fb.min.z + c * sz.z));
+const lampsX = lampPos.map(() => { const l = new THREE.PointLight(0xffb977, 0, 0, 2); l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.003; l.shadow.radius = 2; scene.add(l); return l; });
+if (night) kit.traverse((o) => { if (o.isMesh && o.material && o.material.emissive && o.material.emissive.getHex() !== 0) o.material.emissiveIntensity *= 3; });
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 300);
 const V = { a: { p: [-1.9, 1.55, 2.0], t: [1.0, 1.05, -1.1], f: 52, cut: false }, b: { p: [-5.4, 3.5, 6.2], t: [0, 0.85, 0], f: 29, cut: true }, d: { p: [-6.4, 4.0, 4.6], t: [0, 0.8, 0], f: 29, cut: true }, c: { p: [5.6, 3.7, 5.8], t: [0, 0.8, 0], f: 29, cut: true } }[VIEW];
 cam.position.set(...V.p); cam.lookAt(...V.t); cam.fov = V.f; cam.updateProjectionMatrix();
 if (V.cut) { const ux = V.p[0] - ctr.x, uz = V.p[2] - ctr.z, l = Math.hypot(ux, uz), nx = ux / l, nz = uz / l; cutPlane.normal.set(-nx, 0, -nz); cutPlane.constant = 0.9 + nx * ctr.x + nz * ctr.z; }
-renderer.compile(scene, cam); renderer.render(scene, cam);
+const foto = createFoto(renderer, W, H), sunDir = new THREE.Vector3(-0.5, 0.75, 0.45).normalize();
+window.go = async (N = 64) => { await foto.render(scene, cam, N, (i) => {
+  const j = new THREE.Vector3(halton(i + 1, 5) - 0.5, halton(i + 1, 7) - 0.5, halton(i + 1, 11) - 0.5).multiplyScalar(0.05);
+  sun.position.copy(ctr).addScaledVector(sunDir.clone().add(j).normalize(), 30); sun.intensity = night ? 0.15 : 3.0; sun.color.set(night ? 0x8ea4d6 : 0xfff0d8);
+  sky.position.copy(ctr).addScaledVector(skyDir(i), 30); sky.intensity = night ? 0.15 : 2.0; sky.color.set(night ? 0x40548a : 0xdfe6ee);
+  bounce.position.set(fb.min.x + 0.4 + (sz.x - 0.8) * halton(i + 3, 2), 0.3 + 1.9 * halton(i + 3, 5), fb.min.z + 0.4 + (sz.z - 0.8) * halton(i + 3, 3)); bounce.intensity = night ? 0.4 : 1.6;
+  lampsX.forEach((l, k) => { l.position.copy(lampPos[k]).addScaledVector(j, 2); l.intensity = night ? (k ? 4 : 6) : 0.4; });
+}, { key: night ? 0.1 : 0.19, maxE: 10 }); window.__done = true; };
 window.__ready = true;
 </script>

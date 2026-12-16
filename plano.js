@@ -19,7 +19,7 @@ export const PLANO_P1 = {
 };
 
 /* ---------- Obra de ejemplo: vivienda inventada (ficticia) para probar el recorrido de dos plantas ---------- */
-const R = (id) => ({ day: `assets/casa/${id}-day.jpg`, night: `assets/casa/${id}-night.jpg` });
+const R = (id) => ({ day: `assets/casa/${id}-day.jpg?v=2`, night: `assets/casa/${id}-night.jpg?v=2` });
 export const ROOM_CAMS = {
   cocina: { p: [196, 222], t: [400, 70], fov: 62 }, salon: { p: [505, 255], t: [300, 360], fov: 66 }, entrada: { p: [172, 238], t: [50, 330], fov: 70 }, aseo: { p: [170, 446], t: [45, 385], fov: 78 },
   lavadero: { p: [482, 224], t: [485, 40], fov: 66 }, escalera: { p: [150, 228], t: [70, 40], fov: 78 }, terraza: { p: [718, 440], t: [600, 190], fov: 64 },

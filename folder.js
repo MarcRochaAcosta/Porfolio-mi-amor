@@ -5,7 +5,7 @@
 import * as THREE from "./assets/vendor/three.module.min.js";
 import { buildTextures } from "./textures.js";
 import { FBXLoader } from "./assets/vendor/jsm/loaders/FBXLoader.js";
-import { createCity } from "./ciudad.js?v=3";
+import { createCity } from "./ciudad.js?v=4";
 
 export function createFolder(host, { projects, views, plan, enter: enterProject, openPlan = () => {} }) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, mq = matchMedia("(max-aspect-ratio: 1/1)");
@@ -31,7 +31,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject,
 
   function initGL() {
     try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch (e) { glOK = false; return; }
-    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, 1.75), 2.5)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio || 1, 1.75), 2.5)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.5;
     renderer.shadowMap.enabled = true; renderer.localClippingEnabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; canvas = renderer.domElement; canvas.className = "bk3d"; canvas.setAttribute("aria-hidden", "true");
     scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a1511);
     camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
@@ -178,7 +178,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject,
 
   /* ---------- interfaz ---------- */
   function buildUI() {
-    host.insertAdjacentHTML("beforeend", `<div class="mq-over"></div>
+    host.insertAdjacentHTML("beforeend", `<div class="mq-tilt" aria-hidden="true"></div><div class="mq-grade" aria-hidden="true"></div><div class="mq-over"></div>
       <nav class="sr-only" aria-label="Trabajos">${projects.map((p, i) => p.real ? `<button type="button" data-enter="${p.id}">Entrar al proyecto ${pn(i + 1)}: ${esc(p.title)}</button>` : `<span>Proyecto ${pn(i + 1)}: próximamente</span>`).join("")}</nav>
       <div class="mq-cta"><button type="button" class="mq-ghost" data-all hidden>Ver la mesa</button><button type="button" class="mq-ghost" data-plan hidden>Explorar plano</button><button type="button" class="mq-go" data-go hidden>Entrar al proyecto ${ARROW}</button></div>
       <div class="fd-ui" role="group" aria-label="Proyectos"><button type="button" class="fd-btn" data-prev aria-label="Proyecto anterior">${BACK}</button>
@@ -205,7 +205,7 @@ export function createFolder(host, { projects, views, plan, enter: enterProject,
     labels.forEach(project); pins.forEach(project); renderer.render(scene, camera);
   }
   const bgDay = new THREE.Color(0x241c15), bgNight = new THREE.Color(0x090b12), tmpC = new THREE.Color();
-  function applyNight(n) { nightNow = n; sunL.intensity = 2.3 - 2.05 * n; sunL.color.set(n > 0.5 ? 0x9bb3ff : 0xffe2bd); hemiL.intensity = 0.55 - 0.42 * n; fillL.intensity = 0.45 - 0.3 * n; scene.environmentIntensity = 0.75 - 0.6 * n; renderer.toneMappingExposure = 1.08 + 0.35 * n; scene.background = tmpC.copy(bgDay).lerp(bgNight, n);
+  function applyNight(n) { nightNow = n; sunL.intensity = 2.3 - 2.18 * n; sunL.color.set(n > 0.5 ? 0x9bb3ff : 0xffe2bd); hemiL.intensity = 0.55 - 0.47 * n; fillL.intensity = 0.45 - 0.3 * n; scene.environmentIntensity = 0.75 - 0.68 * n; renderer.toneMappingExposure = 1.5 - 0.6 * n; scene.background = tmpC.copy(bgDay).lerp(bgNight, n);
     kitLightList.forEach(([l, b]) => (l.intensity = b * (1 + n * 3.2))); }
   function show(el, on) { el.style.opacity = on ? 1 : 0; el.style.pointerEvents = on ? "auto" : "none"; }
   setInterval(() => { if (!active) return; labels.forEach((l) => l.el.classList.toggle("dim", focus >= 0 && !l.el.classList.contains("mq-title") && focus !== labels.indexOf(l) + 1 && false)); pins.forEach((p) => show(p.el, focus === 0 && tBuild > 3.4 && !camMoving));  }, 120);

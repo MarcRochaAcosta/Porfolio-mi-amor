@@ -24,8 +24,8 @@ export function createWorld(canvas, { reduced = false, onHover = () => {}, onPic
   renderer.setPixelRatio(curPr);
   renderer.shadowMap.enabled = true; renderer.localClippingEnabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1.55;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#dedad3");
