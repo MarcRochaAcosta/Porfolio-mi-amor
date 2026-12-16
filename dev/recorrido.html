@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><base href="../"><body style="margin:0;background:#000"><script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
+<script type="module">
+/* Renders fotográficos de cada estancia de la Casa Ejemplo (día y noche). Uso: window.shot(planta, estancia, "day"|"night", muestras) */
+import * as THREE from "three";
+import { buildHouse, rboxGeo } from "./casa3d.js";
+import { HOUSE } from "./plano.js";
+import { poseAt, KEYS } from "./recorrido.js";
+import { createFoto, skyDir, skyDome, halton } from "./dev/foto.js";
+const P = new URLSearchParams(location.search), W = +P.get("w") || 1600, H = +P.get("h") || 900;
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); renderer.setSize(W, H); document.body.append(renderer.domElement);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.AgXToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const foto = createFoto(renderer, W, H), scene = new THREE.Scene(), house = buildHouse(HOUSE); scene.add(house.root);
+
+/* ---- exterior: cielo, césped, setos, árboles y casas vecinas, para lo que se ve por las ventanas ---- */
+const dome = skyDome(0x6f9fcf, 0xeef0ea, 0x8c8a74); scene.add(dome);
+const cv = (N, f) => { const c = document.createElement("canvas"); c.width = c.height = N; f(c.getContext("2d"), N); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; };
+const grassT = cv(512, (g, N) => { g.fillStyle = "#6f8d4a"; g.fillRect(0, 0, N, N); for (let i = 0; i < 26000; i++) { const t = Math.random(); g.fillStyle = `rgba(${70 + t * 70},${100 + t * 70},${40 + t * 30},.5)`; g.fillRect(Math.random() * N, Math.random() * N, 1.2, 3); } }); grassT.repeat.set(60, 60);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ map: grassT, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.07; ground.receiveShadow = true; scene.add(ground);
+const stoneM = new THREE.MeshStandardMaterial({ color: 0xd6ccb8, roughness: 0.9 }); for (let i = 0; i < 9; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.7 + (i % 2) * 0.15, 0.06, 0.9), stoneM); s.position.set(-0.4 - i * 1.05, -0.04, 6.0 + ((i * 37) % 5 - 2) * 0.04); s.rotation.y = ((i * 13) % 7 - 3) * 0.02; s.receiveShadow = true; s.castShadow = true; scene.add(s); }
+const leafM = [0x56763a, 0x66874a, 0x4a6b36, 0x7a9450].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 })), barkM = new THREE.MeshStandardMaterial({ color: 0x5d4636, roughness: 1 });
+const blob = (r) => { const g = new THREE.SphereGeometry(r, 28, 18), P = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = 1 + 0.09 * Math.sin(v.x * 9 / r) * Math.sin(v.y * 7 / r + 1) * Math.sin(v.z * 8 / r) + 0.05 * Math.sin(v.x * 23 / r + v.z * 19 / r); v.multiplyScalar(n); P.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
+let sd = 3; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+const tree = (x, z, s) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * s, 0.2 * s, 2.6 * s, 10), barkM); t.position.set(x, 1.3 * s, z); t.castShadow = true; scene.add(t);
+  for (let i = 0; i < 16; i++) { const l = new THREE.Mesh(blob((0.7 + R() * 0.6) * s), leafM[i % 4]); l.position.set(x + (R() - 0.5) * 2.2 * s, (2.6 + R() * 2.0) * s, z + (R() - 0.5) * 2.2 * s); l.rotation.set(R() * 3, R() * 3, 0); l.castShadow = true; l.receiveShadow = true; scene.add(l); } };
+const hedgeOld = (x, z, w, d) => { for (let i = 0; i < Math.ceil(Math.max(w, d) / 0.6); i++) { const b = new THREE.Mesh(blob(0.55), leafM[i % 4]); const t = i / Math.max(1, Math.ceil(Math.max(w, d) / 0.6) - 1); b.position.set(x + (w > d ? (t - 0.5) * w : 0), 0.5 + R() * 0.15, z + (d >= w ? (t - 0.5) * d : 0)); b.scale.set(1, 0.9, 1); b.castShadow = b.receiveShadow = true; scene.add(b); } };
+[[-5.5, 2.2, 1.3], [-13, 14, 1.2], [3, 15, 1.2], [9, 16.5, 1.4], [18.5, 4, 1.3], [20, 12, 1.0], [8, -5, 1.2], [-3, -6, 1.4], [16, -4.5, 1.1], [24, 7, 1.5], [-10, 4, 1.6], [12, 24, 1.6]].forEach(([x, z, s]) => tree(x, z, s));
+
+/* ---- paisajismo y fachada con detalle ---- */
+const leafTex = cv(512, (g, N) => { g.fillStyle = "#4f6e35"; g.fillRect(0, 0, N, N); for (let i = 0; i < 9000; i++) { const t = Math.random(); g.fillStyle = `rgba(${60 + t * 70},${90 + t * 70},${35 + t * 30},.7)`; g.beginPath(); g.ellipse(Math.random() * N, Math.random() * N, 3 + Math.random() * 3, 1.5 + Math.random() * 2, Math.random() * 3, 0, 7); g.fill(); } }); leafTex.repeat.set(2, 2);
+const boxM = new THREE.MeshStandardMaterial({ map: leafTex, roughness: 0.9, bumpMap: leafTex, bumpScale: 2 });
+const hedge = (x, z, w, d) => { const m = new THREE.Mesh(rboxGeo(Math.max(w, 0.7), 1.05, Math.max(d, 0.7), 0.22, 1 / 1.2), boxM); m.position.set(x, 0.5, z); m.castShadow = m.receiveShadow = true; scene.add(m); };
+const gravel = cv(512, (g, N) => { g.fillStyle = "#cfc5b1"; g.fillRect(0, 0, N, N); for (let i = 0; i < 20000; i++) { const t = 150 + Math.random() * 100; g.fillStyle = `rgb(${t},${t - 8},${t - 22})`; g.fillRect(Math.random() * N, Math.random() * N, 2, 2); } }); gravel.repeat.set(10, 10);
+const gm = new THREE.MeshStandardMaterial({ map: gravel, roughness: 1 }), band = (x, z, w, d) => { const b = new THREE.Mesh(new THREE.PlaneGeometry(w, d), gm); b.rotation.x = -Math.PI / 2; b.position.set(x, -0.055, z); b.receiveShadow = true; scene.add(b); };
+band(5.7, 0.05, 11.4, 1.1); band(-0.05, 4.8, 1.1, 8.4);
+const stone = new THREE.MeshStandardMaterial({ color: 0x9d968b, roughness: 0.85 }), X0 = 0.6, X1 = 10.8, Z0 = 0.6, Z1 = 9.0;
+[[X0 - 0.09, (Z0 + Z1) / 2, 0.04, Z1 - Z0 + 0.2], [(X0 + X1) / 2, Z0 - 0.09, X1 - X0 + 0.2, 0.04], [(X0 + X1) / 2, Z1 + 0.09, X1 - X0 + 0.2, 0.04]].forEach(([x, z, w, d]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, 0.32, d), stone); b.position.set(x, 0.1, z); b.castShadow = b.receiveShadow = true; scene.add(b); });
+/* alféizares de piedra bajo cada ventana exterior */
+house.windows.forEach((w) => { const by = w.lv === "u" ? 2.8 : 0; const ext = w.ax === "x" ? (Math.abs(w.line - Z0) < 0.01 ? -1 : Math.abs(w.line - Z1) < 0.01 ? 1 : 0) : (Math.abs(w.line - X0) < 0.01 ? -1 : Math.abs(w.line - X1) < 0.01 ? 1 : 0); if (!ext) return;
+  const s = new THREE.Mesh(rboxGeo(w.ax === "x" ? w.len + 0.16 : 0.2, 0.05, w.ax === "x" ? 0.2 : w.len + 0.16, 0.01, 1), stone); s.position.set(w.ax === "x" ? w.mid : w.line + ext * 0.1, by + 0.88, w.ax === "x" ? w.line + ext * 0.1 : w.mid); s.castShadow = s.receiveShadow = true; scene.add(s); });
+/* puerta principal de roble abierta hacia dentro, con marco y aplique */
+{ const oak = house.mats.oak, dark = new THREE.MeshStandardMaterial({ color: 0x2b2724, roughness: 0.45, metalness: 0.4 });
+  const pv = new THREE.Group(); pv.position.set(0.67, 0, 5.4); pv.rotation.y = 1.5; scene.add(pv); const leaf = new THREE.Mesh(rboxGeo(0.05, 2.08, 1.18, 0.01), oak); leaf.position.set(0.0, 1.04, 0.59); leaf.castShadow = leaf.receiveShadow = true; pv.add(leaf);
+  for (let i = 0; i < 5; i++) { const g = new THREE.Mesh(new THREE.BoxGeometry(0.006, 1.9, 0.01), dark); g.position.set(-0.027, 1.04, 0.2 + i * 0.2); pv.add(g); }
+  const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 12), dark); hd.position.set(-0.07, 1.05, 1.05); pv.add(hd);
+  [[0.53, 5.36, 0.07, 2.2, 0.1], [0.53, 6.64, 0.07, 2.2, 0.1]].forEach(([x, z, w, hh, d]) => { const f = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), dark); f.position.set(x, hh / 2, z); scene.add(f); }); const lt = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.08, 1.38), dark); lt.position.set(0.53, 2.14, 6.0); scene.add(lt);
+  const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.28, 24), dark); lamp.position.set(0.5, 2.0, 6.95); lamp.castShadow = true; scene.add(lamp);
+  const mat = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.015, 1.0), new THREE.MeshStandardMaterial({ color: 0x6d5a44, roughness: 1 })); mat.position.set(0.2, -0.02, 6.0); scene.add(mat);
+  [[0.25, 4.9], [0.25, 7.1]].forEach(([x, z]) => { const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.6, 32), new THREE.MeshStandardMaterial({ color: 0xa8604a, roughness: 0.9 })); pot.position.set(x - 0.3, 0.3, z); pot.castShadow = pot.receiveShadow = true; scene.add(pot);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.33, 40, 28), boxM); ball.position.set(x - 0.3, 0.92, z); ball.castShadow = true; scene.add(ball); }); }
+
+hedge(7.5, 12.6, 16, 0.6); hedge(-2.2, 1.8, 0.6, 4.2); hedge(-2.2, 10.4, 0.6, 4.2); hedge(17.3, 6, 0.6, 12);
+const nb = new THREE.MeshStandardMaterial({ color: 0xe3d9c7, roughness: 0.95 }), nr = new THREE.MeshStandardMaterial({ color: 0x8e5d48, roughness: 0.9 }), nw = new THREE.MeshStandardMaterial({ color: 0x33373a, roughness: 0.2 });
+[[-16, -2, 8, 10, 6.2], [32, 8, 9, 12, 6.5], [8, 34, 12, 8, 5.8], [-14, 26, 8, 8, 6.4], [10, -22, 12, 8, 6]].forEach(([x, z, w, d, h]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), nb); b.position.set(x, h / 2, z); b.castShadow = b.receiveShadow = true; scene.add(b); const r = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.3, d + 0.6), nr); r.position.set(x, h + 0.15, z); scene.add(r);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const wi = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.3), nw); wi.position.set(x - w / 2 + 1.2 + i * (w - 2.4) / 3, 1.6 + j * 2.8, z + (z > 6 ? -d / 2 - 0.01 : d / 2 + 0.01)); if (z > 6) wi.rotation.y = Math.PI; scene.add(wi); } });
+
+/* ---- luces ---- */
+const sun = new THREE.DirectionalLight(0xfff0d6, 3.2); sun.castShadow = true; sun.shadow.mapSize.set(+P.get("sm") || 2048, +P.get("sm") || 2048); Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 90 }); sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.02; sun.shadow.radius = 1; scene.add(sun, sun.target);
+const sky = new THREE.DirectionalLight(0xbcd3ec, 1.6); sky.castShadow = true; sky.shadow.mapSize.set(2048, 2048); Object.assign(sky.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 90 }); sky.shadow.bias = -0.0004; sky.shadow.normalBias = 0.03; scene.add(sky, sky.target);
+const bounce = new THREE.PointLight(0xffe6c8, 2, 0, 2); bounce.castShadow = true; bounce.shadow.mapSize.set(512, 512); bounce.shadow.bias = -0.002; bounce.shadow.radius = 2; scene.add(bounce);
+const hemi = new THREE.HemisphereLight(0xdfe9f2, 0x9a8a72, 0.18); scene.add(hemi);
+const lamps = []; for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xffc27a, 0, 0, 2); l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -0.003; l.shadow.radius = 2; scene.add(l); lamps.push(l); }
+const pm = new THREE.PMREMGenerator(renderer); const envS = new THREE.Scene(); envS.add(skyDome(0x6f9fcf, 0xeef0ea, 0x8c8a74)); const envTex = pm.fromScene(envS, 0.02).texture;
+const cam = new THREE.PerspectiveCamera(50, W / H, 0.05, 300);
+
+
+const sunBase = new THREE.Vector3(-0.62, 0.42, 0.66).normalize();     // sol bajo de tarde, entra por el suroeste
+const allRooms = HOUSE.levels[0].rooms.map((r) => ({ x0: r.x / 50, x1: (r.x + r.w) / 50, z0: r.y / 50, z1: (r.y + r.h) / 50, out: r.kind === "out" }));
+const roof0 = house.roof.position.y, upCeil = []; house.levels[HOUSE.levels[1].id].children.forEach((c) => c.name === "ceil" && upCeil.push(c));
+function setPose(pp) { cam.fov = pp.f; cam.updateProjectionMatrix(); cam.position.set(...pp.p); cam.lookAt(...pp.t); }
+function setLift(u) { const L = Math.max(0, Math.min(1, (u - (KEYS.length - 2.7)) / 1.5)), e = L * L * (3 - 2 * L); house.roof.position.y = roof0 + e * 9; house.roof.visible = e < 0.98; upCeil.forEach((c) => (c.visible = e < 0.3)); }
+async function shoot(pp, N, opt) {
+  const px = pp.p[0], pz = pp.p[2], room = allRooms.find((r) => px > r.x0 && px < r.x1 && pz > r.z0 && pz < r.z1 && pp.p[1] < 2.6);
+  const rb = room ? { x0: room.x0 + 0.3, x1: room.x1 - 0.3, z0: room.z0 + 0.3, z1: room.z1 - 0.3 } : { x0: pp.t[0] - 2, x1: pp.t[0] + 2, z0: pp.t[2] - 2, z1: pp.t[2] + 2 }, inside = !!room && !room.out;
+  scene.environment = envTex; scene.environmentIntensity = 0.35; house.mats.glow.emissiveIntensity = 0.25; hemi.intensity = 0.16;
+  dome.material.uniforms.a.value.set(0x6a9bd0); dome.material.uniforms.b.value.set(0xf6ead6); dome.material.uniforms.c.value.set(0x857f69);
+  lamps.forEach((l) => { l.intensity = 0; l.visible = false; });
+  return foto.render(scene, cam, N, (i) => {
+    const j = new THREE.Vector3(halton(i + 1, 5) - 0.5, halton(i + 1, 7) - 0.5, halton(i + 1, 11) - 0.5).multiplyScalar(0.035);
+    sun.intensity = 3.6; sun.color.set(0xffe2b8); sun.position.set(7, 0, 5).addScaledVector(sunBase.clone().add(j).normalize(), 40); sun.target.position.set(7, 0, 5);
+    sky.position.set(7, 0, 5).addScaledVector(skyDir(i), 40); sky.target.position.set(7, 0, 5); sky.intensity = 2.1; sky.color.set(0xc3d6ec);
+    bounce.position.set(rb.x0 + (rb.x1 - rb.x0) * halton(i + 3, 2), 0.3 + halton(i + 3, 5) * 2.0, rb.z0 + (rb.z1 - rb.z0) * halton(i + 3, 3)); bounce.intensity = inside ? 2.4 : 0.5; bounce.color.set(0xffe6c8);
+  }, opt);
+}
+window.frame = async (u, N = 8, opt = {}) => { setLift(u); setPose(poseAt(u)); const r = await shoot(poseAt(u), N, { offset: Math.floor(u * 997) % 64, ...opt }); return { e: r.exposure, l: r.lum, img: opt.noimg ? "" : renderer.domElement.toDataURL("image/jpeg", 0.93) }; };
+window.still = async (pose, N = 48, opt = {}) => { setLift(0); setPose(pose); const r = await shoot(pose, N, opt); return { e: r.exposure, img: renderer.domElement.toDataURL("image/png") }; };
+window.__ready = true;
+</script>

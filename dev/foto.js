@@ -24,17 +24,17 @@ export function createFoto(renderer, W, H) {
     return Math.exp(s / n);
   }
 
-  async function render(scene, cam, N, perSample, { key = 0.2, expMul = 1, minE = 0.3, maxE = 12 } = {}) {
+  async function render(scene, cam, N, perSample, { key = 0.2, expMul = 1, minE = 0.3, maxE = 12, exposure = 0, offset = 0 } = {}) {
     renderer.setRenderTarget(rtA); renderer.setClearColor(0x000000, 1); renderer.clear(); addM.uniforms.w.value = 1 / N;
     for (let i = 0; i < N; i++) {
-      perSample(i, N);
-      cam.setViewOffset(W, H, halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5, W, H);
+      perSample(i + offset, N);
+      cam.setViewOffset(W, H, halton(i + 1 + offset, 2) - 0.5, halton(i + 1 + offset, 3) - 0.5, W, H);
       renderer.setRenderTarget(rtS); renderer.clear(); renderer.render(scene, cam);
       renderer.setRenderTarget(rtA); renderer.autoClear = false; renderer.render(qs, qCam); renderer.autoClear = true;
       renderer.getContext().finish(); await new Promise((r) => setTimeout(r, 0));
     }
     cam.clearViewOffset();
-    const L = meanLum(), e = Math.min(maxE, Math.max(minE, (key / L) * expMul)); renderer.toneMappingExposure = e;
+    const L = meanLum(), e = exposure || Math.min(maxE, Math.max(minE, (key / L) * expMul)); renderer.toneMappingExposure = e;
     renderer.setRenderTarget(null); renderer.render(os, qCam);
     return { exposure: e, lum: L };
   }
