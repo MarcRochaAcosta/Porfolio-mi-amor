@@ -25,6 +25,10 @@ class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         p = self.path.split("?")[0]
         if not (p.startswith("/assets/") and p.endswith(".webp")) or p.endswith("flujo.webp"): return super().do_GET()
+        if p.startswith("/assets/cine/"):                     # película a medias: el fotograma hecho más cercano
+            if Path(ROOT, p[1:]).exists(): return super().do_GET()
+            q = p.split("/"); n = q[-1][1:4]; k = "v" if "v" in q[4:-1] else "h"; hay = {int(f.stem[-3:]): f for f in [*(TMP / "prueba").glob(f"{q[3]}_{k}[0-9]*.png"), *(TMP / "raw" / f"cine_{q[3]}_{k}").glob("f*.png")]}
+            f = hay[min(hay, key=lambda i: abs(i - int(n)))] if n.isdigit() else TMP / "raw" / f"cine_{Path(p).stem}.png"; return self.manda(cv2.imencode(".webp", cv2.imread(str(f)))[1].tobytes(), "image/webp") if f.exists() else self.send_error(404)
         r = p[8:].replace("recorrido/v/", "v/").replace("recorrido/", "h/"); f = (OUT / r).resolve()
         if OUT.resolve() in f.parents and f.exists(): return self.manda(f.read_bytes(), "image/webp")
         s, _, n = r.partition("/")
@@ -34,6 +38,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         if s == "v" and n[:2] == "s-" and n[2:-5] in dict((b, a) for a, b in stops): return self.manda(cv2.imencode(".webp", toma("v", n[2:-5]))[1].tobytes(), "image/webp")
         j = Path(ROOT, "assets/casa", Path(n).stem + ".jpg")
         if s == "casa" and j.exists(): return self.manda(j.read_bytes(), "image/jpeg")
+        if Path(ROOT, p[1:]).exists(): return super().do_GET()
         self.send_error(404)
 if __name__ == "__main__":
     http.server.ThreadingHTTPServer.request_queue_size = 128; http.server.ThreadingHTTPServer(("127.0.0.1", 5302), H).serve_forever()

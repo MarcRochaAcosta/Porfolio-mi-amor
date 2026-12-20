@@ -38,7 +38,7 @@ Qué fallaba al compararla con los vídeos guardados (`referencias-instagram.md`
 | La planta es el mapa: marca desde dónde está hecho cada render y se pulsa para verlo (la posición es aproximada, deducida de la imagen) | Hecho |
 | Materiales recortados a tamaño casi real | Hecho |
 | Fuera los restos amarillos de subrayado en la planta y en el render de las banquetas | Hecho |
-| Fuera el botón "Recorrido 3D": ese modelo (`restaurante.fbx`) es otra cocina, no este proyecto | Hecho |
+| La cocina de `restaurante.fbx` sale de este proyecto y pasa a ser un proyecto propio: es original de Noa | Hecho |
 | En la pantalla de elegir proyecto, el render sigue ampliado unas 1,6 veces | Solo se resuelve con mejores originales |
 
 ### Lo que más cambiaría la obra real (hace falta Noa)
@@ -50,5 +50,14 @@ Qué fallaba al compararla con los vídeos guardados (`referencias-instagram.md`
 ## 4. Sigue pendiente
 
 - Nombre real del proyecto 01 y correo de contacto.
-- De quién es la cocina de `restaurante.fbx`. Si es de Noa, puede ser el segundo proyecto real.
+- Nombre real de la cocina con isla y si los materiales que le hemos puesto (madera, sillas petróleo, campana negra) son los suyos: el modelo no los trae.
 - Visto bueno de Noa al texto de "Sobre mí".
+
+## Tarde del 20 de diciembre: la cocina vuelve y la casa se abre
+
+| Mejora | Estado |
+|---|---|
+| Cocina original construida por partes, renderizada con Blender, con fichas de 6 piezas | Hecho |
+| Casa Ejemplo en una sola pantalla: fuera, planta alta y planta baja | Hecho |
+| Estancias en ventana de 360° sobre la planta, con sus piezas dentro | Hecho |
+| Fuera el paseo largo, la obra por fases, la casa sin techo suelta y los tres acabados | Hecho |

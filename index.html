@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Noa Giménez Sevillano · Interiorismo</title>
-<meta name="description" content="Portfolio de Noa Giménez Sevillano, interiorismo y dirección de obra: recorre una casa estancia a estancia, con cada material y cada pieza en detalle.">
+<meta name="description" content="Portfolio de Noa Giménez Sevillano, interiorismo y dirección de obra: una cocina que se construye pieza a pieza y una casa que se abre planta a planta.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Noa Giménez Sevillano · Interiorismo">
-<meta property="og:description" content="Recorre una casa estancia a estancia, con cada material y cada pieza en detalle.">
+<meta property="og:description" content="Una cocina que se construye pieza a pieza y una casa que se abre planta a planta.">
 <meta property="og:image" content="https://marcrochaacosta.github.io/Porfolio-mi-amor/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#efe8dc">
@@ -15,8 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<link rel="preload" as="fetch" crossorigin href="assets/recorrido/f000.webp?v=4" media="(min-aspect-ratio: 4/5)">
-<link rel="stylesheet" href="site.css?v=6">
+<link rel="stylesheet" href="site.css?v=7">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="logo" viewBox="0 0 40 48"><path d="M5 46V20a15 15 0 0 1 30 0v26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 38V21l12 17V21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="11" r="2.4" fill="var(--logo-dot, currentColor)"/></symbol><symbol id="flecha" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
@@ -30,12 +29,6 @@
   </nav>
 </header>
 
-<!-- escenario fijo: fotogramas del recorrido -->
-<div class="stage" id="stage" data-v="casa" hidden aria-hidden="true">
-  <canvas id="film"></canvas>
-  <div class="pins" id="pins"></div>
-</div>
-
 <!-- portada -->
 <section class="intro" id="intro" aria-labelledby="t-intro">
   <p class="intro__kicker">Interiorismo · Dirección de obra</p>
@@ -46,15 +39,6 @@
   </button>
   <p class="intro__foot"><span>Portfolio 2026</span><span>Desliza para entrar</span></p>
   <div class="intro__load" id="load"><span></span></div>
-</section>
-
-<!-- recorrido: la altura de esta pista marca la duración del scroll -->
-<section class="track" id="track" data-v="casa" hidden aria-label="Recorrido por la Casa Ejemplo">
-  <div class="hud" id="hud">
-    <div class="stopcard" id="stopcard" aria-live="polite"><p class="stopcard__k"></p><h2 class="stopcard__t"></h2><p class="stopcard__p"></p><div class="stopcard__x"></div></div>
-    <ol class="steps" id="steps" aria-label="Estancias"></ol>
-    <p class="example">Casa Ejemplo · obra inventada para mostrar el recorrido</p>
-  </div>
 </section>
 
 <!-- ficha en pantalla dividida: foto a sangre con los datos encima -->
@@ -75,7 +59,8 @@
       <h2 id="t-elige">Elige un <em>proyecto</em></h2>
       <div class="elige__list">
         <a class="pj" href="#proyecto-1" data-ir="p1"><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><strong>Proyecto de interiorismo</strong><small>De la planta al render</small></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
-        <a class="pj" href="#casa-ejemplo" data-ir="casa"><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><strong>Casa Ejemplo</strong><small>Obra de ejemplo para recorrer por dentro</small></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
+        <a class="pj" href="#cocina" data-ir="cocina"><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><strong>Cocina con isla</strong><small>Se construye pieza a pieza</small></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
+        <a class="pj" href="#casa-ejemplo" data-ir="casa"><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><strong>Casa Ejemplo</strong><small>Obra de ejemplo, planta a planta</small></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
       </div>
     </div>
   </section>
@@ -108,33 +93,25 @@
     </ul>
   </section>
 
-  <!-- el salón, de dibujo a casa: mismo encuadre, siete fases -->
-  <section class="obra" id="obra" data-v="casa" hidden aria-labelledby="t-obra">
-    <div class="obra__pin">
-      <div class="obra__film" aria-hidden="true"></div>
-      <h2 class="obra__t" id="t-obra">Del dibujo <em>a casa</em></h2>
-      <div class="obra__cap" aria-live="polite"><h3></h3><p></p></div>
-      <ol class="obra__steps" aria-label="Fases de la obra"></ol>
-      <p class="tag tag--obra">Casa Ejemplo, obra de ejemplo</p>
+  <!-- cocina original: el modelo de Revit de Noa, de la planta a la luz -->
+  <section class="cine cine--cocina" id="cocina" data-v="cocina" hidden aria-label="La cocina, por partes">
+    <div class="cine__pin">
+      <canvas aria-hidden="true"></canvas><div class="pins"></div>
+      <div class="cine__txt" aria-live="polite"><h2></h2><p></p></div>
+      <div class="cine__pasos" role="group" aria-label="Fases"></div>
+      <p class="tag">Modelo original de Noa</p>
     </div>
   </section>
 
-  <!-- la casa sin techo -->
-  <section class="maq" id="maqueta" data-v="casa" hidden aria-labelledby="t-maq">
-    <div class="maq__head"><h2 id="t-maq">La casa <em>sin techo</em></h2><p>Toca una estancia para entrar y mirar a tu alrededor. Mueve la luz para verla de noche.</p></div>
-    <div class="maq__stage">
-      <div class="maq__imgs" aria-hidden="true"></div>
-      <div class="maq__dots"></div>
-      <div class="seg" role="group" aria-label="Planta"><button type="button" data-lv="g" aria-pressed="true">Planta baja</button><button type="button" data-lv="u" aria-pressed="false">Planta alta</button></div>
+  <!-- casa de ejemplo: se abre por plantas y cada estancia es una ventana de 360° -->
+  <section class="cine cine--casa" id="casa-ejemplo" data-v="casa" hidden aria-label="Casa Ejemplo, planta a planta">
+    <div class="cine__pin">
+      <canvas aria-hidden="true"></canvas><div class="cine__fijas" aria-hidden="true"></div><div class="cine__dots"></div>
+      <div class="cine__txt"><div aria-live="polite"><h2></h2><p></p></div><div class="cine__cta"><button class="btn" type="button" data-abrir>Abrir la casa</button><button class="btn btn--line" type="button" data-libre="jardin">Mirar desde el jardín</button></div></div>
+      <div class="seg" role="group" aria-label="Qué parte de la casa se ve"><button type="button" data-k="0">Fuera</button><button type="button" data-k="1">Planta alta</button><button type="button" data-k="2">Planta baja</button></div>
       <label class="luz"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><input type="range" min="0" max="100" value="0" aria-label="Momento del día" aria-valuetext="Día"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.8A5.6 5.6 0 0 1 6.2 3a5.6 5.6 0 1 0 6.8 6.8Z" fill="currentColor"/></svg></label>
       <p class="tag">Casa Ejemplo, obra de ejemplo</p>
     </div>
-  </section>
-
-  <!-- una cocina, tres acabados -->
-  <section class="coc" data-v="casa" hidden aria-labelledby="t-coc">
-    <div class="coc__txt"><h2 id="t-coc">Una cocina, <em>tres maneras</em></h2><p>El mismo espacio cambia por completo con el material. Elige uno.</p><div class="coc__op" role="group" aria-label="Acabado de la cocina"></div></div>
-    <div class="coc__img"><p class="tag">Casa Ejemplo, obra de ejemplo</p></div>
   </section>
 
   <section class="noa" id="sobre-mi" data-v="inicio" aria-labelledby="t-about">
@@ -147,7 +124,7 @@
   </section>
 
   <!-- al acabar un proyecto, la puerta al siguiente -->
-  <section class="sig" data-v="p1 casa" hidden aria-label="Siguiente proyecto">
+  <section class="sig" data-v="p1 cocina casa" hidden aria-label="Siguiente proyecto">
     <a class="pj" href="#proyectos" data-ir><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><small>Siguiente proyecto</small><strong></strong></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
     <a class="btn sig__all" href="#proyectos">Todos los proyectos</a>
   </section>
@@ -168,6 +145,6 @@
   <button class="round work__x" type="button" data-close-work aria-label="Cerrar proyecto"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </dialog>
 
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

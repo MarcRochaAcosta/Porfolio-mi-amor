@@ -1,6 +1,7 @@
-/* La casa por libre: vista de 360° a pantalla completa. Se mira arrastrando, se anda por las puertas o por el plano.
+/* Una estancia por dentro: ventana de 360° sobre la planta, que se puede ampliar a toda la pantalla. Se mira arrastrando, se anda por las puertas o por el plano
+   y las piezas (ITEMS) se abren al lado con su foto y sus datos.
    Cada estancia es una panorámica renderizada (assets/pano); los datos salen de PANOS, PASOS y el plano HOUSE. */
-import { PANOS, PASOS, STOPS, poseAt } from "./recorrido.js?v=4";
+import { PANOS, PASOS, STOPS, ITEMS, poseAt } from "./recorrido.js?v=4";
 import { HOUSE } from "./plano.js?v=7";
 import { Visor, Mirada, pide } from "./visor.js?v=2";
 
@@ -20,18 +21,27 @@ function monta() {
     <div class="libre__txt"><h2 id="libre-t" tabindex="-1"></h2><p aria-live="polite"></p></div>
     <p class="libre__guia">Arrastra para mirar y toca una puerta para pasar</p>
     <div class="libre__plano"><svg role="group" aria-label="Plano de la casa"></svg><div class="libre__niv" role="group" aria-label="Planta"><button type="button" data-niv="g">Planta baja</button><button type="button" data-niv="u">Planta alta</button></div></div>
-    <div class="libre__der"><button type="button" class="btn btn--line" data-noche aria-pressed="false">Ver de noche</button><button class="round" type="button" data-fuera aria-label="Salir de la casa"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
-    <p class="tag">Casa Ejemplo, obra de ejemplo</p>`;
+    <div class="libre__der"><button type="button" class="btn btn--line" data-noche aria-pressed="false">Ver de noche</button><button class="round" type="button" data-llena aria-pressed="false" aria-label="Ver a pantalla completa"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="round" type="button" data-fuera aria-label="Salir de la casa"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+    <p class="tag">Casa Ejemplo, obra de ejemplo</p>
+    <aside class="libre__pieza" aria-labelledby="pieza-t" hidden><img alt=""><button class="round" type="button" data-nopieza aria-label="Cerrar ficha"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div><h3 id="pieza-t" tabindex="-1"></h3><dl class="specs"></dl></div></aside>`;
   document.body.append(dlg); visor = new Visor($("canvas")); mira = new Mirada($(".libre__vista"), { puede: () => !ocupado, libre: true, alMover: () => dlg.classList.add("ya") });
   dlg.addEventListener("click", (e) => { const t = e.target, p = t.closest("[data-paso]"), r = t.closest("[data-sala]"), n = t.closest("[data-niv]");
+    const it = t.closest("[data-item]"); if (it) return ficha(it.dataset.item); if (t.closest("[data-nopieza]")) return ficha(null); if (t === dlg) return dlg.close();
+    if (t.closest("[data-llena]")) { const v = dlg.classList.toggle("llena"), b = $("[data-llena]"); b.setAttribute("aria-pressed", String(v)); b.setAttribute("aria-label", v ? "Volver a la ventana" : "Ver a pantalla completa"); return (pintar = true); }
     if (p) return ve(p.dataset.paso, p.at); if (r) return ve(r.dataset.sala); if (n) { lv = n.dataset.niv; return plano(); }
     if (t.closest("[data-noche]")) { noche = !noche; return cambiaLuz(); } if (t.closest("[data-fuera]")) dlg.close(); });
   dlg.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); mira.gira(e.key === "ArrowLeft" ? -0.5 : 0.5); }
     if (e.key === "ArrowUp") { e.preventDefault(); const f = [...dlg.querySelectorAll(".paso")].map((b) => [Math.abs(corto(hacia(b.at) - sitio.rumbo - mira.yaw)), b]).sort((a, b) => a[0] - b[0])[0]; if (f && f[0] < 0.9) f[1].click(); }
     if (e.key === "Enter" || e.key === " ") { const r = e.target.closest("[data-sala]"); if (r) { e.preventDefault(); ve(r.dataset.sala); } } });
+  dlg.addEventListener("cancel", (e) => { if (!$(".libre__pieza").hidden) { e.preventDefault(); ficha(null); } });
+  new ResizeObserver(() => (pintar = true)).observe($("canvas"));
   dlg.addEventListener("close", () => { cancelAnimationFrame(raf); document.documentElement.style.overflow = ""; visor.ok && visor.setPano(null); id = null; });
   addEventListener("resize", () => (pintar = true));
 }
+function ficha(k) { const p = $(".libre__pieza"), it = ITEMS.find((x) => x.id === k), de = p.dataset.de; dlg.classList.toggle("con-pieza", !!it); dlg.querySelectorAll("[data-item]").forEach((b) => b.classList.toggle("sel", b.dataset.item === k)); pintar = true;
+  if (!it) { p.hidden = true; const b = de && dlg.querySelector(`[data-item="${de}"]`); delete p.dataset.de; if (b) b.focus({ preventScroll: true }); return; }
+  const W = $("canvas").clientWidth, ar = W / $("canvas").clientHeight, lado = innerWidth > 820 ? Math.atan(0.42 * Math.tan(mira.f / 2) * ar) : 0; mira.vy = 0; mira.gy = mira.yaw + corto(hacia(it.at) - sitio.rumbo - mira.yaw) + lado;   // la pieza queda centrada en lo que se ve
+  p.dataset.de = k; $(".libre__pieza img").src = `assets/recorrido/i-${k}.webp${V}`; $("#pieza-t").textContent = it.name; $(".libre__pieza dl").innerHTML = it.specs.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(""); p.hidden = false; $("#pieza-t").focus({ preventScroll: true }); }
 const hacia = (at) => Math.atan2(at[0] - sitio.p[0], -(at[2] - sitio.p[2]));
 
 /* plano: estancias pulsables, dónde estás y hacia dónde miras */
@@ -42,7 +52,7 @@ function plano() { const L = HOUSE.levels.find((l) => l.id === lv), rs = L.rooms
 function pinta() {
   const c = $("canvas"), W = c.clientWidth, H = c.clientHeight, d = Math.min(devicePixelRatio || 1, 1.5), f = (W < H ? 82 : 66) * RAD * zoom, ar = W / H; visor.medida(Math.round(W * d), Math.round(H * d)); visor.dibuja({ pan: 1, vista: { yaw: mira.yaw, pitch: mira.pitch, f } }); mira.f = f;
   const h = sitio.rumbo + mira.yaw, th = Math.tan(f / 2), cp = Math.cos(mira.pitch), sp = Math.sin(mira.pitch);
-  dlg.querySelectorAll(".paso").forEach((b) => { const v = [b.at[0] - sitio.p[0], b.at[1] - sitio.p[1], b.at[2] - sitio.p[2]], x = v[0] * Math.cos(h) + v[2] * Math.sin(h), a = v[0] * Math.sin(h) - v[2] * Math.cos(h), z = a * cp + v[1] * sp, y = v[1] * cp - a * sp, px = (0.5 + x / (z * th * ar) / 2) * W, py = Math.min(H - 64, (0.5 - y / (z * th) / 2) * H);
+  dlg.querySelectorAll(".pin").forEach((b) => { const v = [b.at[0] - sitio.p[0], b.at[1] - sitio.p[1], b.at[2] - sitio.p[2]], x = v[0] * Math.cos(h) + v[2] * Math.sin(h), a = v[0] * Math.sin(h) - v[2] * Math.cos(h), z = a * cp + v[1] * sp, y = v[1] * cp - a * sp, px = (0.5 + x / (z * th * ar) / 2) * W, py = Math.min(H - 64, (0.5 - y / (z * th) / 2) * H);
     b.classList.toggle("off", z < 0.2 || px < 20 || px > W - 20 || py < 60); b.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`; });
   const tu = $(".tu"); if (tu) tu.setAttribute("transform", `translate(${sitio.p[0] * 50} ${sitio.p[2] * 50}) rotate(${h / RAD})`);
 }
@@ -60,10 +70,10 @@ async function ve(k, puerta) {
   if (id) congela(!!puerta); visor.setPano(im); im.close(); id = k; sitio = punto(k); mira.vy = 0; mira.yaw = mira.gy = rumbo === null ? 0 : corto(rumbo - sitio.rumbo); mira.pitch = mira.gp = -0.06;
   /* si se entra mirando a una pared, gira hacia la vista buena de la estancia */
   const r = room(k); lv = r ? r.lv : "g"; $("h2").textContent = nombre(k); $(".libre__txt p").textContent = r ? `${r.note} ${((r.w * r.h) / 2500).toFixed(1).replace(".", ",")} m².` : STOPS[k].text; const nb = $("[data-noche]"); nb.hidden = !PANOS[k].noche; nb.setAttribute("aria-pressed", String(noche)); nb.textContent = noche ? "Ver de día" : "Ver de noche";
-  const pins = $(".pins"); pins.innerHTML = ""; (PASOS[k] || []).forEach(([n, at]) => { const b = document.createElement("button"); b.type = "button"; b.className = "pin paso"; b.dataset.paso = n; b.at = at; b.innerHTML = `<i></i><span>${nombre(n)}</span>`; b.setAttribute("aria-label", `Pasar a ${nombre(n)}`); pins.append(b); }); plano(); dlg.classList.remove("pasando");
+  ficha(null); const pins = $(".pins"); pins.innerHTML = ""; ITEMS.filter((x) => x.stop === k).forEach((x) => { const b = document.createElement("button"); b.type = "button"; b.className = "pin"; b.dataset.item = x.id; b.at = x.at; b.innerHTML = `<i></i><span>${x.name}</span>`; b.setAttribute("aria-label", `Ver ${x.name}`); pins.append(b); }); (PASOS[k] || []).forEach(([n, at]) => { const b = document.createElement("button"); b.type = "button"; b.className = "pin paso"; b.dataset.paso = n; b.at = at; b.innerHTML = `<i></i><span>${nombre(n)}</span>`; b.setAttribute("aria-label", `Pasar a ${nombre(n)}`); pins.append(b); }); plano(); dlg.classList.remove("pasando");
   const giro = mira.yaw; await anima(rumbo === null ? 500 : 900 + Math.abs(giro) * 250, (t) => { const e = ease(t); zoom = 1.1 - 0.1 * e; if (rumbo !== null) mira.yaw = mira.gy = giro * (1 - e); }); zoom = 1; ocupado = false; pintar = true;
   (PASOS[k] || []).forEach(([n]) => { const c = clave(n, noche); if (!cache.has(c)) cache.set(c, pide(`assets/pano/${chica() ? "v/" : ""}${c}.webp${V}`).then((r2) => { if (!r2.ok) throw new Error(c); return r2.blob(); }).catch((e) => { cache.delete(c); throw e; })); cache.get(c).catch(() => {}); });
 }
 async function cambiaLuz() { const k = id, im = await trae(k, noche).catch(() => null); if (!im || k !== id) return; congela(false); visor.setPano(im); im.close(); pintar = true; const b = $("[data-noche]"); b.setAttribute("aria-pressed", String(noche)); b.textContent = noche ? "Ver de día" : "Ver de noche"; }
 
-export function abreCasa(k, v, deNoche) { V = v; if (!dlg) monta(); if (!visor.ok) return; if (deNoche !== undefined) noche = deNoche; document.documentElement.style.overflow = "hidden"; if (!dlg.open) dlg.showModal(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(bucle); ve(k); $("h2").focus({ preventScroll: true }); }
+export function abreCasa(k, v, deNoche) { V = v; if (!dlg) monta(); if (!visor.ok) return; if (deNoche !== undefined) noche = deNoche; document.documentElement.style.overflow = "hidden"; if (!dlg.open) { dlg.classList.remove("llena"); dlg.showModal(); } last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(bucle); ve(k); $("h2").focus({ preventScroll: true }); }

@@ -22,10 +22,10 @@ Destilado de las 17 webs guardadas por Marc (`docs/referencias-instagram.md`). L
 
 | Patrón | Dónde | Cuándo |
 |---|---|---|
-| Recorrido por fotogramas con pausas y piezas pulsables | `recorrido.js`, `app.js` | Enseñar un espacio completo |
-| Fases con la cámara quieta, fundidas por una cortina suave | `secciones.js` → `obra` | Contar un proceso |
-| Casa sin techo, puntos por estancia y regulador de luz | `secciones.js` → `maqueta` | Sustituye a un plano plano |
-| Mismo encuadre, varios acabados | `secciones.js` → `cocina` | Elegir materiales |
+| Construcción por partes con el scroll; al entrar se desmonta sola | `obras.js` → cocina, `cine.js` | Contar un proyecto desde su modelo |
+| Vivienda que se abre por plantas, puntos por estancia y regulador de luz | `obras.js` → casa | Enseñar una vivienda entera en una pantalla |
+| Estancia en ventana de 360° sobre la planta desenfocada | `casa360.js` | Entrar sin perder el sitio |
+| Ficha lateral con foto a sangre y datos | `app.js` → `abreFicha` | Piezas y materiales |
 | Preguntas de una en una que acaban en un correo | `secciones.js` → `encargo` | Contacto |
 
 ## Renders

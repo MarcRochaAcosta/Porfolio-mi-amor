@@ -49,3 +49,12 @@ Solo se toma la idea de cada una, nunca sus textos, marcas ni imágenes. Los pie
 | Casa sin techo con regulador de luz | omnyalab |
 | Una cocina, tres maneras | Alder, yates |
 | Contacto por preguntas | Alder |
+
+## Segunda revisión (20 de diciembre de 2026)
+
+Vistos otra vez, fotograma a fotograma: NIDO, Del plano a la piscina, Burj Al Waha, Palm Villas, Alta Selva y Dormitorio.
+
+- **Lo que no habíamos copiado bien.** En los tres de omnyalab todo pasa en **una pantalla**: la vivienda por fuera, se abre, la planta es el mapa y la estancia sale en una ventana con la planta desenfocada detrás. Nosotros lo teníamos repartido en un paseo largo y cuatro secciones, con la planta en la quinta.
+- **Elegido para la Casa Ejemplo:** esa fórmula. Fuera → planta alta → planta baja, puntos con muestra al pasar por encima, regulador de luz y ventana de 360°.
+- **Para la cocina original:** Del plano a la piscina y Dormitorio (construir con el scroll, en orden: muros, muebles, piezas, luz) y la ficha lateral de NIDO para las piezas.
+- **De NIDO queda pendiente:** mirar cada pared de frente y deslizarse de lado, como un escenario. Buena idea para un proyecto futuro de una sola sala.
