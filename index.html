@@ -8,31 +8,30 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Noa Giménez Sevillano · Interiorismo">
 <meta property="og:description" content="Recorre una casa estancia a estancia, con cada material y cada pieza en detalle.">
-<meta property="og:image" content="assets/recorrido/s-jardin.jpg">
+<meta property="og:image" content="https://marcrochaacosta.github.io/Porfolio-mi-amor/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#efe8dc">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/recorrido/f000.jpg">
-<link rel="stylesheet" href="site.css?v=1">
-<link rel="stylesheet" href="plano.css?v=1">
+<link rel="preload" as="image" href="assets/recorrido/f000.webp" media="(min-aspect-ratio: 4/5)">
+<link rel="stylesheet" href="site.css?v=5">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="logo" viewBox="0 0 40 48"><path d="M5 46V20a15 15 0 0 1 30 0v26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 38V21l12 17V21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="11" r="2.4" fill="var(--logo-dot, currentColor)"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="logo" viewBox="0 0 40 48"><path d="M5 46V20a15 15 0 0 1 30 0v26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 38V21l12 17V21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="11" r="2.4" fill="var(--logo-dot, currentColor)"/></symbol><symbol id="flecha" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 
 <header class="top">
   <a class="top__mark" href="#" data-home aria-label="Noa Giménez Sevillano, inicio"><svg viewBox="0 0 40 48" aria-hidden="true"><use href="#logo"/></svg></a>
   <nav class="top__nav" aria-label="Principal">
-    <a href="#trabajos">Trabajos</a>
+    <a href="#proyectos">Trabajos</a>
     <a href="#sobre-mi">Sobre mí</a>
-    <a class="top__cta" href="mailto:hola@nombre-apellido.example">Contacto</a>
+    <a class="top__cta" href="#contacto">Contacto</a>
   </nav>
 </header>
 
 <!-- escenario fijo: fotogramas del recorrido -->
-<div class="stage" id="stage" aria-hidden="true">
+<div class="stage" id="stage" data-v="casa" hidden aria-hidden="true">
   <canvas id="film"></canvas>
   <div class="pins" id="pins"></div>
 </div>
@@ -41,8 +40,8 @@
 <section class="intro" id="intro" aria-labelledby="t-intro">
   <p class="intro__kicker">Interiorismo · Dirección de obra</p>
   <h1 id="t-intro" class="intro__name"><span>Noa</span> <span>Giménez Sevillano</span></h1>
-  <button class="orb" type="button" id="start" aria-label="Empezar el recorrido">
-    <svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="orb-c" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text><textPath href="#orb-c" textLength="286" lengthAdjust="spacing">Recorrer la casa · Recorrer la casa ·</textPath></text></svg>
+  <button class="orb" type="button" id="start" aria-label="Ver los proyectos">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="orb-c" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text><textPath href="#orb-c" textLength="286" lengthAdjust="spacing">Ver los proyectos · Ver los proyectos ·</textPath></text></svg>
     <span class="orb__dot"></span>
   </button>
   <p class="intro__foot"><span>Portfolio 2026</span><span>Desliza para entrar</span></p>
@@ -50,7 +49,7 @@
 </section>
 
 <!-- recorrido: la altura de esta pista marca la duración del scroll -->
-<section class="track" id="track" aria-label="Recorrido por la Casa Ejemplo">
+<section class="track" id="track" data-v="casa" hidden aria-label="Recorrido por la Casa Ejemplo">
   <div class="hud" id="hud">
     <div class="stopcard" id="stopcard" aria-live="polite"><p class="stopcard__k"></p><h2 class="stopcard__t"></h2><p class="stopcard__p"></p><div class="stopcard__x"></div></div>
     <ol class="steps" id="steps" aria-label="Estancias"></ol>
@@ -58,63 +57,124 @@
   </div>
 </section>
 
-<!-- ficha en pantalla dividida -->
+<!-- ficha en pantalla dividida: foto a sangre con los datos encima -->
 <aside class="sheet" id="sheet" aria-labelledby="sheet-t" hidden>
-  <button class="sheet__x" type="button" data-close-sheet aria-label="Cerrar ficha"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   <div class="sheet__img"><img id="sheet-img" alt=""></div>
+  <button class="round sheet__x" type="button" data-close-sheet aria-label="Cerrar ficha"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   <div class="sheet__body">
-    <p class="sheet__k" id="sheet-k"></p>
     <h3 id="sheet-t"></h3>
-    <dl class="sheet__specs" id="sheet-specs"></dl>
-    <div class="sheet__nav"><button type="button" data-item-step="-1" aria-label="Pieza anterior">&larr;</button><span id="sheet-pos"></span><button type="button" data-item-step="1" aria-label="Pieza siguiente">&rarr;</button></div>
+    <dl class="specs" id="sheet-specs"></dl>
+    <div class="sheet__nav"><button class="round" type="button" data-item-step="-1" aria-label="Pieza anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="matrix(-1 0 0 1 16 0)"/></svg></button><span id="sheet-pos"></span><button class="round" type="button" data-item-step="1" aria-label="Pieza siguiente"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha"/></svg></button></div>
   </div>
 </aside>
 
-<!-- después del recorrido -->
 <main class="after">
-  <section class="works" id="trabajos" aria-labelledby="t-works">
-    <p class="eyebrow">Trabajos</p>
-    <h2 id="t-works">Proyectos</h2>
-    <ol class="wlist">
-      <li><button type="button" class="wrow" data-work="p1"><span class="wrow__n">01</span><span class="wrow__t">Proyecto de interiorismo</span><span class="wrow__m">Planta, materiales y renders</span><span class="wrow__img"><img src="assets/cover/cover-3.jpg?v=2" alt="" loading="lazy"></span><span class="wrow__go" aria-hidden="true">&rarr;</span></button></li>
-      <li><button type="button" class="wrow" data-work="casa"><span class="wrow__n">02</span><span class="wrow__t">Casa Ejemplo</span><span class="wrow__m">Recorrido completo · obra de ejemplo</span><span class="wrow__img"><img src="assets/recorrido/s-salon.jpg" alt="" loading="lazy"></span><span class="wrow__go" aria-hidden="true">&rarr;</span></button></li>
-      <li class="wrow wrow--soon"><span class="wrow__n">03</span><span class="wrow__t">Próximamente</span><span class="wrow__m">Nuevo proyecto en preparación</span></li>
-    </ol>
-  </section>
-
-  <section class="about2" id="sobre-mi" aria-labelledby="t-about">
-    <div class="about2__img"><img src="assets/recorrido/s-cocina.jpg" alt="Cocina con isla de roble y lámparas colgantes" loading="lazy"></div>
-    <div class="about2__txt">
-      <p class="eyebrow">Sobre mí</p>
-      <h2 id="t-about">Hola, soy <em>Noa</em>.</h2>
-      <p>Diseño interiores y dirijo su obra. Lo que más me gusta es el momento en que un plano empieza a convertirse en un lugar: cómo se distribuye, cómo se recorre, qué materiales lo visten y cómo lo ilumina la luz.</p>
-      <p>Dibujo, mido y construyo en 3D para comprobarlo todo antes de levantar una sola pared, y después acompaño la obra hasta el último detalle.</p>
-      <ul class="tags"><li>Distribución</li><li>Materiales</li><li>Iluminación</li><li>Renders</li><li>Dirección de obra</li></ul>
+  <!-- elegir proyecto: cada panel es una ventana a su proyecto; al pulsar crece hasta ser la primera imagen de ese recorrido -->
+  <section class="elige" id="proyectos" data-v="inicio" aria-labelledby="t-elige">
+    <div class="elige__pin">
+      <h2 id="t-elige">Elige un <em>proyecto</em></h2>
+      <div class="elige__list">
+        <a class="pj" href="#proyecto-1" data-ir="p1"><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><strong>Proyecto de interiorismo</strong><small>De la planta al render</small></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
+        <a class="pj" href="#casa-ejemplo" data-ir="casa"><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><strong>Casa Ejemplo</strong><small>Obra de ejemplo para recorrer por dentro</small></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
+      </div>
     </div>
   </section>
 
-  <section class="contact" id="contacto" aria-labelledby="t-contact">
-    <h2 id="t-contact">¿Hablamos de tu espacio?</h2>
-    <a class="bigbtn" href="mailto:hola@nombre-apellido.example">Escríbeme <span aria-hidden="true">&rarr;</span></a>
+  <!-- proyecto 01, material real: la mesa de trabajo se convierte en el render -->
+  <section class="p1" id="proyecto-1" data-v="p1" hidden aria-labelledby="t-p1">
+    <div class="p1__pin">
+      <div class="p1__desk">
+        <div class="p1__head"><h2 id="t-p1">De la planta <em>al render</em></h2><p>Proyecto de interiorismo: distribución, lámina de materiales e imágenes finales.</p></div>
+        <figure class="hoja hoja--planta"><img src="assets/projects/p1-planta.jpg" alt="Planta A102 de distribución, con la barra curva, la mesa central y las banquetas" width="983" height="689" loading="lazy"></figure>
+        <figure class="hoja hoja--mat"><img src="assets/projects/p1-materiales.jpg" alt="Vista axonométrica con los materiales numerados" width="581" height="411" loading="lazy"></figure>
+      </div>
+      <div class="p1__renders">
+        <img src="assets/projects/p1-render-barra-hd.jpg" alt="Barra curva de madera con tira de luz y ladrillo visto" loading="lazy">
+        <img src="assets/projects/p1-render-mesa-hd.jpg" alt="Mesa central redonda con jardinera y sillas mostaza" loading="lazy">
+        <img src="assets/projects/p1-render-banquetas-hd.jpg" alt="Banquetas verdes, mesas de mármol y apliques de madera" loading="lazy">
+      </div>
+      <div class="p1__cap" aria-live="polite"><h3></h3><p></p><div class="p1__cta"><button class="btn" type="button" data-work>Ver el proyecto</button><a class="btn btn--line" href="proyecto-01.html#proyecto-1">Recorrido 3D</a></div></div>
+    </div>
+  </section>
+
+  <!-- proyecto 01: materiales, recortes de los renders reales -->
+  <section class="mats" data-v="p1" hidden aria-labelledby="t-mats">
+    <h2 id="t-mats">Con qué <em>está hecho</em></h2>
+    <ul class="mats__list">
+      <li style="--i: url(assets/projects/p1-render-barra-hd.jpg); --x: 70%; --y: 24%; --s: 260%"><h3>Madera curvada</h3><p>Envuelve la barra y baja del techo.</p></li>
+      <li style="--i: url(assets/projects/p1-render-mesa-hd.jpg); --x: 62%; --y: 26%; --s: 300%"><h3>Ladrillo visto</h3><p>Claro y con textura, en todas las paredes.</p></li>
+      <li style="--i: url(assets/projects/p1-render-banquetas-hd.jpg); --x: 68%; --y: 74%; --s: 300%"><h3>Mármol verde</h3><p>En las mesas, junto al tapizado del banco.</p></li>
+      <li style="--i: url(assets/projects/p1-render-mesa-hd.jpg); --x: 74%; --y: 66%; --s: 320%"><h3>Mostaza</h3><p>El color que despierta la sala.</p></li>
+    </ul>
+  </section>
+
+  <!-- el salón, de dibujo a casa: mismo encuadre, siete fases -->
+  <section class="obra" id="obra" data-v="casa" hidden aria-labelledby="t-obra">
+    <div class="obra__pin">
+      <div class="obra__film" aria-hidden="true"></div>
+      <h2 class="obra__t" id="t-obra">Del dibujo <em>a casa</em></h2>
+      <div class="obra__cap" aria-live="polite"><h3></h3><p></p></div>
+      <ol class="obra__steps" aria-label="Fases de la obra"></ol>
+      <p class="tag tag--obra">Casa Ejemplo, obra de ejemplo</p>
+    </div>
+  </section>
+
+  <!-- la casa sin techo -->
+  <section class="maq" id="maqueta" data-v="casa" hidden aria-labelledby="t-maq">
+    <div class="maq__head"><h2 id="t-maq">La casa <em>sin techo</em></h2><p>Toca una estancia para entrar. Mueve la luz para verla de día o de noche.</p></div>
+    <div class="maq__stage">
+      <div class="maq__imgs" aria-hidden="true"></div>
+      <div class="maq__dots"></div>
+      <div class="seg" role="group" aria-label="Planta"><button type="button" data-lv="g" aria-pressed="true">Planta baja</button><button type="button" data-lv="u" aria-pressed="false">Planta alta</button></div>
+      <label class="luz"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><input type="range" min="0" max="100" value="0" aria-label="Momento del día" aria-valuetext="Día"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.8A5.6 5.6 0 0 1 6.2 3a5.6 5.6 0 1 0 6.8 6.8Z" fill="currentColor"/></svg></label>
+      <p class="tag">Casa Ejemplo, obra de ejemplo</p>
+    </div>
+  </section>
+
+  <!-- una cocina, tres acabados -->
+  <section class="coc" data-v="casa" hidden aria-labelledby="t-coc">
+    <div class="coc__txt"><h2 id="t-coc">Una cocina, <em>tres maneras</em></h2><p>El mismo espacio cambia por completo con el material. Elige uno.</p><div class="coc__op" role="group" aria-label="Acabado de la cocina"></div></div>
+    <div class="coc__img"><p class="tag">Casa Ejemplo, obra de ejemplo</p></div>
+  </section>
+
+  <section class="noa" id="sobre-mi" data-v="inicio" aria-labelledby="t-about">
+    <div class="noa__txt">
+      <h2 id="t-about">Hola, soy <em>Noa</em>.</h2>
+      <p>Diseño interiores y dirijo su obra. Lo que más me gusta es el momento en que un plano empieza a convertirse en un lugar: cómo se distribuye, cómo se recorre, qué materiales lo visten y cómo lo ilumina la luz.</p>
+      <p>Dibujo, mido y construyo en 3D para comprobarlo todo antes de levantar una sola pared, y después acompaño la obra hasta el último detalle.</p>
+    </div>
+    <div class="noa__img"><img src="assets/obra/o0.webp" alt="Dibujo a línea de un salón con butaca, biblioteca y comedor" loading="lazy"></div>
+  </section>
+
+  <!-- al acabar un proyecto, la puerta al siguiente -->
+  <section class="sig" data-v="p1 casa" hidden aria-label="Siguiente proyecto">
+    <a class="pj" href="#proyectos" data-ir><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><small>Siguiente proyecto</small><strong></strong></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
+    <a class="btn sig__all" href="#proyectos">Todos los proyectos</a>
+  </section>
+
+  <!-- contacto: una pregunta cada vez -->
+  <section class="enc" id="contacto" aria-labelledby="t-enc">
+    <h2 id="t-enc">Cuéntame <em>tu espacio</em></h2>
+    <form class="enc__form" novalidate></form>
+    <p class="enc__alt">¿Prefieres escribir directamente? <a href="mailto:hola@nombre-apellido.example">hola@nombre-apellido.example</a></p>
     <footer class="foot"><span>&copy; 2026 Noa Giménez Sevillano</span><a href="#" data-home>Volver arriba</a></footer>
   </section>
 </main>
 
-<!-- proyecto 01: visor dividido -->
-<dialog class="work" id="work" aria-labelledby="work-t">
-  <div class="work__view"><img id="work-img" alt=""><div class="work__thumbs" id="work-thumbs"></div></div>
-  <div class="work__info">
-    <button class="sheet__x" type="button" data-close-work aria-label="Cerrar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-    <p class="sheet__k">Proyecto 01</p>
-    <h3 id="work-t">Proyecto de interiorismo</h3>
-    <p class="work__desc">Barra curva de madera y piedra verde, mesa central con jardinera y banquetas tapizadas: la planta, la lámina de materiales y los renders del proyecto.</p>
-    <dl class="sheet__specs"><div><dt>Documentación</dt><dd>Planta A102 y lámina de materiales</dd></div><div><dt>Imágenes</dt><dd>3 renders</dd></div></dl>
-    <a class="linkarrow" href="proyecto-01.html#proyecto-1">Ver el recorrido 3D del proyecto <span aria-hidden="true">&rarr;</span></a>
-  </div>
+<!-- estancia abierta desde la casa sin techo -->
+<dialog class="room" id="room" aria-labelledby="room-t">
+  <div class="room__img"></div>
+  <div class="room__bar"><div><h3 id="room-t"></h3><p id="room-n"></p></div><div class="room__nav"><button class="round" type="button" data-room-step="-1" aria-label="Estancia anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="matrix(-1 0 0 1 16 0)"/></svg></button><button class="round" type="button" data-room-step="1" aria-label="Estancia siguiente"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha"/></svg></button></div></div>
+  <button class="round room__x" type="button" data-close-room aria-label="Cerrar estancia"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </dialog>
 
-<section class="plano" id="xplan" hidden aria-label="Explorador de plano"></section>
+<!-- proyecto 01: todas las láminas -->
+<dialog class="work" id="work" aria-label="Proyecto de interiorismo">
+  <div class="work__view"><img id="work-img" alt=""></div>
+  <div class="work__bar"><p id="work-cap"></p><div class="work__thumbs" id="work-thumbs"></div></div>
+  <button class="round work__x" type="button" data-close-work aria-label="Cerrar proyecto"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+</dialog>
 
-<script type="module" src="app.js?v=1"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

@@ -19,7 +19,7 @@ export const PLANO_P1 = {
 };
 
 /* ---------- Obra de ejemplo: vivienda inventada (ficticia) para probar el recorrido de dos plantas ---------- */
-const R = (id) => ({ day: `assets/casa/${id}-day.jpg?v=2`, night: `assets/casa/${id}-night.jpg?v=2` });
+const R = (id) => ({ day: `assets/casa/${id}-day.webp?v=4`, night: `assets/casa/${id}-night.webp?v=4` });
 export const ROOM_CAMS = {
   cocina: { p: [196, 222], t: [400, 70], fov: 62 }, salon: { p: [505, 255], t: [300, 360], fov: 66 }, entrada: { p: [172, 238], t: [50, 330], fov: 70 }, aseo: { p: [170, 446], t: [45, 385], fov: 78 },
   lavadero: { p: [482, 224], t: [485, 40], fov: 66 }, escalera: { p: [150, 228], t: [70, 40], fov: 78 }, terraza: { p: [718, 440], t: [600, 190], fov: 64 },
@@ -43,7 +43,7 @@ export const HOUSE = {
         { id: "salon", name: "Salón-comedor", kind: "living", x: 180, y: 230, w: 360, h: 220 },
         { id: "terraza", name: "Terraza", kind: "out", x: 540, y: 30, w: 190, h: 420 },
       ],
-      doors: [[30, 270, 30, 330], [70, 370, 130, 370], [70, 230, 130, 230], [180, 100, 180, 160], [270, 230, 370, 230], [180, 280, 180, 340], [430, 90, 430, 150], [540, 300, 540, 400]],
+      doors: [[30, 270, 30, 330], [130, 370, 170, 370], [70, 230, 130, 230], [180, 100, 180, 160], [270, 230, 370, 230], [180, 280, 180, 340], [430, 90, 430, 150], [540, 300, 540, 400]],
       windows: [[250, 30, 370, 30], [240, 450, 360, 450], [400, 450, 500, 450], [30, 120, 30, 170]],
     },
     {
@@ -75,7 +75,7 @@ function planSVG(lv) {
   const stairs = lv.rooms.filter((r) => r.id === "escalera" || r.id === "distribuidor").map((r) => { let s = ""; for (let i = 0; i < 9; i++) s += `M${r.x + 20} ${r.y + 20 + i * 14}H${r.x + 80}`; return `<path d="${s}" class="pl-stair"/>`; }).join("");
   const nd = (lv.doors || []).length, gaps = (lv.doors || []).concat(lv.windows || []).map(([a, b, c, d], i) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="${i < nd ? "pl-door" : "pl-win"}"/>`).join("");
   const o = lv.rooms.filter((r) => r.kind !== "out").reduce((o, r) => ({ x0: Math.min(o.x0, r.x), y0: Math.min(o.y0, r.y), x1: Math.max(o.x1, r.x + r.w), y1: Math.max(o.y1, r.y + r.h) }), { x0: 1e9, y0: 1e9, x1: 0, y1: 0 });
-  const labels = lv.rooms.map((r, i) => { const [cx, cy0] = center(r), cy = r.id === "escalera" || r.id === "distribuidor" ? r.y + r.h - 70 : cy0; return `<g class="pl-lab" style="--i:${i}"><text class="pl-txt" x="${cx}" y="${cy + 38}" text-anchor="middle">${esc(r.name)}</text><text class="pl-m2" x="${cx}" y="${cy + 54}" text-anchor="middle">${area(r)}</text></g>`; }).join("");
+  const labels = lv.rooms.map((r, i) => { const [cx, cy0] = center(r); if (r.h && r.h < 100) return `<g class="pl-lab" style="--i:${i}"><text class="pl-txt" x="${cx + 20}" y="${cy0 - 2}">${esc(r.name)}</text><text class="pl-m2" x="${cx + 20}" y="${cy0 + 13}">${((r.w * r.h) / 2500).toFixed(1).replace(".", ",")} m²</text></g>`; const cy = r.id === "escalera" || r.id === "distribuidor" ? r.y + r.h - 70 : cy0; return `<g class="pl-lab" style="--i:${i}"><text class="pl-txt" x="${cx}" y="${cy + 38}" text-anchor="middle">${esc(r.name)}</text><text class="pl-m2" x="${cx}" y="${cy + 54}" text-anchor="middle">${area(r)}</text></g>`; }).join("");
   return `<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${esc(lv.name)}"><defs><pattern id="pl-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#e9e5d3"/><line x1="0" y1="0" x2="0" y2="12" stroke="#cfc8ae" stroke-width="3"/></pattern><pattern id="pl-hatch-n" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#2c3027"/><line x1="0" y1="0" x2="0" y2="12" stroke="#3a4033" stroke-width="3"/></pattern></defs>${rooms}<rect x="${o.x0}" y="${o.y0}" width="${o.x1 - o.x0}" height="${o.y1 - o.y0}" class="pl-wall-out" pathLength="1" fill="none"/>${stairs}${gaps}${labels}<g class="pl-cam" aria-hidden="true"><path d="M0 0 76 -42A86 86 0 0 1 76 42Z"/><circle r="5.5"/></g></svg>`;
 }
 

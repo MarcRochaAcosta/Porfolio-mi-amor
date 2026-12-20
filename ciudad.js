@@ -2,7 +2,7 @@
    calles con tráfico, peatones, árboles que se mueven, farolas, nubes, pájaros, una grúa y ciclo día/noche.
    Cada parcela es un proyecto: 01 el local (modelo real), 02 la casa de ejemplo (tejado que se levanta) y el resto, solares en obra. */
 import * as THREE from "./assets/vendor/three.module.min.js";
-import { buildHouse, rboxGeo } from "./casa3d.js?v=2";
+import { buildHouse, rboxGeo } from "./casa3d.js?v=4";
 
 const rnd = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 

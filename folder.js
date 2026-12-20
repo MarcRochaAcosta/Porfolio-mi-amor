@@ -5,7 +5,7 @@
 import * as THREE from "./assets/vendor/three.module.min.js";
 import { buildTextures } from "./textures.js";
 import { FBXLoader } from "./assets/vendor/jsm/loaders/FBXLoader.js";
-import { createCity } from "./ciudad.js?v=4";
+import { createCity } from "./ciudad.js?v=6";
 
 export function createFolder(host, { projects, views, plan, enter: enterProject, openPlan = () => {} }) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, mq = matchMedia("(max-aspect-ratio: 1/1)");

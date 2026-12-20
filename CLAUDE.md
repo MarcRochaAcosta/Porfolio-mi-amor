@@ -30,28 +30,36 @@ Migrado desde una sesión de Claude (claude.ai) en diciembre de 2026. Léelo ent
   - `assets/projects/p1-render-{barra,mesa,banquetas}-hd.jpg` — renders originales (~990 px) escalados a 2800 px con EDSR (no añaden detalle real).
 - **Pendiente de la clienta (preguntar de nuevo cuando toque):** nombre real del proyecto 01, email real (ahora placeholder `hola@nombre-apellido.example`), retrato, formación y software, proyectos 02–05, renders originales en alta, más modelos 3D reales (Revit/FBX) para hacer recorridos de proyectos reales.
 
-## 3. Estado actual de la web (publicada)
+## 3. Estado actual de la web
 
 Live: https://marcrochaacosta.github.io/Porfolio-mi-amor/
+Estudio de las webs guardadas en Instagram, con lo que se tomó de cada una: `docs/referencias-instagram.md`. Skill del proyecto: `.claude/skills/recorrido-interiorismo`.
 
-### `index.html` + `app.js` + `site.css` (+ `plano.css`) — web principal, estilo NIDO
-1. **Portada**: crema `#efe8dc`, "Noa / *Giménez Sevillano*" (Instrument Serif), kicker "Interiorismo · Dirección de obra", botón circular `.orb` con texto girando "Recorrer la casa", barra de carga de fotogramas abajo.
-2. **Recorrido pre-renderizado por la Casa Ejemplo** guiado por el scroll:
-   - 368 fotogramas JPEG (`assets/recorrido/fNNN.jpg` 1440 px q72; `assets/recorrido/m/fNNN.jpg` 1280 px q64 para móvil), dibujados en `<canvas id="film">` con cover-fit, **lerp del scroll** (`1 - exp(-dt*7.5)`) y **fundido entre fotogramas vecinos**.
-   - Mapa scroll→fotograma con **pausas** (HOLD = 0.7 vh) en cada parada: `jardin, entrada, salon, cocina, terraza, casa`. En la pausa aparece la imagen en alta calidad `assets/recorrido/s-<parada>.jpg` (fundido `stillA`), la tarjeta `.stopcard` y los **pins** proyectados desde coordenadas 3D (función `project()` en app.js, frame 16:9).
-   - **Ficha en pantalla dividida** (`#sheet`): al pulsar pin o chip, `body.split` → el escenario se recorta/desplaza a la izquierda (clip-path + `--shift`) y entra la ficha a la derecha con primer plano `assets/recorrido/i-<id>.jpg` y especificaciones. En móvil sube desde abajo (66dvh). Flechas para pasar de pieza; Esc cierra.
-   - Rail de pasos a la derecha (`#steps`), teclas ↑↓/←→/PageUp/Down saltan entre paradas (`glideTo` con easing).
-   - Última parada "La casa entera": botón **Explorar el plano** → abre `plano.js` (explorador de plano de la Casa Ejemplo).
-3. **Después del recorrido** (`.after`, cream, sube sobre el escenario): lista **Proyectos** (01 Proyecto de interiorismo → `<dialog id="work">` visor dividido con renders/planta/materiales y enlace a `proyecto-01.html#proyecto-1`; 02 Casa Ejemplo → vuelve al recorrido; 03 Próximamente), **Sobre mí**, **Contacto** (fondo tinta).
+### `index.html` + `app.js` + `secciones.js` + `site.css` — web principal
+**Es un portfolio: antes de ver nada se elige proyecto** (petición de Marc). Hay tres vistas y en la página solo existe lo de la activa (`data-v` en cada sección, `show()` en `app.js`): `inicio` (portada, elegir proyecto, sobre mí), `p1` (`#proyecto-1`: secciones 3 y materiales `.mats`) y `casa` (`#casa-ejemplo`: secciones 2, 4, 5 y 6). Contacto está en todas. Cada proyecto acaba en `.sig`, la puerta al siguiente.
+- `.elige`: paneles a pantalla completa. Al pulsar, el panel crece hasta ser el primer plano exacto del proyecto (sin corte); al volver, se recoge. La primera imagen de `PROY[k].imgs()` debe coincidir con ese primer plano.
+- Para añadir un proyecto: entrada en `PROY`, un `<a class="pj" data-ir="…">` en `.elige` y sus secciones con `data-v`.
+- En `inicio` solo se descarga una parte de los fotogramas; el resto, al entrar en la casa (`openFull`).
+
+1. **Portada** (no tocar, petición expresa): crema, nombre en Instrument Serif, botón circular `.orb`, que ahora dice "Ver los proyectos".
+2. **Recorrido por la Casa Ejemplo** (`app.js`): 396 fotogramas WebP en dos juegos, horizontal (`assets/recorrido/fNNN.webp`, 1280×720) y vertical (`v/`, 640×1280), dibujados en canvas con lerp del scroll y fundido entre vecinos. Pausas en 6 paradas con imagen fija en alta (`s-<parada>.webp`), titular grande sin tarjeta, pins proyectados desde 3D y ficha dividida (`i-<id>.webp` a sangre con los datos encima). Caché: constante `V`.
+3. **Proyecto 01** (`.p1`, material real): mesa con planta A102, lámina de materiales y el render pequeño, que crece hasta llenar la pantalla; después pasan los tres renders. Botones: visor `<dialog id="work">` y `proyecto-01.html#proyecto-1`.
+4. **Del dibujo a casa** (`.obra`): el salón desde una cámara fija en 7 fases (`assets/obra/o0…o6`), con cortina suave.
+5. **La casa sin techo** (`.maq`): vista cenital por planta, regulador de luz día → tarde → noche (tres imágenes fundidas) y puntos por estancia que abren `#room` con su render (`assets/casa/<id>-{day,night}.webp`).
+6. **Una cocina, tres maneras** (`.coc`): mismo encuadre con los `ACABADOS` de `recorrido.js`.
+7. **Sobre mí** y **Contacto** (`.enc`): preguntas de una en una que abren un correo ya escrito (mailto; la web no envía ni guarda nada).
+
+obra, maqueta, cocina y recorrido tienen versión vertical en `v/`. Todo lo de la Casa Ejemplo lleva la etiqueta "obra de ejemplo".
 
 ### `proyecto-01.html` — web anterior conservada (main.js, world.js, folder.js, ciudad.js…)
 - `#proyecto-1`: recorrido 3D en tiempo real del FBX real (world.js, capítulos por scroll 0–6, `window.__world.set(p)`).
 - `#trabajos`: "barrio en miniatura" (folder.js + ciudad.js): parcelas, tráfico, peatones, grúa, parque, plaza, día/noche, tilt-shift CSS, la casa con tejado que se levanta. **Sustituido en la web principal por el recorrido**, pero sigue accesible aquí.
 
 ### Módulos compartidos
-- `recorrido.js` — **fuente de verdad del recorrido**: `KEYS` (puntos clave de cámara en metros: `p`, `t`, `f`, `stop`), `STOPS` (textos), `ITEMS` (piezas pulsables: `at` 3D, `specs`, `cam` del primer plano), `poseAt(u)` (Catmull-Rom con easing), `buildFrames(6,10)` (u de cada fotograma; **si cambias KEYS cambia el número de fotogramas y hay que re-renderizar todo**).
+- `recorrido.js` — **fuente de verdad del recorrido**: `KEYS` (puntos clave de cámara en metros: `p`, `t`, `f`, `stop`; `v` = lo que cambia en vertical), `STOPS` (textos), `ITEMS` (piezas pulsables: `at` 3D, `specs`, `cam` del primer plano), `poseAt(u, vertical)` (Catmull-Rom), `buildFrames(6,10)` (u de cada fotograma, a velocidad constante entre paradas; **si cambias KEYS cambian los fotogramas y hay que re-renderizar todo**).
+- `secciones.js` — secciones de la principal posteriores al recorrido.
 - `casa3d.js` — Casa Ejemplo levantada desde los datos del plano: `buildHouse(HOUSE)` con muros con huecos (sin chaflán para no ver juntas), forjados, escalera, visillos, mobiliario detallado (cantos redondeados `rboxGeo`, sofá modular, camas, mesas con patas, biblioteca abierta con libros, lavabos de cerámica, plantas con hojas, cuadros abstractos, armario con puertas), materiales con texturas de `textures.js`. Exporta `rboxGeo(w,h,d,r,k)`.
-- `plano.js` — explorador de plano (planta como navegación, puntos por estancia, render de cada estancia día/noche desde `assets/casa/<id>-{day,night}.jpg?v=2`, cono de cámara, plano que se dibuja, cambio de planta, arrastrar para mirar). Datos `HOUSE` (2 plantas, 14 estancias, 50 px = 1 m) y `PLANO_P1` (planta A102 real con 3 puntos). Exporta `ROOM_CAMS`.
+- `plano.js` — explorador de plano (planta como navegación, puntos por estancia, render de cada estancia día/noche desde `assets/casa/<id>-{day,night}.jpg?v=2`, cono de cámara, plano que se dibuja, cambio de planta, arrastrar para mirar). Datos `HOUSE` (2 plantas, 14 estancias, 50 px = 1 m) y `PLANO_P1` (planta A102 real con 3 puntos). Exporta `ROOM_CAMS`. Ya solo se abre desde `proyecto-01.html`; la principal usa sus datos.
 - `textures.js` — texturas procedurales (yeso, parquet, madera, mármol, tejido, alfombra…).
 
 ### Sistema de diseño (no cambiar sin motivo)
@@ -59,27 +67,33 @@ Live: https://marcrochaacosta.github.io/Porfolio-mi-amor/
 - Paleta: crema `#efe8dc`, papel `#f7f2ea`, tinta `#2a2420`, gris cálido `#8b7e70`, **terracota `#b8664a`**, petróleo `#2a7a8f`.
 - Easing `cubic-bezier(.2,.7,.2,1)`; vidrio esmerilado (backdrop-filter) en tarjetas y menú; respeta `prefers-reduced-motion`.
 
-## 4. Pipeline de render fotográfico (offline, en el navegador)
+## 4. Renders con Blender
 
-No hay GPU: se usa Chrome headless con **SwiftShader** vía Playwright (`/usr/bin/google-chrome --no-sandbox --use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`). Servidor local: `python3 -m http.server 5301` en la raíz del repo (se cae a menudo: comprobar con `pgrep -f "http.server 5301"`).
+Blender 4.5 LTS portátil en `%LOCALAPPDATA%/Programs/noa-blender` (u otra ruta en `NOA_BLENDER`), Cycles con la NVIDIA MX130 y reducción de ruido. La casa se sigue modelando en `casa3d.js` / `dev/escena.js` (three.js) y se exporta. Con `python -m http.server 5301` en la raíz (hace falta `pip install playwright opencv-python`):
 
-- `dev/foto.js` — **render por acumulación**: N muestras promediadas en un RT float; por muestra mueve sol (jitter = sombras suaves), una luz direccional desde una dirección del cielo ponderada por coseno con sombras (luz de cielo que solo entra por las ventanas), una luz puntual de "rebote" aleatoria dentro de la estancia con sombras, y jitter subpíxel (Halton) = antialiasing. Autoexposición por luminancia log-media o `exposure` fija. Tone mapping **AgX**. **Importante:** `renderer.getContext().finish()` + `setTimeout` en cada muestra, si no el proceso GPU se cuelga (contexto perdido / imágenes negras).
-- `dev/recorrido.html` — escena del recorrido (casa + jardín con setos podados, caminos de losas, zócalo, alféizares, puerta de roble abierta, aplique, maceteros, árboles, casas vecinas). `window.frame(u, N, {exposure, noimg})`, `window.still(pose, N)`. Param `sm` = tamaño del mapa de sombras del sol (2048 fotogramas, 4096 stills).
-- `dev/casa.html` — renders de estancias para el plano: `window.shot(planta, estancia, "day"|"night", N)`.
-- `dev/cover.html` — renders del FBX real del proyecto 01 (`?v=a|b|c|d&w=&h=`, `window.go(N)`); vistas a (cocina interior), b (sección noche), d (sección día) = portada antigua `assets/cover/cover-{1,2,3}.jpg`.
-- `dev/tools/` (Python, Playwright + OpenCV):
-  - `post.py` — revelado: elimina "luciérnagas" (mediana selectiva por componentes pequeños), bloom, viñeta, curva S, grano. `post(src, dst, night, width, quality)`.
-  - `frames.py exp` (pasada rápida de exposición → `/tmp/frames/exp.json`, suavizada para que no parpadee) y `frames.py run` (fotogramas definitivos N=8, 1600×900, recarga la página cada 25). ~6 s/fotograma → ~40 min.
-  - `stills.py [nombres]` — paradas HQ (`s-*`, N=40, 1920×1080, misma exposición que su fotograma) y primeros planos (`i-*`, 1400×1050).
-  - `encode.py` — recomprime `/tmp/frames/r*.jpg` a los dos juegos web.
-  - `casa.py [estancias]` — renders del plano (N=48; `N`/`T` por entorno). Una página nueva por imagen.
-  - `cov3.py a:64 d:64 b:64` — portada del FBX.
-  - `rec_prev.py u1,u2,... W H N prefijo` — previsualización rápida del camino (úsala siempre antes de un render largo).
-  - `site2.py` — prueba de la web (paradas, plano, fps) en escritorio y móvil.
-  - Las rutas temporales son `/tmp/frames` y `/tmp/rnd` (crear con `mkdir -p`).
-- Comprobar sintaxis de los JS con `node --check archivo.js` antes de publicar (un error deja la página en blanco).
-- Caché: los imports llevan `?v=N` (app.js importa `recorrido.js?v=1`, `plano.js?v=4`; index carga `site.css?v=1`, `app.js?v=1`). **Sube la versión al cambiar un módulo** o el navegador servirá el antiguo.
-- **GitHub Pages**: `.github/workflows/pages.yml` copia una **lista fija de archivos** (index.html, proyecto-01.html, site.css, app.js, plano.css, recorrido.js, styles.css, main.js, world.js, textures.js, plans.js, folder.js, plano.js, ciudad.js, casa3d.js, scroll-conductor.js, favicon.svg, .nojekyll) + `assets/`. **Si creas un JS/CSS nuevo, añádelo ahí** o no se publicará. `dev/` no se publica.
+```
+python dev/tools/volcado.py         # exporta mallas, texturas, luces y cámaras a TMP/blender
+python dev/tools/linea.py           # fase 0 de la obra: dibujo a línea (three.js)
+python dev/tools/blender.py ev      # fotómetro: exposición suavizada del recorrido
+python dev/tools/blender.py fijas   # fijas; admite filtros: obra/ maqueta/ cocina/ casa/ h/s- h/i-
+python dev/tools/blender.py film h  # fotogramas (y luego v): 1 de cada 2, el intermedio por flujo óptico
+python dev/tools/instalar.py        # copia a assets/ solo si está todo
+python dev/tools/site2.py           # prueba en escritorio y móvil; capturas en TMP
+```
+
+- Intermedios en `%TEMP%/noa` (`dev/tools/comun.py`). Cada paso continúa donde se cortó; para repetir una imagen, bórrala de `TMP/raw` y `TMP/out`.
+- `dev/blender/noa.py` es el script que corre dentro de Blender: materiales, sol, cielo, refuerzo de luz en ventanas, exposición y modos (recorrido, maqueta, obra, cocina, estancia).
+- `PRUEBA=1 python dev/tools/blender.py fijas <filtro>` saca las imágenes a un tercio en `TMP/prueba`: **mirarlas siempre antes de una tanda larga**.
+- Si la gráfica se corta, `blender.py` reinicia Blender y sigue. El recorrido entero son unas 4 h por formato en la MX130.
+- Los fotogramas intermedios que salen deformados por el flujo óptico (puertas, giros) se renderizan de verdad (umbral en `film`).
+- Si se mueve un mueble, `VISTO="x,z,radio,alto"` al lanzar `noa.py` dice qué imágenes lo ven, para repetir solo esas.
+- Dos caras en el mismo plano salen **negras** en Cycles.
+- Si cambias `casa3d.js`, `escena.js` o `recorrido.js`: repetir todo y subir `V` en `app.js`. Si cambias `KEYS` cambian los fotogramas.
+- `python dev/tools/demo.py` sirve en el puerto 5302 la web con lo que ya esté renderizado.
+- `PROVISIONAL=carpeta python dev/tools/site2.py` prueba la web con imágenes de relleno si aún faltan renders.
+- `dev/cover.html`, `cov3.py`, `foto.js`, `post.py` y `rec_prev.py` son del motor anterior (three.js): portada del FBX y previsualización rápida del camino.
+- `node --check` en cada JS antes de publicar. Los imports llevan `?v=N`: **súbelo al cambiar un módulo**.
+- **GitHub Pages**: `.github/workflows/pages.yml` copia una lista fija de archivos + `assets/`. **Un JS/CSS nuevo hay que añadirlo ahí.** `dev/` y `docs/` no se publican.
 
 ## 5. Historial de decisiones (lo que se probó y se descartó)
 
@@ -88,15 +102,14 @@ No hay GPU: se usa Chrome headless con **SwiftShader** vía Playwright (`/usr/bi
 - Portada antigua con 3 renders a pantalla completa → sustituida por la portada crema estilo NIDO.
 - Fondo gris en planos: no le gustó. Texto "restauración": no es un restaurante, eliminado.
 - Tirones en animaciones: se quitaron cambios de resolución adaptativa y se precompilan shaders (`warm()` en world.js).
+- Diciembre 2026: rediseño completo salvo la portada tras estudiar sus guardados. El explorador de plano sale de la principal (lo sustituye la casa sin techo) y el render pasa de three.js a Blender.
 
 ## 6. Problemas conocidos / siguientes mejoras
 
-- Al ir del salón a la terraza (fotogramas ~200–235) las lámparas colgantes del comedor pasan muy cerca de la cámara: ajustar `KEYS[8]`/`KEYS[9]` en recorrido.js (o subir lámparas) y re-renderizar.
-- Árboles y exterior aún se ven "3D" (blobs). Mejorar: copas con hojas instanciadas, cielo con nubes, césped con hierba, profundidad de campo.
-- Peso: ~32 MB escritorio / ~21 MB móvil. Opción: WebP/AVIF, o vídeo all-keyframe para escritorio.
-- Renders de estancias del plano: aseo, escalera y vestidor tienen encuadre flojo; terraza/balcón de noche parecen hora azul.
-- Siguiente gran paso: hacer el mismo recorrido NIDO para el **proyecto 01 real** a partir de `restaurante.fbx` (o de los modelos reales que mande Noa), y sustituir la Casa Ejemplo por obra real en cuanto haya material.
-- El barrio (`proyecto-01.html#trabajos`) y `world.js` usan tone mapping AgX con exposición 1.5/1.55.
+- Siguiente gran paso: el mismo recorrido para el **proyecto 01 real** a partir de `restaurante.fbx` o de los modelos que mande Noa, y sustituir la Casa Ejemplo por obra real.
+- Falta el **nombre real del proyecto 01**: se ve en grande al elegir proyecto.
+- El correo de contacto sigue siendo provisional: cambiarlo en `index.html` y en `MAIL` de `secciones.js`.
+- El barrio (`proyecto-01.html#trabajos`) y `world.js` siguen con el 3D en tiempo real anterior.
 
 ## 7. Archivos de documentación anteriores
 
