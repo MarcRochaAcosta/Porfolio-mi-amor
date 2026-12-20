@@ -2,10 +2,10 @@
    Entre fotogramas la imagen se desplaza por su mapa de movimiento (visor.js), con un muelle que sigue al scroll.
    En cada estancia aparece la vista de 360°: se mira arrastrando y se pasa a la de al lado por la puerta. */
 import { KEYS, STOPS, ITEMS, PANOS, PASOS, poseAt, buildFrames } from "./recorrido.js?v=4";
-import { Visor, Mirada, mapaBits } from "./visor.js?v=1";
-import { abreCasa } from "./casa360.js?v=1";
+import { Visor, Mirada, mapaBits, pide } from "./visor.js?v=2";
+import { abreCasa } from "./casa360.js?v=2";
 import { HOUSE } from "./plano.js?v=7";
-import { initSecciones } from "./secciones.js?v=2";
+import { initSecciones } from "./secciones.js?v=3";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 let view = "inicio";                                               // inicio (portada + elegir proyecto) · p1 · casa
@@ -30,8 +30,8 @@ async function loadAll() {
   const id = ++loadId, dir = DIR; frames = new Array(F).fill(null); stills = {}; loaded = 0; bits.forEach((b) => b.close()); bits = new Map(); pidiendo = new Set(); visor.ok && (visor.vacia(), visor.setFlujo(null));   // si el móvil gira, la carga anterior se descarta
   const order = [0, ...stopList.map((s) => s.f)]; for (let i = 0; i < F; i += 8) order.push(i); for (let i = 0; i < F; i += 2) order.push(i); for (let i = 0; i < F; i++) order.push(i);
   const first = new Set(order.slice(0, 1 + stopList.length + Math.ceil(F / 8))).size, queue = [...new Set(order)];
-  fullP.then(async () => { if (!visor.ok) return; const [m, im] = await Promise.all([fetch(`${dir}flujo.json${V}`).then((r) => r.json()), mapaBits(`${dir}flujo.webp${V}`)]); if (id === loadId) { visor.setFlujo(im, m); need = true; } im.close(); }).catch(() => {});
-  let next = 0; const worker = async () => { while (next < queue.length && id === loadId) { if (next >= first && !full) { await fullP; continue; } const i = queue[next++], b = await fetch(`${dir}f${pad(i)}.webp${V}`).then((r) => (r.ok ? r.blob() : null)).catch(() => null); if (id !== loadId) return; frames[i] = b; loaded++; bar.style.transform = `scaleX(${Math.min(1, loaded / first)})`; if (loaded >= first) document.body.classList.add("is-loaded"); if (loaded === F) document.body.classList.add("is-full"); } };
+  fullP.then(async () => { if (!visor.ok) return; const [m, im] = await Promise.all([pide(`${dir}flujo.json${V}`).then((r) => r.json()), mapaBits(`${dir}flujo.webp${V}`)]); if (id === loadId) { visor.setFlujo(im, m); need = true; } im.close(); }).catch(() => {});
+  let next = 0; const worker = async () => { while (next < queue.length && id === loadId) { if (next >= first && !full) { await fullP; continue; } const i = queue[next++], b = await pide(`${dir}f${pad(i)}.webp${V}`).then((r) => (r.ok ? r.blob() : null)).catch(() => null); if (id !== loadId) return; frames[i] = b; loaded++; bar.style.transform = `scaleX(${Math.min(1, loaded / first)})`; if (loaded >= first) document.body.classList.add("is-loaded"); if (loaded === F) document.body.classList.add("is-full"); } };
   await Promise.all(Array.from({ length: 6 }, worker));
 }
 function cerca() {   // ventana de fotogramas listos, más larga hacia donde se avanza

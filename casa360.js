@@ -2,7 +2,7 @@
    Cada estancia es una panorámica renderizada (assets/pano); los datos salen de PANOS, PASOS y el plano HOUSE. */
 import { PANOS, PASOS, STOPS, poseAt } from "./recorrido.js?v=4";
 import { HOUSE } from "./plano.js?v=7";
-import { Visor, Mirada, mapaBits } from "./visor.js?v=1";
+import { Visor, Mirada, pide } from "./visor.js?v=2";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, RAD = Math.PI / 180, TAU = 2 * Math.PI;
 const corto = (a) => a - TAU * Math.round(a / TAU), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -12,7 +12,7 @@ let dlg, visor, mira, V = "", id = null, sitio = null, noche = false, zoom = 1, 
 
 /* panorámicas descargadas: la actual y las de las puertas de al lado */
 const chica = () => !visor.ok || visor.max < 6144 || innerWidth < 820, clave = (k, n) => k + (n && PANOS[k].noche ? "-night" : "");
-function trae(k, n) { const c = clave(k, n); if (!cache.has(c)) cache.set(c, fetch(`assets/pano/${chica() ? "v/" : ""}${c}.webp${V}`).then((r) => { if (!r.ok) throw new Error(c); return r.blob(); }).catch((e) => { cache.delete(c); throw e; })); return cache.get(c).then((b) => createImageBitmap(b, { colorSpaceConversion: "none" })); }
+function trae(k, n) { const c = clave(k, n); if (!cache.has(c)) cache.set(c, pide(`assets/pano/${chica() ? "v/" : ""}${c}.webp${V}`).then((r) => { if (!r.ok) throw new Error(c); return r.blob(); }).catch((e) => { cache.delete(c); throw e; })); return cache.get(c).then((b) => createImageBitmap(b, { colorSpaceConversion: "none" })); }
 
 function monta() {
   dlg = document.createElement("dialog"); dlg.className = "libre"; dlg.setAttribute("aria-labelledby", "libre-t");
@@ -62,7 +62,7 @@ async function ve(k, puerta) {
   const r = room(k); lv = r ? r.lv : "g"; $("h2").textContent = nombre(k); $(".libre__txt p").textContent = r ? `${r.note} ${((r.w * r.h) / 2500).toFixed(1).replace(".", ",")} m².` : STOPS[k].text; const nb = $("[data-noche]"); nb.hidden = !PANOS[k].noche; nb.setAttribute("aria-pressed", String(noche)); nb.textContent = noche ? "Ver de día" : "Ver de noche";
   const pins = $(".pins"); pins.innerHTML = ""; (PASOS[k] || []).forEach(([n, at]) => { const b = document.createElement("button"); b.type = "button"; b.className = "pin paso"; b.dataset.paso = n; b.at = at; b.innerHTML = `<i></i><span>${nombre(n)}</span>`; b.setAttribute("aria-label", `Pasar a ${nombre(n)}`); pins.append(b); }); plano(); dlg.classList.remove("pasando");
   const giro = mira.yaw; await anima(rumbo === null ? 500 : 900 + Math.abs(giro) * 250, (t) => { const e = ease(t); zoom = 1.1 - 0.1 * e; if (rumbo !== null) mira.yaw = mira.gy = giro * (1 - e); }); zoom = 1; ocupado = false; pintar = true;
-  (PASOS[k] || []).forEach(([n]) => { const c = clave(n, noche); if (!cache.has(c)) cache.set(c, fetch(`assets/pano/${chica() ? "v/" : ""}${c}.webp${V}`).then((r2) => { if (!r2.ok) throw new Error(c); return r2.blob(); }).catch((e) => { cache.delete(c); throw e; })); cache.get(c).catch(() => {}); });
+  (PASOS[k] || []).forEach(([n]) => { const c = clave(n, noche); if (!cache.has(c)) cache.set(c, pide(`assets/pano/${chica() ? "v/" : ""}${c}.webp${V}`).then((r2) => { if (!r2.ok) throw new Error(c); return r2.blob(); }).catch((e) => { cache.delete(c); throw e; })); cache.get(c).catch(() => {}); });
 }
 async function cambiaLuz() { const k = id, im = await trae(k, noche).catch(() => null); if (!im || k !== id) return; congela(false); visor.setPano(im); im.close(); pintar = true; const b = $("[data-noche]"); b.setAttribute("aria-pressed", String(noche)); b.textContent = noche ? "Ver de día" : "Ver de noche"; }
 

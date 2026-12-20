@@ -59,7 +59,9 @@ export class Visor {
 }
 
 /* descarga y descodifica fuera del hilo principal; opts de tamaño para gráficas con poca memoria */
-export async function mapaBits(url, opts) { const r = await fetch(url); if (!r.ok) throw new Error(url); return createImageBitmap(await r.blob(), { colorSpaceConversion: "none", ...opts }); }
+export async function pide(url) {   // si el servidor falla un momento, lo vuelve a intentar
+  for (let k = 1; ; k++) { const r = await fetch(url).catch((e) => { if (k > 2) throw e; return null; }); if (r && (r.ok || r.status === 404 || k > 2)) return r; await new Promise((f) => setTimeout(f, 500 * k)); } }
+export async function mapaBits(url, opts) { const r = await pide(url); if (!r.ok) throw new Error(url); return createImageBitmap(await r.blob(), { colorSpaceConversion: "none", ...opts }); }
 
 /* arrastrar para mirar: devuelve el ángulo pedido (con inercia) y deja el desplazamiento vertical para la página en pantallas táctiles */
 export class Mirada {

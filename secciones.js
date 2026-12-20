@@ -2,7 +2,7 @@
    Todo son imágenes ya renderizadas (assets/obra, maqueta, cocina y casa), con versión vertical propia en v/. */
 import { ACABADOS, maquetaPose } from "./recorrido.js?v=4";
 import { HOUSE } from "./plano.js?v=7";
-import { abreCasa } from "./casa360.js?v=1";
+import { abreCasa } from "./casa360.js?v=2";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ramp = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
