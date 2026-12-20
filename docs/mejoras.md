@@ -1,0 +1,54 @@
+# Revisión de la web y mejoras · 20 de diciembre de 2026
+
+Qué fallaba al compararla con los vídeos guardados (`referencias-instagram.md`), qué se ha hecho y qué queda.
+
+## 1. La navegación se veía entrecortada
+
+**Causa, medida en el navegador.** No era lentitud: la web iba a 55 cuadros por segundo. El 85 % de los cuadros enseñaba dos fotografías superpuestas, porque entre un fotograma y el siguiente se hacía un fundido. Eso se lee como doble imagen y tirón. Además, cada parada tenía un tramo largo de scroll en el que no pasaba nada.
+
+| Mejora | Estado |
+|---|---|
+| Mover la imagen en vez de fundirla: cada punto se desplaza por donde va la cámara (`visor.js` + `flujo.webp`). Al adivinar un fotograma real a partir de sus vecinos, el error baja de 15,8 a 5,3 | Hecho |
+| Scroll con inercia: la cámara acelera y frena, con velocidad máxima | Hecho |
+| Al parar, la cámara descansa siempre en un fotograma nítido | Hecho |
+| Menos scroll muerto en las paradas (de 0,7 a 0,4 pantallas) | Hecho |
+| Imágenes descodificadas fuera del hilo principal y solo las cercanas | Hecho |
+
+## 2. No daba la sensación de poder andar por la casa
+
+**Causa.** Era una película: solo adelante y atrás. En NIDO y en las webs de omnyalab se mira alrededor, se elige adónde ir y el plano dice dónde estás.
+
+| Mejora | Estado |
+|---|---|
+| En cada parada se mira alrededor arrastrando (360°) | Hecho |
+| Puertas señaladas en el suelo: al tocarlas se pasa a la estancia de al lado | Hecho |
+| "Recorrer por libre": 14 vistas, con plano, posición, dirección de la mirada y cambio de planta | Hecho |
+| De día y de noche en salón, cocina, terraza y dormitorio principal | Hecho |
+| La casa sin techo abre la estancia en 360° en lugar de una foto fija | Hecho |
+| Noche en el resto de estancias | Pendiente, unos 9 minutos de render por vista |
+| Cambiar acabados dentro de la vista de 360° | Idea |
+
+## 3. La obra real se veía con mala calidad
+
+**Causa.** Los tres renders que hay miden 990 píxeles de ancho y se estaban estirando a toda la pantalla; en los materiales, hasta un 300 %. Ampliarlos por software no añade detalle real.
+
+| Mejora | Estado |
+|---|---|
+| Los renders se enseñan como mucho a 990 píxeles, su tamaño real | Hecho |
+| La planta es el mapa: marca desde dónde está hecho cada render y se pulsa para verlo (la posición es aproximada, deducida de la imagen) | Hecho |
+| Materiales recortados a tamaño casi real | Hecho |
+| Fuera los restos amarillos de subrayado en la planta y en el render de las banquetas | Hecho |
+| Fuera el botón "Recorrido 3D": ese modelo (`restaurante.fbx`) es otra cocina, no este proyecto | Hecho |
+| En la pantalla de elegir proyecto, el render sigue ampliado unas 1,6 veces | Solo se resuelve con mejores originales |
+
+### Lo que más cambiaría la obra real (hace falta Noa)
+
+1. **Los renders originales**, exportados a 3840 píxeles o más. Es lo más rápido y lo que más se nota.
+2. **El modelo de Revit** (`.rvt` o `.fbx`) de este proyecto. Con él se puede hacer el mismo recorrido que en la Casa Ejemplo, pero con su obra.
+3. Si no existe, se puede **reconstruir en Blender** a partir de la planta, la lámina de materiales y los renders. Sería una recreación, iría etiquetada como tal y necesita su visto bueno.
+
+## 4. Sigue pendiente
+
+- Nombre real del proyecto 01 y correo de contacto.
+- De quién es la cocina de `restaurante.fbx`. Si es de Noa, puede ser el segundo proyecto real.
+- Visto bueno de Noa al texto de "Sobre mí".

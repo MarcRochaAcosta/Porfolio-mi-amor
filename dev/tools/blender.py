@@ -21,11 +21,11 @@ def corre(jobs,tag):                                         # si la gráfica se
         if not p.wait(): return
         fallos=0 if hechos else fallos+1; jobs=jobs[hechos:]; print("REINICIO, quedan",len(jobs),flush=True)
         if fallos>=4: sys.exit(f"Blender falla siempre en la misma imagen (código {p.returncode})")
-def revela(src,dst,w,q=82):                                  # halo suave en las luces, viñeta leve y grano mínimo
+def revela(src,dst,w,q=82,vin=1):                                  # halo suave en las luces, viñeta leve y grano mínimo
     im=cv2.imread(str(src)).astype(np.float32)/255; h0,w0=im.shape[:2]
     if w<w0: im=cv2.resize(im,(w,round(h0*w/w0)),interpolation=cv2.INTER_AREA)
     h,wd=im.shape[:2]; hi=np.clip((im.max(2,keepdims=True)-.78)/.22,0,1)*im; b=cv2.resize(cv2.GaussianBlur(cv2.resize(hi,(wd//6,h//6)),(0,0),wd/190),(wd,h)); im=1-(1-im)*(1-.28*b)
-    y,x=np.mgrid[0:h,0:wd]; im*=(1-.16*np.clip(np.hypot((x-wd/2)/(wd/2),(y-h/2)/(h/2))-.45,0,1)**1.5)[...,None]; im+=np.random.default_rng(1).normal(0,.006,(h,wd,1)).astype(np.float32)
+    y,x=np.mgrid[0:h,0:wd]; im*=(1-.16*vin*np.clip(np.hypot((x-wd/2)/(wd/2),(y-h/2)/(h/2))-.45,0,1)**1.5)[...,None]; im+=np.random.default_rng(1).normal(0,.006,(h,wd,1)).astype(np.float32)
     Path(dst).parent.mkdir(parents=True,exist_ok=True); cv2.imwrite(str(dst)+".webp",(np.clip(im,0,1)*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,q]); os.replace(str(dst)+".webp",dst)
 def ev():
     ix=sorted({*range(0,F,10),F-1}); js=[dict(out=f"{s}{i}",w=16 if s=="h" else 9,h=9 if s=="h" else 16,n=1,pose=C[s][i],e=lift(US[i]),medir=1) for s in "hv" for i in ix]
@@ -58,6 +58,27 @@ def fijas(filtro):
         return
     print(len(J),"imágenes",flush=True)
     for j in corre(J,"fijas"): revela(j["out"],OUT/f"{j['name']}.webp",j["w"])
+def panos():                                                # 360° de cada parada y de cada estancia → TMP/out/pano/<id>[-night].webp (6144) y v/ (4096, móvil)
+    J=[]; ev=json.load(open(D/"ev_h.json")); W=1024 if os.environ.get("PRUEBA") else 6144
+    sys.path.insert(0,str(Path(ROOT,"dev/tools")))
+    casa=json.loads(subprocess.check_output(["node","--input-type=module","-e",f"import({json.dumps(Path(ROOT,'recorrido.js').as_uri())}).then(m=>console.log(JSON.stringify([m.PANOS,m.KEYS])))"]))
+    P,K=casa
+    for noche in (False,True):
+        for k,a in P.items():
+            if noche and not a.get("noche"): continue
+            n=k+("-night" if noche else ""); j=dict(name=n,w=W,h=W//2,n=16,pano=1,out=f"{RAW}/pano_{n}{'_p' if W<2000 else ''}.png")
+            if a.get("key") is not None and not noche: i=US.index(a["key"]); j.update(pose=C["h"][i],ev=ev[i])
+            else:
+                pose=C["h"][US.index(a["key"])] if a.get("key") is not None else dict(p=a["p"],t=a["t"],f=64)
+                j.update(pose=pose,modo="estancia",luz="night" if noche else "day",lamp=1 if noche else 0,key=.15 if noche else .2,techo=a["techo"] if noche or a.get("ciega") else None)
+            J.append(j)
+    J=[j for j in J if W<2000 or not (OUT/f"pano/{j['name']}.webp").exists()]; print(len(J),"panorámicas",flush=True)
+    for j in corre(J,"panos"):
+        if W>2000: revela(j["out"],OUT/f"pano/{j['name']}.webp",W,80,0); revela(j["out"],OUT/f"pano/v/{j['name']}.webp",4096,76,0)
+def prof():                                                 # distancias de cada fotograma → TMP/prof/{h,v}NNN.npy (las usa flujo.py)
+    P=TMP/"prof"; P.mkdir(exist_ok=True); os.environ["PROF"]=str(P); a,b=(int(x) for x in (sys.argv[2:4] or (0,F)))
+    J=[dict(out=f"{s}{i:03d}",w=w,h=h,pose=C[s][i]) for i in range(a,min(b,F)) for s,w,h in(("h",160,90),("v",80,160)) if lift(US[i])==0 and not (P/f"{s}{i:03d}.npy").exists()]
+    for _ in corre(J,f"prof{a}"): pass
 def film(s):
     e=json.load(open(D/f"ev_{s}.json")); W,H=(1280,720) if s=="h" else (640,1280); R=RAW/s; R.mkdir(exist_ok=True); pares=sorted({*range(0,F,2),F-1})
     js=[dict(out=f"{R}/f{i:03d}.png",w=W,h=H,n=int(os.environ.get("N","14")),pose=C[s][i],e=lift(US[i]),ev=e[i]) for i in pares if not (R/f"f{i:03d}.png").exists()]
@@ -72,4 +93,4 @@ def film(s):
         if not raw.exists(): raw=R/"medio.png"; cv2.imwrite(str(raw),medio(i)[0])
         revela(raw,OUT/s/f"f{i:03d}.webp",W,72)
     print(s,F,"fotogramas listos")
-{"ev":ev,"fijas":lambda:fijas(sys.argv[2:]),"film":lambda:film(sys.argv[2])}[sys.argv[1]]()
+{"ev":ev,"panos":panos,"prof":prof,"fijas":lambda:fijas(sys.argv[2:]),"film":lambda:film(sys.argv[2])}[sys.argv[1]]()

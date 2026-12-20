@@ -33,7 +33,7 @@ Migrado desde una sesión de Claude (claude.ai) en diciembre de 2026. Léelo ent
 ## 3. Estado actual de la web
 
 Live: https://marcrochaacosta.github.io/Porfolio-mi-amor/
-Estudio de las webs guardadas en Instagram, con lo que se tomó de cada una: `docs/referencias-instagram.md`. Skill del proyecto: `.claude/skills/recorrido-interiorismo`.
+Revisión con las mejoras hechas y pendientes: `docs/mejoras.md`. Estudio de las webs guardadas en Instagram, con lo que se tomó de cada una: `docs/referencias-instagram.md`. Skill del proyecto: `.claude/skills/recorrido-interiorismo`.
 
 ### `index.html` + `app.js` + `secciones.js` + `site.css` — web principal
 **Es un portfolio: antes de ver nada se elige proyecto** (petición de Marc). Hay tres vistas y en la página solo existe lo de la activa (`data-v` en cada sección, `show()` en `app.js`): `inicio` (portada, elegir proyecto, sobre mí), `p1` (`#proyecto-1`: secciones 3 y materiales `.mats`) y `casa` (`#casa-ejemplo`: secciones 2, 4, 5 y 6). Contacto está en todas. Cada proyecto acaba en `.sig`, la puerta al siguiente.
@@ -42,10 +42,10 @@ Estudio de las webs guardadas en Instagram, con lo que se tomó de cada una: `do
 - En `inicio` solo se descarga una parte de los fotogramas; el resto, al entrar en la casa (`openFull`).
 
 1. **Portada** (no tocar, petición expresa): crema, nombre en Instrument Serif, botón circular `.orb`, que ahora dice "Ver los proyectos".
-2. **Recorrido por la Casa Ejemplo** (`app.js`): 396 fotogramas WebP en dos juegos, horizontal (`assets/recorrido/fNNN.webp`, 1280×720) y vertical (`v/`, 640×1280), dibujados en canvas con lerp del scroll y fundido entre vecinos. Pausas en 6 paradas con imagen fija en alta (`s-<parada>.webp`), titular grande sin tarjeta, pins proyectados desde 3D y ficha dividida (`i-<id>.webp` a sangre con los datos encima). Caché: constante `V`.
-3. **Proyecto 01** (`.p1`, material real): mesa con planta A102, lámina de materiales y el render pequeño, que crece hasta llenar la pantalla; después pasan los tres renders. Botones: visor `<dialog id="work">` y `proyecto-01.html#proyecto-1`.
+2. **Recorrido por la Casa Ejemplo** (`app.js`): 396 fotogramas WebP en dos juegos, horizontal (`assets/recorrido/fNNN.webp`, 1280×720) y vertical (`v/`, 640×1280), dibujados con WebGL (`visor.js`): entre dos fotogramas la imagen se desplaza por su mapa de movimiento (`flujo.webp`), no se funde. La cámara sigue al scroll con un muelle y al parar descansa en un fotograma entero. En cada parada se mira alrededor arrastrando (360°, `assets/pano/<id>.webp`) y hay puertas en el suelo (`PASOS`). Pausas en 6 paradas con imagen fija en alta (`s-<parada>.webp`), titular grande sin tarjeta, pins proyectados desde 3D y ficha dividida (`i-<id>.webp` a sangre con los datos encima). Caché: constante `V`.
+3. **Proyecto 01** (`.p1`, material real): mesa con planta, lámina y render; al bajar, el render se abre a **990 px como máximo (su tamaño real: no estirarlo)** y la planta queda al lado como mapa, con el punto de vista de cada render (posición aproximada). Botón: visor `<dialog id="work">`.
 4. **Del dibujo a casa** (`.obra`): el salón desde una cámara fija en 7 fases (`assets/obra/o0…o6`), con cortina suave.
-5. **La casa sin techo** (`.maq`): vista cenital por planta, regulador de luz día → tarde → noche (tres imágenes fundidas) y puntos por estancia que abren `#room` con su render (`assets/casa/<id>-{day,night}.webp`).
+5. **La casa sin techo** (`.maq`): vista cenital por planta, regulador de luz día → tarde → noche (tres imágenes fundidas) y puntos por estancia que abren la vista de 360° (`casa360.js`).
 6. **Una cocina, tres maneras** (`.coc`): mismo encuadre con los `ACABADOS` de `recorrido.js`.
 7. **Sobre mí** y **Contacto** (`.enc`): preguntas de una en una que abren un correo ya escrito (mailto; la web no envía ni guarda nada).
 
@@ -58,6 +58,8 @@ obra, maqueta, cocina y recorrido tienen versión vertical en `v/`. Todo lo de l
 ### Módulos compartidos
 - `recorrido.js` — **fuente de verdad del recorrido**: `KEYS` (puntos clave de cámara en metros: `p`, `t`, `f`, `stop`; `v` = lo que cambia en vertical), `STOPS` (textos), `ITEMS` (piezas pulsables: `at` 3D, `specs`, `cam` del primer plano), `poseAt(u, vertical)` (Catmull-Rom), `buildFrames(6,10)` (u de cada fotograma, a velocidad constante entre paradas; **si cambias KEYS cambian los fotogramas y hay que re-renderizar todo**).
 - `secciones.js` — secciones de la principal posteriores al recorrido.
+- `visor.js` — `Visor` (película con movimiento y panorámica, en WebGL), `Mirada` (arrastrar para mirar) y `mapaBits`.
+- `casa360.js` — "Recorrer por libre": `abreCasa(id, V, deNoche)`, con puertas, plano y día/noche. Las posiciones de cámara (`PANOS`) y las puertas (`PASOS`) están en `recorrido.js`.
 - `casa3d.js` — Casa Ejemplo levantada desde los datos del plano: `buildHouse(HOUSE)` con muros con huecos (sin chaflán para no ver juntas), forjados, escalera, visillos, mobiliario detallado (cantos redondeados `rboxGeo`, sofá modular, camas, mesas con patas, biblioteca abierta con libros, lavabos de cerámica, plantas con hojas, cuadros abstractos, armario con puertas), materiales con texturas de `textures.js`. Exporta `rboxGeo(w,h,d,r,k)`.
 - `plano.js` — explorador de plano (planta como navegación, puntos por estancia, render de cada estancia día/noche desde `assets/casa/<id>-{day,night}.jpg?v=2`, cono de cámara, plano que se dibuja, cambio de planta, arrastrar para mirar). Datos `HOUSE` (2 plantas, 14 estancias, 50 px = 1 m) y `PLANO_P1` (planta A102 real con 3 puntos). Exporta `ROOM_CAMS`. Ya solo se abre desde `proyecto-01.html`; la principal usa sus datos.
 - `textures.js` — texturas procedurales (yeso, parquet, madera, mármol, tejido, alfombra…).
@@ -77,6 +79,9 @@ python dev/tools/linea.py           # fase 0 de la obra: dibujo a línea (three.
 python dev/tools/blender.py ev      # fotómetro: exposición suavizada del recorrido
 python dev/tools/blender.py fijas   # fijas; admite filtros: obra/ maqueta/ cocina/ casa/ h/s- h/i-
 python dev/tools/blender.py film h  # fotogramas (y luego v): 1 de cada 2, el intermedio por flujo óptico
+python dev/tools/blender.py panos   # vistas de 360° (6144×3072 y v/ 4096×2048), unos 9 min cada una
+python dev/tools/blender.py prof    # distancia de cada punto en cada fotograma, para el mapa de movimiento
+python dev/tools/flujo.py           # mapa de movimiento: repetir SIEMPRE que cambien los fotogramas
 python dev/tools/instalar.py        # copia a assets/ solo si está todo
 python dev/tools/site2.py           # prueba en escritorio y móvil; capturas en TMP
 ```
@@ -104,9 +109,11 @@ python dev/tools/site2.py           # prueba en escritorio y móvil; capturas en
 - Tirones en animaciones: se quitaron cambios de resolución adaptativa y se precompilan shaders (`warm()` en world.js).
 - Diciembre 2026: rediseño completo salvo la portada tras estudiar sus guardados. El explorador de plano sale de la principal (lo sustituye la casa sin techo) y el render pasa de three.js a Blender.
 
+- 20 de diciembre de 2026: se deja de fundir fotogramas (doble imagen), la casa se recorre en 360° y los renders reales se enseñan a su tamaño. `restaurante.fbx` **no es** el proyecto 01: es una cocina de vivienda de 4,5 × 4,9 m; no presentarlo como su recorrido 3D.
+
 ## 6. Problemas conocidos / siguientes mejoras
 
-- Siguiente gran paso: el mismo recorrido para el **proyecto 01 real** a partir de `restaurante.fbx` o de los modelos que mande Noa, y sustituir la Casa Ejemplo por obra real.
+- Siguiente gran paso: el mismo recorrido para el **proyecto 01 real** cuando Noa mande su modelo (o una recreación en Blender, etiquetada y con su visto bueno), y sustituir la Casa Ejemplo por obra real.
 - Falta el **nombre real del proyecto 01**: se ve en grande al elegir proyecto.
 - El correo de contacto sigue siendo provisional: cambiarlo en `index.html` y en `MAIL` de `secciones.js`.
 - El barrio (`proyecto-01.html#trabajos`) y `world.js` siguen con el 3D en tiempo real anterior.

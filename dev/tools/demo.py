@@ -24,13 +24,16 @@ class H(http.server.SimpleHTTPRequestHandler):
     def manda(self, b, t): self.send_response(200); self.send_header("Content-Type", t); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         p = self.path.split("?")[0]
-        if not (p.startswith("/assets/") and p.endswith(".webp")): return super().do_GET()
+        if not (p.startswith("/assets/") and p.endswith(".webp")) or p.endswith("flujo.webp"): return super().do_GET()
         r = p[8:].replace("recorrido/v/", "v/").replace("recorrido/", "h/"); f = (OUT / r).resolve()
         if OUT.resolve() in f.parents and f.exists(): return self.manda(f.read_bytes(), "image/webp")
         s, _, n = r.partition("/")
+        j = TMP / "raw" / f"pano_{Path(n).stem}_p.png"   # vista de 360° aún sin terminar: la de prueba
+        if s == "pano" and j.exists(): return self.manda(cv2.imencode(".webp", cv2.resize(cv2.imread(str(j)), (2048, 1024)))[1].tobytes(), "image/webp")
         if s in ("h", "v") and n[:1] == "f" and n[1:4].isdigit(): return self.manda(fundido(s, int(n[1:4])), "image/webp")
         if s == "v" and n[:2] == "s-" and n[2:-5] in dict((b, a) for a, b in stops): return self.manda(cv2.imencode(".webp", toma("v", n[2:-5]))[1].tobytes(), "image/webp")
         j = Path(ROOT, "assets/casa", Path(n).stem + ".jpg")
         if s == "casa" and j.exists(): return self.manda(j.read_bytes(), "image/jpeg")
         self.send_error(404)
-if __name__ == "__main__": http.server.ThreadingHTTPServer(("127.0.0.1", 5302), H).serve_forever()
+if __name__ == "__main__":
+    http.server.ThreadingHTTPServer.request_queue_size = 128; http.server.ThreadingHTTPServer(("127.0.0.1", 5302), H).serve_forever()

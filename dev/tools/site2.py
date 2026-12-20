@@ -3,8 +3,7 @@ import asyncio, sys
 from playwright.async_api import async_playwright
 from comun import *
 VIEWS = {"d": (1440, 900), "m": (390, 844)}
-STILL = """()=>{const a=document.createElement("canvas");a.width=64;a.height=36;const g=a.getContext("2d");g.drawImage(document.querySelector("#film"),0,0,64,36);
- const s=scrollY+":"+g.getImageData(0,0,64,36).data.join();window.__n=s===window.__s?(window.__n||0)+1:0;window.__s=s;
+STILL = """()=>{const s=scrollY+":"+window.__camara();window.__n=s===window.__s?(window.__n||0)+1:0;window.__s=s;
  return __n>=4&&document.getAnimations().every(a=>a.playState!="running"||a.effect.getComputedTiming().iterations==Infinity)}"""
 async def falta(route):   # PROVISIONAL=carpeta: lo que aún no está renderizado se sustituye por una imagen de prueba
     r = route.request.url.split("/assets/")[1].split("?")[0].replace("recorrido/v/", "v/").replace("recorrido/", "h/"); f = TMP / "out" / r
@@ -30,7 +29,10 @@ async def secciones(pg, n, errs):   # lo que hay después del recorrido
     await ver(".maq__stage"); await foto("m0")
     await pg.evaluate("()=>{const i=document.querySelector('.luz input');i.value=100;i.dispatchEvent(new Event('input',{bubbles:true}))}"); await foto("m1")
     await pg.click("[data-lv=u]"); await pg.wait_for_function("!document.querySelector('.swap-lv')&&document.querySelector('.maq__imgs img').src.includes('u-day')"); await foto("m2")
-    await pg.click(".dot >> nth=0"); await pg.wait_for_selector("#room[open]"); await foto("m3"); await pg.keyboard.press("ArrowRight"); await pg.keyboard.press("Escape"); await pg.wait_for_selector("#room", state="hidden")
+    y = await pg.evaluate("scrollY"); await pg.click(".dot >> nth=0"); lista = "k=>document.querySelector('.libre[open]')&&!document.querySelector('.libre.pasando')&&document.querySelector('.libre [data-sala][aria-current]')?.dataset.sala!==k"
+    await pg.wait_for_function(lista, arg=None, timeout=30000); await pg.wait_for_timeout(1300); await pg.screenshot(path=f"{TMP}/m3_{n}.png")
+    de = await pg.evaluate("document.querySelector('.libre [data-sala][aria-current]').dataset.sala"); await pg.evaluate("document.querySelector('.libre .paso').click()"); await pg.wait_for_function(lista, arg=de, timeout=30000); await pg.wait_for_timeout(1500); await pg.screenshot(path=f"{TMP}/m4_{n}.png")
+    await pg.keyboard.press("Escape"); await pg.wait_for_selector(".libre", state="hidden"); errs += ["la página se ha movido detrás de la casa por libre"] if abs(await pg.evaluate("scrollY") - y) > 2 else []
     await ver(".coc"); await foto("c0"); await pg.click("[data-acab=oscuro]"); await pg.wait_for_function("document.querySelectorAll('.coc__img img').length==1&&document.querySelector('.coc__img img').src.includes('oscuro')"); await foto("c1")
     await ver("#contacto"); await foto("e0")
     await pg.click(".enc__ops label >> nth=0"); await pg.click('[data-q="1"]'); await pg.click(".enc__ops label >> nth=1"); await pg.click('[data-q="1"]'); await pg.click(".enc__ops label >> nth=1"); await pg.click('[data-q="1"]'); await pg.wait_for_selector(".enc__f textarea"); await foto("e1")
@@ -70,7 +72,8 @@ async def main():
             for n, v in VIEWS.items(): await proyectos(b, n, *v, bad); print(n, bad, flush=True)
             await b.close(); sys.exit(1 if bad else 0)
         for n, v in VIEWS.items(): bad += await check(b, n, *v)
-        for n, v in VIEWS.items(): bad += await fps(b, n, *v)
+        if "sinfps" not in sys.argv:   # sinfps: mientras la gráfica está renderizando la medida no vale
+            for n, v in VIEWS.items(): bad += await fps(b, n, *v)
         await b.close()
     sys.exit(1 if bad else 0)
 asyncio.run(main())

@@ -45,6 +45,26 @@ export const ITEMS = [
   { stop: "terraza", id: "plantas", name: "Plantas", at: [14.1, 0.9, 1.1], specs: [["Macetas", "Barro cocido"], ["Especies", "Mediterráneas de bajo riego"]], cam: { p: [12.4, 1.35, 3.2], t: [14.1, 0.8, 1.1], f: 44 } },
 ];
 
+/* vistas de 360°: en las paradas, la misma cámara que el recorrido (key = u); en el resto, un punto libre de la estancia.
+   p y t en metros; techo = luz de apoyo (x, y, z, W); ciega = sin ventana, también de día; noche = tiene versión nocturna */
+export const PANOS = {
+  entrada: { key: 3 }, salon: { key: 5, noche: 1, techo: [7.2, 2.4, 6.8, 158] }, cocina: { key: 7, noche: 1, techo: [6.1, 2.4, 2.6, 100] }, terraza: { key: 10, noche: 1, techo: [12.7, 2.3, 4.8, 64] }, jardin: { key: 0 },
+  dormp: { p: [9.0, 4.25, 7.6], t: [5.2, 4, 5.4], noche: 1, techo: [7.2, 5.2, 6.8, 158] }, dorm2: { p: [7.3, 4.25, 3.6], t: [4.7, 4, 1.2] }, dorm3: { p: [2.9, 4.25, 7.2], t: [1.2, 4, 8.6] },
+  bano: { p: [9.9, 4.25, 2.3], t: [8.9, 4, 0.8], ciega: 1, techo: [9.7, 5.2, 1.8, 26] }, distribuidor: { p: [2.9, 4.25, 5.4], t: [1.4, 4, 3], ciega: 1, techo: [2.1, 5.2, 3.6, 90] }, balcon: { p: [11.6, 4.25, 6.6], t: [14.5, 4, 6.6] },
+  escalera: { p: [2.6, 1.45, 3.1], t: [1.4, 1.3, 0.8], ciega: 1, techo: [2.1, 2.4, 2.6, 60] }, lavadero: { p: [9.7, 1.45, 3.6], t: [9.7, 1.3, 0.8], ciega: 1, techo: [9.7, 2.4, 2.6, 44] }, aseo: { p: [2.6, 1.45, 8.3], t: [0.9, 1.3, 7.9], ciega: 1, techo: [2.1, 2.4, 8.2, 24] },
+};
+
+/* puertas: desde cada estancia, a cuál se pasa y en qué punto del suelo está el paso */
+export const PASOS = {
+  jardin: [["entrada", [0.4, 0, 6.0]]], entrada: [["salon", [3.7, 0, 6.3]], ["escalera", [2.0, 0, 4.5]], ["jardin", [0.5, 0, 6.0]]],
+  salon: [["cocina", [6.4, 0, 4.5]], ["terraza", [10.7, 0, 7.0]], ["entrada", [3.6, 0, 6.2]]], cocina: [["salon", [6.4, 0, 4.7]], ["lavadero", [8.6, 0, 2.4]], ["escalera", [3.6, 0, 2.6]]],
+  terraza: [["salon", [10.9, 0, 7.0]]], lavadero: [["cocina", [8.6, 0, 2.4]]], aseo: [["entrada", [3.0, 0, 7.5]]],
+  escalera: [["distribuidor", [1.2, 1.2, 2.4]], ["entrada", [2.0, 0, 4.6]], ["cocina", [3.6, 0, 2.6]]],
+  distribuidor: [["dormp", [3.6, 2.8, 5.6]], ["dorm2", [3.6, 2.8, 2.6]], ["dorm3", [2.0, 2.8, 6.6]], ["escalera", [1.2, 2.4, 3.0]]],
+  dormp: [["balcon", [10.7, 2.8, 7.0]], ["distribuidor", [3.6, 2.8, 5.6]]], dorm2: [["bano", [8.6, 2.8, 2.4]], ["distribuidor", [3.6, 2.8, 2.6]]],
+  dorm3: [["distribuidor", [2.0, 2.8, 6.6]]], bano: [["dorm2", [8.6, 2.8, 2.4]]], balcon: [["dormp", [10.9, 2.8, 7.0]]],
+};
+
 /* cocina en tres acabados: mismo encuadre, cambian frentes, encimera, lámparas y asientos */
 export const ACABADOS = {
   roble: { name: "Roble y terracota", tones: ["#cfa877", "#ece8e2", "#b8664a"], text: "Frentes de roble natural, encimera de mármol claro y lámparas terracota.", mat: {} },

@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/recorrido/f000.webp" media="(min-aspect-ratio: 4/5)">
-<link rel="stylesheet" href="site.css?v=5">
+<link rel="preload" as="fetch" crossorigin href="assets/recorrido/f000.webp?v=4" media="(min-aspect-ratio: 4/5)">
+<link rel="stylesheet" href="site.css?v=6">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="logo" viewBox="0 0 40 48"><path d="M5 46V20a15 15 0 0 1 30 0v26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 38V21l12 17V21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="11" r="2.4" fill="var(--logo-dot, currentColor)"/></symbol><symbol id="flecha" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
@@ -85,15 +85,15 @@
     <div class="p1__pin">
       <div class="p1__desk">
         <div class="p1__head"><h2 id="t-p1">De la planta <em>al render</em></h2><p>Proyecto de interiorismo: distribución, lámina de materiales e imágenes finales.</p></div>
-        <figure class="hoja hoja--planta"><img src="assets/projects/p1-planta.jpg" alt="Planta A102 de distribución, con la barra curva, la mesa central y las banquetas" width="983" height="689" loading="lazy"></figure>
-        <figure class="hoja hoja--mat"><img src="assets/projects/p1-materiales.jpg" alt="Vista axonométrica con los materiales numerados" width="581" height="411" loading="lazy"></figure>
+        <figure class="hoja hoja--mat"><img src="assets/projects/p1-materiales.jpg" alt="Vista axonométrica con los materiales numerados" width="581" height="411"></figure>
       </div>
+      <figure class="hoja hoja--planta"><img src="assets/projects/p1-planta-mapa.png" alt="Planta de distribución, con la barra curva, la mesa central y las banquetas" width="686" height="442"><svg viewBox="140 68 686 442" role="group" aria-label="Puntos de vista de los renders"></svg></figure>
       <div class="p1__renders">
-        <img src="assets/projects/p1-render-barra-hd.jpg" alt="Barra curva de madera con tira de luz y ladrillo visto" loading="lazy">
-        <img src="assets/projects/p1-render-mesa-hd.jpg" alt="Mesa central redonda con jardinera y sillas mostaza" loading="lazy">
-        <img src="assets/projects/p1-render-banquetas-hd.jpg" alt="Banquetas verdes, mesas de mármol y apliques de madera" loading="lazy">
+        <img src="assets/projects/p1-render-barra.jpg" srcset="assets/projects/p1-render-barra.jpg 990w, assets/projects/p1-render-barra-hd.jpg 2800w" sizes="(max-width: 820px) 100vw, 990px" alt="Barra curva de madera con tira de luz y ladrillo visto">
+        <img src="assets/projects/p1-render-mesa.jpg" srcset="assets/projects/p1-render-mesa.jpg 990w, assets/projects/p1-render-mesa-hd.jpg 2800w" sizes="(max-width: 820px) 100vw, 990px" alt="Mesa central redonda con jardinera y sillas mostaza">
+        <img src="assets/projects/p1-render-banquetas.jpg" srcset="assets/projects/p1-render-banquetas.jpg 990w, assets/projects/p1-render-banquetas-hd.jpg 2800w" sizes="(max-width: 820px) 100vw, 990px" alt="Banquetas verdes, mesas de mármol y apliques de madera">
       </div>
-      <div class="p1__cap" aria-live="polite"><h3></h3><p></p><div class="p1__cta"><button class="btn" type="button" data-work>Ver el proyecto</button><a class="btn btn--line" href="proyecto-01.html#proyecto-1">Recorrido 3D</a></div></div>
+      <div class="p1__cap" aria-live="polite"><h3></h3><p></p><div class="p1__cta"><button class="btn btn--ink" type="button" data-work>Ver las láminas</button></div></div>
     </div>
   </section>
 
@@ -101,10 +101,10 @@
   <section class="mats" data-v="p1" hidden aria-labelledby="t-mats">
     <h2 id="t-mats">Con qué <em>está hecho</em></h2>
     <ul class="mats__list">
-      <li style="--i: url(assets/projects/p1-render-barra-hd.jpg); --x: 70%; --y: 24%; --s: 260%"><h3>Madera curvada</h3><p>Envuelve la barra y baja del techo.</p></li>
-      <li style="--i: url(assets/projects/p1-render-mesa-hd.jpg); --x: 62%; --y: 26%; --s: 300%"><h3>Ladrillo visto</h3><p>Claro y con textura, en todas las paredes.</p></li>
-      <li style="--i: url(assets/projects/p1-render-banquetas-hd.jpg); --x: 68%; --y: 74%; --s: 300%"><h3>Mármol verde</h3><p>En las mesas, junto al tapizado del banco.</p></li>
-      <li style="--i: url(assets/projects/p1-render-mesa-hd.jpg); --x: 74%; --y: 66%; --s: 320%"><h3>Mostaza</h3><p>El color que despierta la sala.</p></li>
+      <li style="--i: url(assets/projects/p1-render-barra.jpg); --x: 70%; --y: 24%"><h3>Madera curvada</h3><p>Envuelve la barra y baja del techo.</p></li>
+      <li style="--i: url(assets/projects/p1-render-barra.jpg); --x: 20%; --y: 60%"><h3>Ladrillo visto</h3><p>Claro y con textura, en todas las paredes.</p></li>
+      <li style="--i: url(assets/projects/p1-render-banquetas.jpg); --x: 78%; --y: 100%"><h3>Mármol verde</h3><p>En las mesas, junto al tapizado del banco.</p></li>
+      <li style="--i: url(assets/projects/p1-render-banquetas.jpg); --x: 18%; --y: 100%"><h3>Mostaza</h3><p>El color que despierta la sala.</p></li>
     </ul>
   </section>
 
@@ -121,7 +121,7 @@
 
   <!-- la casa sin techo -->
   <section class="maq" id="maqueta" data-v="casa" hidden aria-labelledby="t-maq">
-    <div class="maq__head"><h2 id="t-maq">La casa <em>sin techo</em></h2><p>Toca una estancia para entrar. Mueve la luz para verla de día o de noche.</p></div>
+    <div class="maq__head"><h2 id="t-maq">La casa <em>sin techo</em></h2><p>Toca una estancia para entrar y mirar a tu alrededor. Mueve la luz para verla de noche.</p></div>
     <div class="maq__stage">
       <div class="maq__imgs" aria-hidden="true"></div>
       <div class="maq__dots"></div>
@@ -161,13 +161,6 @@
   </section>
 </main>
 
-<!-- estancia abierta desde la casa sin techo -->
-<dialog class="room" id="room" aria-labelledby="room-t">
-  <div class="room__img"></div>
-  <div class="room__bar"><div><h3 id="room-t"></h3><p id="room-n"></p></div><div class="room__nav"><button class="round" type="button" data-room-step="-1" aria-label="Estancia anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="matrix(-1 0 0 1 16 0)"/></svg></button><button class="round" type="button" data-room-step="1" aria-label="Estancia siguiente"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha"/></svg></button></div></div>
-  <button class="round room__x" type="button" data-close-room aria-label="Cerrar estancia"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-</dialog>
-
 <!-- proyecto 01: todas las láminas -->
 <dialog class="work" id="work" aria-label="Proyecto de interiorismo">
   <div class="work__view"><img id="work-img" alt=""></div>
@@ -175,6 +168,6 @@
   <button class="round work__x" type="button" data-close-work aria-label="Cerrar proyecto"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </dialog>
 
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>

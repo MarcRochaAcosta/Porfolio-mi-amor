@@ -3,15 +3,15 @@ import sys,shutil,cv2
 from comun import *
 d=recorrido(); n=len(d["us"]); A=Path(ROOT,"assets"); O=TMP/"out"; S=["s-"+k["stop"] for k in d["k"] if k.get("stop")]; FR=[f"f{i:03d}" for i in range(n)]
 uri=lambda f:json.dumps(Path(ROOT,f).as_uri())
-salas,acab=json.loads(subprocess.check_output(["node","--input-type=module","-e",f"Promise.all([import({uri('plano.js')}),import({uri('recorrido.js')})]).then(([p,r])=>console.log(JSON.stringify([p.HOUSE.levels.flatMap(l=>l.rooms.map(x=>x.id)),Object.keys(r.ACABADOS)])))"]))
+salas,acab,panos=json.loads(subprocess.check_output(["node","--input-type=module","-e",f"Promise.all([import({uri('plano.js')}),import({uri('recorrido.js')})]).then(([p,r])=>console.log(JSON.stringify([p.HOUSE.levels.flatMap(l=>l.rooms.map(x=>x.id)),Object.keys(r.ACABADOS),Object.entries(r.PANOS).flatMap(([k,p])=>p.noche?[k,k+'-night']:[k])])))"]))
 par=lambda dir,l:[(f"{dir}/{v}{x}",f"{dir}/{v}{x}") for v in("","v/") for x in l]
 want=[(f"h/{x}",f"recorrido/{x}") for x in FR+S+["i-"+i["id"] for i in d["it"]]]+[(f"v/{x}",f"recorrido/v/{x}") for x in FR+S]
-want+=par("obra",[f"o{i}" for i in range(7)])+par("maqueta",[f"{l}-{z}" for l in "gu" for z in("day","set","night")])+par("cocina",acab)+[(f"casa/{r}-{z}",)*2 for r in salas for z in("day","night")]
+want+=par("obra",[f"o{i}" for i in range(7)])+par("maqueta",[f"{l}-{z}" for l in "gu" for z in("day","set","night")])+par("cocina",acab)+par("pano",panos)+[(f"casa/{r}-{z}",)*2 for r in salas for z in("day","night")]
 falta=[a for a,_ in want if not (O/f"{a}.webp").exists()]
 if falta: sys.exit(f"Faltan {len(falta)}: {falta[:8]}")
-keep=set()
+keep={A/"recorrido/flujo.webp",A/"recorrido/v/flujo.webp"}   # los hace flujo.py
 for a,b in want: p=A/f"{b}.webp"; p.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(O/f"{a}.webp",p); keep.add(p)
-for dir in("recorrido","recorrido/v","obra","obra/v","maqueta","maqueta/v","cocina","cocina/v","casa"):
+for dir in("recorrido","recorrido/v","obra","obra/v","maqueta","maqueta/v","cocina","cocina/v","casa","pano","pano/v"):
     t=0
     for f in (A/dir).glob("*.*"):
         if f in keep: t+=f.stat().st_size

@@ -126,6 +126,20 @@ def exposicion(j):                                           # como el fotómetr
     f = os.path.join(D, "medir.exr"); r.resolution_x, r.resolution_y = (160, 90) if j["w"] > j["h"] else (90, 160); c.samples = 24; c.use_denoising = False; r.image_settings.file_format = "OPEN_EXR"; r.filepath = f; bpy.ops.render.render(write_still=True)
     im = bpy.data.images.load(f); px = np.empty(len(im.pixels), "f4"); im.pixels.foreach_get(px); bpy.data.images.remove(im); px = px.reshape(-1, 4); lu = px[:, 0] * 0.2126 + px[:, 1] * 0.7152 + px[:, 2] * 0.0722; r.image_settings.file_format = "PNG"; c.use_denoising = True
     return math.log2(j.get("key", 0.17) / math.exp(float(np.mean(np.log(lu + 1e-4)))))
+if os.environ.get("PROF"):                                   # PROF=carpeta: distancia de cada punto de la imagen (para el mapa de movimiento exacto); atraviesa cristales y visillos
+    dg = bpy.context.evaluated_depsgraph_get(); PASA = {o.name for o, tag, mat in OBJ if mat in ("glass", "sheer")}; t0 = time.time()
+    for n, j in enumerate(jobs):
+        P = j["pose"]; p, t = V(P["p"]), V(P["t"]); R = (t - p).to_track_quat("-Z", "Y").to_matrix(); w, h = j["w"], j["h"]; th = math.tan(math.radians(P["f"]) / 2); Z = np.full((h, w), 400.0, "f4")
+        for y in range(h):
+            for x in range(w):
+                d = (R @ Vector(((2 * (x + 0.5) / w - 1) * th * w / h, (1 - 2 * (y + 0.5) / h) * th, -1))).normalized(); a = p
+                for _ in range(12):
+                    ok, q, _n, _i, ob, _m = sc.ray_cast(dg, a, d)
+                    if not ok: break
+                    if ob.name not in PASA: Z[y, x] = (q - p).length; break
+                    a = q + d * 0.004
+        np.save(os.path.join(os.environ["PROF"], j["out"]), Z); print("LISTO", n + 1, len(jobs), round(time.time() - t0, 1), flush=True)
+    sys.exit(0)
 if os.environ.get("VISTO"):                                  # VISTO="x,z,radio,alto;…": dice qué imágenes ven ese rincón (para repetir solo esas si cambia un mueble)
     from bpy_extras.object_utils import world_to_camera_view as wcv
     dg = bpy.context.evaluated_depsgraph_get(); PASA = {o.name for o, tag, mat in OBJ if mat in ("glass", "sheer") or tag == "roof" or tag in ("u.ceil", "u.viga")}; Q = []
@@ -156,5 +170,8 @@ for k, j in enumerate(jobs):
     if t: TECHO.location = V(t[:3]); TECHO.data.energy = t[3]
     c.seed = 7; r.resolution_percentage = 100; ev = j["ev"] if "ev" in j else exposicion(j); medidas[j["out"]] = ev
     if j.get("medir"): continue
-    r.resolution_x, r.resolution_y = j["w"], j["h"]; c.samples = j["n"]; sc.view_settings.exposure = ev; r.filepath = j["out"]; bpy.ops.render.render(write_still=True); print("LISTO", k + 1, len(jobs), os.path.basename(j["out"]), f"ev {ev:.2f}", round(time.time() - t0, 1), flush=True)
+    if j.get("pano"):                                        # 360°: misma posición y rumbo que la cámara normal, con el horizonte recto
+        q = V([P["t"][0], P["p"][1], P["t"][2]]); cam.rotation_euler = (q - p).to_track_quat("-Z", "Y").to_euler(); cam.data.type = "PANO"
+        (cam.data if hasattr(cam.data, "panorama_type") else cam.data.cycles).panorama_type = "EQUIRECTANGULAR"
+    r.resolution_x, r.resolution_y = j["w"], j["h"]; c.samples = j["n"]; sc.view_settings.exposure = ev; r.filepath = j["out"]; bpy.ops.render.render(write_still=True); cam.data.type = "PERSP"; print("LISTO", k + 1, len(jobs), os.path.basename(j["out"]), f"ev {ev:.2f}", round(time.time() - t0, 1), flush=True)
 json.dump(medidas, open(os.path.join(D, "medidas.json"), "w"))
