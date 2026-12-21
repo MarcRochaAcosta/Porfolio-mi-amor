@@ -58,3 +58,30 @@ Vistos otra vez, fotograma a fotograma: NIDO, Del plano a la piscina, Burj Al Wa
 - **Elegido para la Casa Ejemplo:** esa fórmula. Fuera → planta alta → planta baja, puntos con muestra al pasar por encima, regulador de luz y ventana de 360°.
 - **Para la cocina original:** Del plano a la piscina y Dormitorio (construir con el scroll, en orden: muros, muebles, piezas, luz) y la ficha lateral de NIDO para las piezas.
 - **De NIDO queda pendiente:** mirar cada pared de frente y deslizarse de lado, como un escenario. Buena idea para un proyecto futuro de una sola sala.
+
+## Tercera revisión (20 de diciembre de 2026, noche)
+
+Marc: la construcción de la cocina "se ve muy mal, nada parecido a lo que tenía pensado" y cada proyecto tiene una estructura distinta.
+
+**Los dos reels de obra, otra vez, fotograma a fotograma.**
+
+- *Del plano a la piscina* (chriscameron.mov): la cámara aérea **no se mueve nunca**. Primero, líneas blancas sobre el solar; después, la losa; la estructura entera; el cerramiento; y los últimos detalles con la piscina. Un rótulo corto en serif abajo a la izquierda por fase.
+- *Dormitorio* (ramanstudio_ca): cámara quieta a la altura de los ojos. Pladur y hormigón sin acabar, luego el parquet en espiga, la pared pintada, la cama y, al final, la decoración y la luz. Texto a la izquierda con una llamada a la acción.
+
+**Qué fallaba en nuestra cocina.** La cámara giraba todo el rato, el fondo era gris, todo tenía la misma madera naranja, había piezas flotando, la noche era un foco sobre negro y la fase 0 no era un dibujo limpio. Es decir, lo contrario de los dos reels.
+
+**Ejemplos reales de portfolio consultados.**
+
+| Ejemplo | Qué se toma |
+|---|---|
+| Shed (shed.design, ficha de William & Son) | Cada proyecto con el mismo orden: imagen grande, título, una entradilla corta con su ficha de datos, la secuencia de imágenes y el siguiente proyecto. |
+| Studio Ashby (studioashby.com) | Las piezas enlazan con el proyecto en el que aparecen. |
+| Recopilaciones de portfolios de interiorismo (Format, Colorlib, consejos de Wix) | Una plantilla fija para todos los proyectos, pocas palabras, datos verdaderos en ficha y siempre un camino claro de vuelta a los proyectos. |
+| Galerías de Awwwards y el artículo de Codrops sobre scroll con secciones fijas | La sección se queda fija mientras el scroll avanza la historia; una barra de progreso con las paradas. |
+
+**Aplicado.**
+
+1. Cocina: cámara quieta a la altura de los ojos, como *Dormitorio*. Dibujo a línea sacado del modelo, obra en bruto (ladrillo y solera), paredes, suelo, muebles, piezas, tarde y noche. Cada fase aparece por partes sobre la anterior: los muros suben, el yeso avanza pared a pared, el parquet se coloca fila a fila y cada mueble crece desde el suelo. No hay doble imagen.
+2. Los tres proyectos con la misma plantilla: portada con ficha de datos verdaderos, recorrido con el mismo texto y la misma barra de pasos, detalles en tarjetas que abren la ficha lateral, y siguiente proyecto.
+3. Arriba, siempre, "Proyectos / nombre del proyecto" para volver.
+4. Las fichas llevan a su sitio: al render, a la cocina acabada o a la estancia de la Casa Ejemplo (idea de Studio Ashby).

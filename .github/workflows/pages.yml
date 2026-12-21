@@ -28,10 +28,10 @@ jobs:
       - name: Preparar solo los archivos de la web
         run: |
           mkdir _site
-          cp index.html proyecto-01.html site.css app.js obras.js cine.js secciones.js visor.js casa360.js plano.css recorrido.js styles.css main.js world.js textures.js plans.js folder.js plano.js ciudad.js casa3d.js scroll-conductor.js favicon.svg .nojekyll _site/
+          cp index.html proyecto-01.html site.css app.js obras.js fases.js cine.js secciones.js visor.js casa360.js plano.css recorrido.js styles.css main.js world.js textures.js plans.js folder.js plano.js ciudad.js casa3d.js scroll-conductor.js favicon.svg .nojekyll _site/
           [ -d assets ] && cp -r assets _site/assets || true
           # imágenes que la web ya no usa (siguen en el repositorio)
-          rm -rf _site/assets/recorrido/f*.webp _site/assets/recorrido/s-*.webp _site/assets/recorrido/flujo.json _site/assets/recorrido/v _site/assets/cocina _site/assets/obra/v _site/assets/obra/o[1-6].webp
+          rm -rf _site/assets/recorrido/f*.webp _site/assets/recorrido/s-*.webp _site/assets/recorrido/flujo.json _site/assets/recorrido/v _site/assets/cocina _site/assets/obra _site/assets/cine/cocina
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

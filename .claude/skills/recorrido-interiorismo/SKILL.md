@@ -22,10 +22,11 @@ Destilado de las 17 webs guardadas por Marc (`docs/referencias-instagram.md`). L
 
 | Patrón | Dónde | Cuándo |
 |---|---|---|
-| Construcción por partes con el scroll; al entrar se desmonta sola | `obras.js` → cocina, `cine.js` | Contar un proyecto desde su modelo |
+| Obra con la cámara quieta: una foto por fase y un mapa por transición (cada píxel cambia en su momento) | `fases.js`, `obras.js` → cocina, `dev/tools/obra.py` | Contar un proyecto desde su modelo, como *Del plano a la piscina* |
+| Plantilla de proyecto: portada con ficha, recorrido, detalles y siguiente | `index.html` (`.ph`, `.det`, `.sig`), `app.js` → `FICHAS` | Todo proyecto nuevo, siempre igual |
 | Vivienda que se abre por plantas, puntos por estancia y regulador de luz | `obras.js` → casa | Enseñar una vivienda entera en una pantalla |
 | Estancia en ventana de 360° sobre la planta desenfocada | `casa360.js` | Entrar sin perder el sitio |
-| Ficha lateral con foto a sangre y datos | `app.js` → `abreFicha` | Piezas y materiales |
+| Ficha lateral con foto a sangre, datos y "verla en su sitio" | `app.js` → `abreFicha(proyecto, id)` | Piezas y materiales |
 | Preguntas de una en una que acaban en un correo | `secciones.js` → `encargo` | Contacto |
 
 ## Renders
@@ -41,6 +42,8 @@ python dev/tools/blender.py film h   # fotogramas (h y v)
 python dev/tools/instalar.py         # copia a assets/ solo si está todo
 ```
 
+- Obra de la cocina (cámara quieta): `volcado.py cocina`, luego `dev/tools/obra.py prueba d v` (mirar), `datos h|v`, `fotos h|v`, `mapas h|v` y `planos`. Los datos son EXR: `python -m pip install OpenEXR`.
+- La cámara de una obra por fases **no se mueve**: lo que cambia es la obra. Mismo encuadre, misma exposición en las fases de día; la tarde y la noche, con su propia luz.
 - Si cambia `casa3d.js`, `recorrido.js` o `dev/escena.js`, hay que repetir desde `volcado.py` y subir `V` en `app.js`.
 - Prueba siempre antes a 800×450 y 14 muestras. Cada paso continúa donde se cortó si los archivos siguen en la carpeta temporal.
 - **Superficies coincidentes salen negras** en Cycles: nunca dos caras en el mismo plano.

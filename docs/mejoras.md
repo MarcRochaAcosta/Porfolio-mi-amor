@@ -61,3 +61,24 @@ Qué fallaba al compararla con los vídeos guardados (`referencias-instagram.md`
 | Casa Ejemplo en una sola pantalla: fuera, planta alta y planta baja | Hecho |
 | Estancias en ventana de 360° sobre la planta, con sus piezas dentro | Hecho |
 | Fuera el paseo largo, la obra por fases, la casa sin techo suelta y los tres acabados | Hecho |
+
+## Noche del 20 de diciembre: la cocina, de verdad, y una plantilla para los tres proyectos
+
+| Mejora | Estado |
+|---|---|
+| La cocina se construye con la cámara quieta, del dibujo a la noche, en ocho fases (`fases.js`, `dev/tools/obra.py`) | Hecho |
+| Dibujo a línea sacado de la geometría del propio modelo, no de un filtro | Hecho |
+| Cada fase aparece por partes sobre la anterior, sin doble imagen ni flujo óptico | Hecho |
+| Materiales con veta suave (sin rayas), luz de día, de tarde y de noche medidas | Hecho |
+| Colores de la cocina (verde salvia, crema, cuarcita, roble y asientos terracota) | Propuesta: falta que Noa diga los suyos |
+| Portada de cada proyecto con ficha de datos verdaderos | Hecho |
+| Misma barra de pasos y mismo texto en los tres recorridos | Hecho |
+| Detalles en tarjetas en los tres proyectos, con ficha lateral | Hecho |
+| "Proyectos / nombre" arriba para volver | Hecho |
+| "Sobre mí" con el dibujo de la cocina de Noa en lugar del salón inventado | Hecho |
+| Rehacer la Casa Ejemplo con la cámara quieta | Idea, si se quiere más adelante |
+| Las piezas aparecen una a una; lo que solo cambia de luz se funde a la vez, sin manchas | Hecho |
+| La mesa y cada conjunto crecen desde el suelo como una sola pieza: nada flota | Hecho |
+| Puntos de la cafetera y el grifo sobre la parte que se ve, no sobre las lámparas | Hecho |
+| Si se arrastra la barra de desplazamiento mientras la página se mueve sola, manda el arrastre | Hecho |
+| Velo de papel bajo el texto en la fase de dibujo: las letras no se cruzan con las líneas | Hecho |
