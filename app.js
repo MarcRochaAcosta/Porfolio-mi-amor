@@ -1,8 +1,8 @@
 /* Portfolio de Noa · primero se elige proyecto y solo existe en la página lo del proyecto elegido.
    Los tres proyectos siguen la misma plantilla: portada con ficha (.ph), recorrido, detalles (.det) y siguiente (.sig).
    Las obras que avanzan con el scroll están en obras.js (fases.js y cine.js); el proyecto 01 y el contacto, en secciones.js. */
-import { initSecciones } from "./secciones.js?v=5";
-import { initObras, PIEZAS } from "./obras.js?v=2";
+import { initSecciones } from "./secciones.js?v=6";
+import { initObras, PIEZAS } from "./obras.js?v=3";
 import { abreCasa } from "./casa360.js?v=3";
 import { esAlto } from "./cine.js?v=1";
 import { ITEMS, STOPS } from "./recorrido.js?v=4";
@@ -13,10 +13,11 @@ let view = "inicio", vh = innerHeight;                             // inicio (po
 const intro = $("#intro"), bar = $("#load span");
 
 /* ---------- desplazamiento suave a una parada ---------- */
-let glideRaf = 0;
-function glideTo(y) { cancelAnimationFrame(glideRaf); const y0 = scrollY, d = y - y0, T = reduced ? 0 : Math.min(2200, 700 + Math.abs(d) * 0.35), t0 = performance.now();
-  if (!T) return scrollTo(0, y); const step = (now) => { const t = Math.min(1, (now - t0) / T), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; scrollTo(0, y0 + d * e); if (t < 1) glideRaf = requestAnimationFrame(step); }; glideRaf = requestAnimationFrame(step); }
-["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => addEventListener(t, () => cancelAnimationFrame(glideRaf), { passive: true }));   // también al arrastrar la barra
+let glideRaf = 0, glideGoal = null;   // glideGoal: adónde va el deslizamiento en marcha (para encadenar pulsaciones de «Siguiente»)
+function glideTo(y, T) { cancelAnimationFrame(glideRaf); const y0 = scrollY, d = y - y0; T = reduced ? 0 : T || Math.min(2200, 700 + Math.abs(d) * 0.35); const t0 = performance.now(); glideGoal = y;
+  if (!T) { glideGoal = null; return scrollTo(0, y); } const step = (now) => { const t = Math.min(1, (now - t0) / T), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; scrollTo(0, y0 + d * e); if (t < 1) glideRaf = requestAnimationFrame(step); else glideGoal = null; }; glideRaf = requestAnimationFrame(step); }
+const paraGlide = () => { cancelAnimationFrame(glideRaf); glideGoal = null; };
+["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => addEventListener(t, (e) => { if (!(e.target.closest && e.target.closest("#sigue"))) paraGlide(); }, { passive: true }));   // también al arrastrar la barra (salvo al pulsar «Siguiente», que encadena)
 
 /* ---------- detalles de cada proyecto: las mismas tarjetas y la misma ficha (pantalla dividida) ---------- */
 const R = (n) => `assets/projects/p1-render-${n}-hd.jpg`;
@@ -47,7 +48,7 @@ function irDesdeFicha() { const { g, id } = ficha, it = FICHAS[g].find((p) => p.
 const obras = initObras({ V, reduced, glideTo, abreFicha });
 
 /* ---------- proyecto 01 y secciones de después del recorrido ---------- */
-initSecciones({ reduced });
+const secc = initSecciones({ reduced, glideTo });
 const work = $("#work"), WORK = [["assets/projects/p1-render-barra-hd.jpg", "Barra curva de madera con tira de luz"], ["assets/projects/p1-render-mesa-hd.jpg", "Mesa central con jardinera"], ["assets/projects/p1-render-banquetas-hd.jpg", "Banquetas tapizadas y mesas de mármol"], ["assets/projects/p1-planta-limpia.png", "Planta A102 de distribución"], ["assets/projects/p1-materiales.jpg", "Lámina de materiales"]];
 $("#work-thumbs").innerHTML = WORK.map(([s, a], i) => `<button type="button" data-w="${i}" aria-label="${a}"><img src="${s}" alt="" loading="lazy"></button>`).join("");
 function showWork(i) { const im = $("#work-img"); im.classList.remove("in"); void im.offsetWidth; im.src = WORK[i][0]; im.alt = $("#work-cap").textContent = WORK[i][1]; im.classList.add("in"); $("#work-thumbs").querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", String(k === i))); }
@@ -74,7 +75,7 @@ $$(".elige .pj").forEach((a) => {
 elige.addEventListener("pointermove", (e) => { if (reduced || e.pointerType !== "mouse") return; elige.style.setProperty("--mx", (e.clientX / innerWidth - 0.5).toFixed(3)); elige.style.setProperty("--my", (e.clientY / innerHeight - 0.5).toFixed(3)); });
 
 function show(v, top = 0) {   // cambia de mundo: solo existe en la página lo que pertenece a esa vista
-  closeSheet(); cancelAnimationFrame(glideRaf); view = v; document.body.dataset.view = v;
+  closeSheet(); paraGlide(); view = v; document.body.dataset.view = v;
   $$("[data-v]").forEach((e) => (e.hidden = !e.dataset.v.split(" ").includes(v)));
   document.title = v === "inicio" ? TITLE : `${PROY[v].name} · Noa Giménez Sevillano`;
   const miga = $(".top__miga"); miga.hidden = v === "inicio"; if (v !== "inicio") { fillSig(); fillPh(v); $("b", miga).textContent = PROY[v].name; }
@@ -129,6 +130,39 @@ addEventListener("keydown", (e) => {
   const ys = c.paradas.map((f) => f()), n = d > 0 ? ys.find((y) => y > scrollY + 4) : ys.filter((y) => y < scrollY - 4).pop(); if (n !== undefined) { e.preventDefault(); glideTo(n); }
 });
 
+/* ---------- «Siguiente»: un botón fijo que lleva a la parte siguiente de cada vista ----------
+   Paradas: en cada proyecto, portada → cada paso del recorrido → detalles → siguiente proyecto; en el inicio, sobre mí → contacto.
+   No secuestra el scroll: solo desliza cuando se pulsa, y la rueda o el dedo lo paran al momento. */
+const sigue = $("#sigue"), sigueB = $("b", sigue), sigueR = $(".sigue__r circle", sigue), topDe = (el) => () => scrollY + el.getBoundingClientRect().top;
+function paradasVista() {
+  const L = [], add = (y, n, paso) => L.push({ y, n, paso });
+  if (view === "inicio") { add(() => vh, "Proyectos"); add(topDe($("#sobre-mi")), "Sobre mí"); add(topDe($("#contacto")), "Contacto"); return L; }
+  add(topDe($(`.ph[data-v="${view}"]`)), "Portada");
+  const r = obras[view] || secc[view]; r.paradas.forEach((f, i) => add(f, r.nombres[i], true));
+  add(topDe($(`.det[data-v="${view}"]`)), "Detalles"); add(topDe(sig), "Siguiente proyecto"); return L;
+}
+let sigL = [], sigVista = "", sigSy = -1, sigTxt = "", sigQuieto = 0, sigNext = null;
+function sigueTick(now, sy, ip) {
+  if (sigVista !== view) { sigVista = view; sigL = paradasVista(); sigSy = -1; }
+  if (Math.abs(sy - sigSy) > 0.5) { sigSy = sy; sigQuieto = now;
+    const ys = sigL.map((p) => p.y()), base = glideGoal ?? sy, i = ys.findIndex((y) => y > base + 8), first = ys[0], last = ys[ys.length - 1];
+    sigNext = i < 0 ? null : sigL[i]; if (sigNext) sigNext.yy = ys[i];
+    const ver = !!sigNext && ip >= 1 && sy > first + vh * 0.5 && !document.body.classList.contains("split");
+    sigue.classList.toggle("is-on", ver); sigue.tabIndex = ver ? 0 : -1; sigue.setAttribute("aria-hidden", String(!ver));
+    if (sigNext && sigNext.n !== sigTxt) { sigTxt = sigNext.n; sigueB.textContent = sigTxt; sigue.setAttribute("aria-label", `Siguiente: ${sigTxt}`); sigueB.classList.remove("swap"); void sigueB.offsetWidth; sigueB.classList.add("swap"); }
+    sigueR.style.strokeDashoffset = (126 * (1 - Math.min(1, Math.max(0, (sy - first) / (last - first || 1))))).toFixed(1);
+  }
+  sigue.classList.toggle("espera", now - sigQuieto > 4000);   // si nadie se mueve, la flecha invita a seguir
+}
+sigue.addEventListener("click", () => {
+  const ys = sigL.map((p) => p.y()), base = glideGoal ?? scrollY, i = ys.findIndex((y) => y > base + 8); if (i < 0) return;
+  const d = ys[i] - scrollY, T = sigL[i].paso ? Math.min(2400, 1300 + Math.abs(d) * 0.25) : undefined;   // dentro de un recorrido, más pausado: que se vea cómo se construye
+  sigSy = -1; glideTo(ys[i], T);
+});
+/* al llegar a los detalles, las tarjetas entran una tras otra */
+const ioDet = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); ioDet.unobserve(e.target); } }), { rootMargin: "0px 0px -18% 0px" });
+$$(".det").forEach((d) => { $$(".det__list button", d).forEach((b, i) => b.style.setProperty("--i", i)); ioDet.observe(d); });
+
 /* ---------- bucle ---------- */
 const darks = $$(".elige, .sig, .enc, .cine, .ph"); let lastT = performance.now();   // lo que deja la cabecera sobre fondo oscuro
 function tick(now) {
@@ -138,11 +172,12 @@ function tick(now) {
   if (view === "inicio" && ip > 0.3 && !elige.classList.contains("is-in")) { elige.classList.add("is-in"); if (matchMedia("(hover: none)").matches) $$(".elige .pj").forEach((a, i) => setTimeout(() => pasa(a, true), 1200 + i * 750)); }
   if (view === "inicio" && ip < 0.05) elige.classList.remove("is-in");
   const c = obras[view]; if (c && c.y < c.el.offsetHeight) c.paso(dt);
+  sigueTick(now, sy, ip);
   document.body.classList.toggle("on-dark", ip > 0.7 && darks.some((d) => { const r = d.getBoundingClientRect(); return r.top < 40 && r.bottom > 40 && !d.matches(".cine--cocina.is-dibujo"); }));
   requestAnimationFrame(tick);
 }
 window.__camara = () => (obras[view] ? [obras[view].cur, obras[view].goal] : [scrollY]).map((v) => v.toFixed(3)).join();   // para las pruebas
-addEventListener("resize", () => { vh = innerHeight; let giro = false; Object.entries(obras).forEach(([k, c]) => { const g = c.formato(); giro = giro || g; if (k === view) { if (g) { c.carga(); c.cambio && c.cambio(); } c.medida(); c.coloca(); } }); if (giro) fillAll(); });
+addEventListener("resize", () => { vh = innerHeight; sigSy = -1; let giro = false; Object.entries(obras).forEach(([k, c]) => { const g = c.formato(); giro = giro || g; if (k === view) { if (g) { c.carga(); c.cambio && c.cambio(); } c.medida(); c.coloca(); } }); if (giro) fillAll(); });
 fillAll(); requestAnimationFrame(tick);
 if (location.hash && location.hash !== "#trabajos" && location.hash !== "#proyectos") go(location.hash, false); else { show("inicio"); if (location.hash) scrollTo(0, vh); }
 /* con la portada ya a la vista se adelanta la primera pasada de las dos películas */

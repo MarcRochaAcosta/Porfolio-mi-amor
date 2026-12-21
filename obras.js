@@ -36,7 +36,7 @@ export function initObras({ V, reduced, glideTo, abreFicha }) {
       const k = Math.min(N - 1, Math.round(f - 0.15)); el.classList.toggle("is-dibujo", f < 0.5); el.classList.toggle("is-noche", f > 6.5); el.classList.toggle("at-fin", f > N - 1.12);
       if (k !== k0) { k0 = k; cambia(txt, `${String(k + 1).padStart(2, "0")} / ${String(N).padStart(2, "0")}`, CAPS[k][1], CAPS[k][2]); } marca(bar, k, f / (N - 1)); } }));
     pasos(bar, CAPS.map((x) => x[0]), (i) => (i / (N - 1)) * 100);
-    c.paradas = pausas(c, [0, 1.15, 2.1, 3.25, 4.3, 5.35, 6.1, 7.05]);   // en medio de cada pausa del mapa
+    c.paradas = pausas(c, [0, 1.15, 2.1, 3.25, 4.3, 5.35, 6.1, 7.05]); c.nombres = CAPS.map((x) => x[0]);   // en medio de cada pausa del mapa
     bar.addEventListener("click", (e) => { const b = e.target.closest("[data-paso]"); if (b) glideTo(c.paradas[+b.dataset.paso]()); });
     pins.innerHTML = PIEZAS.map((p, i) => `<button type="button" class="pin" data-pieza="${p.id}" aria-label="Ver ${p.name}" style="--d:${i * 70}ms"><i></i><span>${p.name}</span></button>`).join("");
     c.coloca = () => { const P = CAM[c.alto ? "v" : "h"], b = c.caja, z = 1.035; $$(".pin", pins).forEach((n, i) => { const q = proyecta(P, PIEZAS[i].at, c.ar).map((v) => 0.5 + (v - 0.5) * z); n.px = b.x + q[0] * b.w; n.py = b.y + q[1] * b.h; n.style.transform = `translate(${n.px}px, ${n.py}px)`; }); };
@@ -50,7 +50,7 @@ export function initObras({ V, reduced, glideTo, abreFicha }) {
       const k = f < 30 ? 0 : f < 76 ? 1 : 2, en = k && Math.abs(f - NIV[k].f) < 0.6; if (k !== lv) { lv = k; cambia(txt, `${String(k + 1).padStart(2, "0")} / 03`, NIV[k].h, NIV[k].p); el.classList.toggle("is-planta", !!k); if (k) monta(); }
       marca(bar, k, f / 96); el.classList.toggle("at-planta", !!en); } }));
     pasos(bar, NIV.map((x) => x.n), (i) => (NIV[i].f / 96) * 100);
-    c.paradas = pausas(c, [0, 2.65, 5.1]);
+    c.paradas = pausas(c, [0, 2.65, 5.1]); c.nombres = NIV.map((x) => x.n);
     const src = (h) => `assets/maqueta/${c.alto ? "v/" : ""}${NIV[lv].id}-${h}.webp${V}`;
     const enciende = () => { const im = $$("img", fijas); if (im[0]) { im[1].style.opacity = clamp(t * 2); im[2].style.opacity = clamp(t * 2 - 1); } luz.setAttribute("aria-valuetext", t < 0.25 ? "Día" : t < 0.75 ? "Atardecer" : "Noche"); };
     /* puntos de cada estancia sobre la planta; al pasar por encima, una muestra de lo que hay dentro */

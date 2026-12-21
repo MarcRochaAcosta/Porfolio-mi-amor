@@ -4,7 +4,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ramp = (p, a, b) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); };
 const MAIL = "hola@nombre-apellido.example";
 
-export function initSecciones({ reduced }) {
+export function initSecciones({ reduced, glideTo }) {
   /* progreso 0–1 de una sección anclada; solo se calcula mientras está a la vista */
   const pinned = [], live = new Set(); let raf = 0, antes = 0;
   const loop = (n) => { const k = 1 - Math.exp(-Math.min(0.1, (n - antes) / 1000) * 10); antes = n; raf = 0; live.forEach((s) => { const r = s.el.getBoundingClientRect(), g = clamp(-r.top / (r.height - innerHeight)); s.p = s.p === undefined || reduced ? g : s.p + (g - s.p) * k; if (Math.abs(g - s.p) < 0.0004) s.p = g; s.draw(s.p); }); if (live.size) raf = requestAnimationFrame(loop); };
@@ -27,7 +27,8 @@ export function initSecciones({ reduced }) {
     pon(marco, mix(M.mini, M.gran, open)); pon(hoja, mix(M.hg, M.hm, open)); pon(cap, M.cap); $("i", bar).style.transform = `scaleX(${clamp((p - 0.34) / 0.6).toFixed(4)})`;
     [1, w2, w3].forEach((w, i) => { rs[i].style.setProperty("--w", w.toFixed(4)); rs[i].style.visibility = w > 0 ? "visible" : "hidden"; });
     const k = w3 > 0.5 ? 2 : w2 > 0.5 ? 1 : 0; if (k !== k1) { k1 = k; swap(cap, `${String(k + 1).padStart(2, "0")} / 03`, P1[k][0], P1[k][1]); $$(".vista", mapa).forEach((g, i) => (i === k ? g.setAttribute("aria-current", "true") : g.removeAttribute("aria-current"))); $$("button", bar).forEach((b, i) => b.setAttribute("aria-current", i === k ? "step" : "false")); } });
-  const irVista = (g) => { const r = p1.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * [0.42, 0.68, 0.96][+g.dataset.vista], behavior: reduced ? "auto" : "smooth" }); };
+  const paradasP1 = [0.42, 0.68, 0.96].map((k) => () => scrollY + p1.getBoundingClientRect().top + (p1.offsetHeight - innerHeight) * k);   // dónde se ve cada render entero
+  const irVista = (g) => glideTo(paradasP1[+g.dataset.vista](), 1400);
   mapa.addEventListener("click", (e) => { const g = e.target.closest(".vista"); if (g) irVista(g); }); bar.addEventListener("click", (e) => { const b = e.target.closest("[data-vista]"); if (b) irVista(b); }); mapa.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); irVista(e.target); } });
 
   /* ---------- encargo: una pregunta cada vez; al final abre el correo ya escrito (no se envía ni se guarda nada en la web) ---------- */
@@ -43,5 +44,5 @@ export function initSecciones({ reduced }) {
     location.href = `mailto:${MAIL}?subject=${encodeURIComponent(`Proyecto: ${A.espacio.toLowerCase()}`)}&body=${encodeURIComponent(`Hola, Noa:\n\nEspacio: ${A.espacio}\nMomento: ${A.punto}\nNecesito: ${A.ayuda.join(", ")}\n\n${A.texto || ""}\n\n${A.nombre || ""}`)}`; });
   ask();
 
-  return {};
+  return { p1: { paradas: paradasP1, nombres: P1.map(([n]) => n) } };
 }

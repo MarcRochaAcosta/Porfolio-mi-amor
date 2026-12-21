@@ -82,3 +82,14 @@ Qué fallaba al compararla con los vídeos guardados (`referencias-instagram.md`
 | Puntos de la cafetera y el grifo sobre la parte que se ve, no sobre las lámparas | Hecho |
 | Si se arrastra la barra de desplazamiento mientras la página se mueve sola, manda el arrastre | Hecho |
 | Velo de papel bajo el texto en la fase de dibujo: las letras no se cruzan con las líneas | Hecho |
+
+## 21 de diciembre: botón «Siguiente»
+
+| Mejora | Estado |
+|---|---|
+| Botón fijo «Siguiente» que pasa a la parte siguiente de cada vista (pasos del recorrido, detalles, siguiente proyecto; sobre mí y contacto en el inicio), con el nombre de lo que viene | Hecho |
+| Dentro de un recorrido el salto es más pausado (1,3–2,4 s) para que se vea la transición; pulsaciones encadenadas; la rueda lo para | Hecho |
+| Aro de progreso de la vista y flecha que invita a seguir tras 4 s quieto | Hecho |
+| La barra de pasos deja sitio al botón; los puntos del proyecto 01 usan el mismo deslizamiento | Hecho |
+| Las tarjetas de Detalles entran una tras otra al llegar | Hecho |
+
