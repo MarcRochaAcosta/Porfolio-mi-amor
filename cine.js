@@ -1,7 +1,7 @@
 /* Cine: una película renderizada (assets/cine) que avanza con el scroll dentro de una sección anclada.
    Entre fotogramas la imagen se desplaza por su mapa de movimiento (visor.js); la posición sigue al scroll con un muelle.
    mapa = [[alturas de pantalla, fotograma], …]: los tramos con el mismo fotograma son pausas. */
-import { Visor, mapaBits, pide } from "./visor.js?v=2";
+import { Visor, mapaBits, pide } from "./visor.js?v=3";
 
 const pad = (n) => String(n).padStart(3, "0"), ease = (t) => t * t * (3 - 2 * t);
 export const esAlto = () => innerWidth / innerHeight < 0.8;       // pantalla vertical: tiene su propia película
@@ -39,12 +39,13 @@ export class Cine {
   dibuja() {
     const i = Math.min(this.n - 1, Math.floor(this.cur)), t = this.cur - i, a = this.bits.get(i), b = this.bits.get(Math.min(this.n - 1, i + 1)), c = this.caja; let im = (t > 0.5 && b) || a; for (let d = 1; !im && d < 40; d++) im = this.bits.get(i - d) || this.bits.get(i + d); if (!im) return;
     if (this.ctx) { this.ctx.setTransform(this.d, 0, 0, this.d, 0, 0); return this.ctx.drawImage(im, c.x, c.y, c.w, c.h); }
-    const o = { caja: [c.x / this.W, c.y / this.H, c.w / this.W, c.h / this.H], pan: 0 }; this.visor.dibuja(a && b && t > 0.002 && this.visor.flujo ? { ...o, a, b, i, t } : { ...o, a: im });
+    const o = { caja: [c.x / this.W, c.y / this.H, c.w / this.W, c.h / this.H], pan: 0, fino: this.fino || 0 }; this.visor.dibuja(a && b && t > 0.002 && this.visor.flujo ? { ...o, a, b, i, t } : { ...o, a: im });
   }
   paso(dt) {
     const antes = this.cur; this.goal = this.fotograma(this.y); this.quieto = this.goal === this.gAnt ? (this.quieto || 0) + dt : 0; this.gAnt = this.goal; if (this.quieto > 0.12) this.goal = Math.round(this.goal);   // al parar, descansa en un fotograma entero
     if (this.reduced) this.cur = this.goal;
     else { const w = 9, n = 4, h = dt / n; for (let j = 0; j < n; j++) { this.vel = Math.max(-80, Math.min(80, this.vel + (w * w * (this.goal - this.cur) - 2 * w * this.vel) * h)); this.cur += this.vel * h; } this.cur = Math.max(0, Math.min(this.n - 1, this.cur)); if (Math.abs(this.goal - this.cur) < 0.004 && Math.abs(this.vel) < 0.05) { this.cur = this.goal; this.vel = 0; } }
+    { const f = Math.abs(this.vel) < 0.4 ? Math.min(1, (this.fino || 0) + dt * 4) : 0; if (f !== this.fino) { this.fino = f; this.need = true; } }   // al parar, la imagen se afina en un cuarto de segundo
     this.cerca(); if (Math.abs(antes - this.cur) > 1e-4 || this.need) { this.need = false; this.dibuja(); this.pinta(this.cur); }
   }
 }

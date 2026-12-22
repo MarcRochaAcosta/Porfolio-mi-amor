@@ -1,7 +1,7 @@
 /* Las dos obras que avanzan con el scroll: la cocina original de Noa y la Casa Ejemplo. Las dos se construyen igual, pieza a pieza y con la cámara quieta (fases.js);
    la casa, además, al terminarse se abre planta a planta (cine.js). */
-import { Cine, proyecta } from "./cine.js?v=2";
-import { Fases } from "./fases.js?v=2";
+import { Cine, proyecta } from "./cine.js?v=3";
+import { Fases } from "./fases.js?v=3";
 import COCINA from "./assets/fases/estados.js?v=2";
 import CASA from "./assets/levanta/estados.js?v=1";
 import { maquetaPose } from "./recorrido.js?v=4";

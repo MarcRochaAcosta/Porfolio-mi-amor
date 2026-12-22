@@ -6,14 +6,15 @@
    Además cada foto lleva su relieve: al mover el ratón, lo cercano se desplaza más que lo lejano y la imagen tiene profundidad.
    Lo generan dev/tools/obra.py y levanta.py: assets/<obra>[/v]/ s* fotos · m* mapas o siluetas · p* piezas sueltas · z* relieve · trazo, y estados.js con los datos.
    mapa = [[alturas de pantalla, fase], …]; los tramos con la misma fase son pausas. La posición sigue al scroll con un muelle. */
-import { pide } from "./visor.js?v=2";
+import { pide, NITIDA } from "./visor.js?v=3";
 
 const ease = (t) => t * t * (3 - 2 * t), ss = (a, b, x) => ease(Math.min(1, Math.max(0, (x - a) / (b - a))));
 export const esAlto = () => innerWidth / innerHeight < 0.8;
 
 const VS = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }";
 const FS = `precision highp float;
-uniform sampler2D A, B, M, ZA, ZB, O, P; uniform vec2 res, par, d, dv, c; uniform vec4 caja; uniform float t, w, brillo, modo, zoom, hondo, ar, sc, gi, zc, trazo;
+uniform sampler2D A, B, M, ZA, ZB, O, P; uniform vec2 res, par, d, dv, c; uniform vec4 caja; uniform float t, w, brillo, modo, zoom, hondo, ar, sc, gi, zc, trazo; uniform vec2 tam; uniform float fino;
+${NITIDA}
 const float FOCO = .32;
 vec2 mira(sampler2D z, vec2 uv) {   // desplaza cada punto según lo cerca que está (dos pasadas: la segunda ya mira donde toca)
   float h = texture2D(z, uv).r; vec2 q = (uv - .5) / (1. + hondo * h) + .5 + par * (h - FOCO); h = texture2D(z, q).r; return (uv - .5) / (1. + hondo * h) + .5 + par * (h - FOCO);
@@ -24,14 +25,14 @@ float suelta(vec2 uv, vec2 dd, out vec2 q) {   // silueta de la pieza que llega,
 }
 void main() {
   vec2 q = gl_FragCoord.xy / res; q.y = 1. - q.y; vec2 uv = (q - caja.xy) / caja.zw; uv = (uv - .5) / zoom + .5;
-  vec2 ua = mira(ZA, uv); vec3 a = texture2D(A, ua).rgb, f;
+  vec2 ua = mira(ZA, uv); vec3 a = nitida(A, ua, tam, .5, fino), f;
   if (trazo < 1.) {   // el dibujo se traza solo; la punta del lápiz va en terracota
     float o = texture2D(O, ua).r, x = trazo * 1.12 - o, tinta = clamp((.86 - dot(a, vec3(.3, .59, .11))) * 1.6, 0., 1.); vec3 papel = vec3(.957, .937, .918);
     a = mix(papel, mix(a, mix(papel, vec3(.72, .4, .29), min(1., tinta * 1.5)), exp(-pow(x / .05, 2.))), smoothstep(-.012, .012, x));
   }
   if (t <= 0.) f = a;
   else {
-    vec2 ub = mira(ZB, uv); vec3 b = texture2D(B, ub).rgb; float todo = t * t * (3. - 2. * t);
+    vec2 ub = mira(ZB, uv); vec3 b = nitida(B, ub, tam, .5, fino); float todo = t * t * (3. - 2. * t);
     if (modo > 1.5) f = mix(a, b, todo);
     else if (modo > .5) {
       float en = texture2D(M, ub).r, sombra = smoothstep(.34, .84, t); f = mix(a, b, sombra * (1. - en)); vec3 s = vec3(0.); float al = 0.;
@@ -44,7 +45,7 @@ void main() {
   }
   gl_FragColor = vec4(f, 1.);
 }`;
-const U = ["A", "B", "M", "ZA", "ZB", "O", "P", "res", "par", "d", "dv", "c", "caja", "t", "w", "brillo", "modo", "zoom", "hondo", "ar", "sc", "gi", "zc", "trazo"];
+const U = ["A", "B", "M", "ZA", "ZB", "O", "P", "res", "par", "d", "dv", "c", "caja", "t", "w", "brillo", "modo", "zoom", "hondo", "ar", "sc", "gi", "zc", "trazo", "tam", "fino"];
 
 export class Fases {
   /* estados: { h: [{ id, f, t, … }], v: […] } · cv: su canvas · desde: alturas de pantalla antes de empezar · plano: al acabar, la imagen queda exacta (enlaza con la película) */
@@ -79,7 +80,7 @@ export class Fases {
   textura(k) {
     const t = this.tex.get(k); if (t) return t.listo ? t.t : null; const b = this.blobs.get(k); if (!b) return null; const id = this.id, e = { listo: false, t: null }; this.tex.set(k, e);
     createImageBitmap(b, { colorSpaceConversion: "none" }).then((im) => { if (id !== this.id || this.tex.get(k) !== e) return im.close();
-      e.im = im; this.sube.push(e); }, () => this.tex.delete(k)); return null;
+      if (k[0] === "s") this.tam = [im.width, im.height]; e.im = im; this.sube.push(e); }, () => this.tex.delete(k)); return null;
   }
   /* sube a la gráfica una imagen por fotograma: varias a la vez darían un tirón */
   monta(e) {
@@ -113,7 +114,7 @@ export class Fases {
     const ig = this.ultimo === e.id, dv = ig ? [D[0] - this.da[0], D[1] - this.da[1]].map((x) => Math.max(-0.035, Math.min(0.035, x))) : [0, 0]; this.da = D; this.ultimo = mezcla ? e.id : ""; this.estela = Math.abs(dv[0]) + Math.abs(dv[1]) > 1e-4;
     const am = this.alto ? 0.016 : 0.013, vaiven = Math.sin(this.cur * 1.15) * 0.55; this.par = [(this.px * 0.9 + vaiven) * am * S, (this.py * 0.6) * am * S * (this.alto ? 0.5 : 1)];
     gl.uniform2f(u.res, this.cv.width, this.cv.height); gl.uniform4f(u.caja, c.x / this.W, c.y / this.H, c.w / this.W, c.h / this.H); gl.uniform1f(u.t, mezcla ? t : 0); gl.uniform1f(u.w, e.w || 0.035); gl.uniform1f(u.brillo, e.b || 0); gl.uniform1f(u.modo, e.t === "funde" ? 2 : e.t === "cae" ? 1 : 0); gl.uniform1f(u.zoom, this.zoom); gl.uniform1f(u.hondo, 0.03 * S * (this.cur / (this.n - 1))); gl.uniform2f(u.par, ...this.par); gl.uniform1f(u.ar, this.ar);
-    gl.uniform2f(u.d, ...D); gl.uniform2f(u.dv, ...dv); gl.uniform2f(u.c, ...(e.c || [0.5, 0.5])); gl.uniform1f(u.sc, K); gl.uniform1f(u.gi, G); gl.uniform1f(u.zc, e.z ?? 0.32); gl.uniform1f(u.trazo, o ? this.trazo : i === 0 && !this.reduced && this.trazo < 1 ? 0 : 1);
+    gl.uniform1f(u.fino, this.fino || 0); gl.uniform2f(u.tam, ...(this.tam || [1920, 1080])); gl.uniform2f(u.d, ...D); gl.uniform2f(u.dv, ...dv); gl.uniform2f(u.c, ...(e.c || [0.5, 0.5])); gl.uniform1f(u.sc, K); gl.uniform1f(u.gi, G); gl.uniform1f(u.zc, e.z ?? 0.32); gl.uniform1f(u.trazo, o ? this.trazo : i === 0 && !this.reduced && this.trazo < 1 ? 0 : 1);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); this.pintada = true;
   }
   paso(dt) {
@@ -124,6 +125,7 @@ export class Fases {
     /* el dibujo empieza a trazarse cuando asoma, y se vuelve a trazar si se sale y se vuelve */
     if (!this.reduced) { if (y < -this.H * 0.98) this.trazo = 0; else if (this.trazo < 1 && y > -this.H * 0.55 && this.tex.get("trazo")?.listo) { this.trazo = Math.min(1, this.trazo + dt / 2.6 + (this.cur > 0.05 ? dt * 3 : 0)); this.need = true; } }
     const k = 1 - Math.exp(-dt * 5); if (Math.abs(this.qx - this.px) + Math.abs(this.qy - this.py) > 0.002) { this.px += (this.qx - this.px) * k; this.py += (this.qy - this.py) * k; if (this.suelto > 0) { this.need = true; this.mueve = true; } }
+    { const f = Math.abs(this.vel) < 0.03 ? Math.min(1, (this.fino || 0) + dt * 4) : 0; if (f !== this.fino) { this.fino = f; this.need = true; } }   // al parar, la imagen se afina en un cuarto de segundo
     if (Math.abs(antes - this.cur) > 1e-5 || this.need || this.estela) { this.need = false; this.dibuja(); this.pinta(this.cur); this.limpia(); if (this.mueve || antes !== this.cur) { this.mueve = false; this.coloca && this.coloca(); } }
   }
 }

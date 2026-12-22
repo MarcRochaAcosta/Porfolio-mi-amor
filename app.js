@@ -2,9 +2,9 @@
    Los tres proyectos siguen la misma plantilla: portada con ficha (.ph), recorrido, detalles (.det) y siguiente (.sig).
    Las obras que avanzan con el scroll están en obras.js (fases.js y cine.js); el proyecto 01 y el contacto, en secciones.js. */
 import { initSecciones } from "./secciones.js?v=6";
-import { initObras, PIEZAS } from "./obras.js?v=6";
-import { abreCasa } from "./casa360.js?v=4";
-import { esAlto } from "./cine.js?v=2";
+import { initObras, PIEZAS } from "./obras.js?v=7";
+import { abreCasa } from "./casa360.js?v=5";
+import { esAlto } from "./cine.js?v=3";
 import { ITEMS, STOPS } from "./recorrido.js?v=4";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -118,7 +118,7 @@ history.scrollRestoration = "manual"; addEventListener("popstate", (e) => { if (
 addEventListener("pagehide", apunta);
 
 /* ---------- los modelos en 3D (mundo.js): se descargan solo al entrar; desde el recorrido se entra en la misma fase que se está viendo ---------- */
-const css3D = () => { if ($("#css-mundo")) return Promise.resolve(); const l = document.createElement("link"); l.id = "css-mundo"; l.rel = "stylesheet"; l.href = "mundo.css?v=1"; const ok = new Promise((r) => { l.onload = l.onerror = r; }); document.head.append(l); return ok; }, trae3D = () => Promise.all([import("./mundo.js?v=1"), css3D()]);
+const css3D = () => { if ($("#css-mundo")) return Promise.resolve(); const l = document.createElement("link"); l.id = "css-mundo"; l.rel = "stylesheet"; l.href = "mundo.css?v=2"; const ok = new Promise((r) => { l.onload = l.onerror = r; }); document.head.append(l); return ok; }, trae3D = () => Promise.all([import("./mundo.js?v=3"), css3D()]);
 ["pointerover", "focusin"].forEach((t) => document.addEventListener(t, (e) => { if (e.target.closest && e.target.closest("[data-mundo]")) trae3D().catch(() => {}); }, { passive: true }));   // con el cursor encima ya se va trayendo el motor
 async function entra3D(b) {   // data-aqui: en la misma fase, hora y planta que se está viendo · data-sala y data-pieza: delante de esa estancia o pieza
   if (b.dataset.va) return; b.dataset.va = 1; const q = b.dataset.mundo, f = Math.round(obras[q].cur), op = { sala: b.dataset.sala, pieza: b.dataset.pieza };

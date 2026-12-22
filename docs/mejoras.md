@@ -112,7 +112,7 @@ Qué fallaba al compararla con los vídeos guardados (`referencias-instagram.md`
 
 | Mejora | Estado |
 |---|---|
-| Recorrer la cocina de Noa y la Casa Ejemplo en primera persona: andar, correr, saltar, volar, subir la escalera, chocar con las paredes | Hecho |
+| Recorrer la cocina de Noa y la Casa Ejemplo en primera persona: andar, volar, subir la escalera, chocar con las paredes | Hecho |
 | La obra avanza a tu alrededor con la rueda o la barra: ladrillos volando, grúa bajando los forjados, muebles que llegan, polvo y temblor | Hecho |
 | Entrar en la misma fase que se está viendo en la web | Hecho |
 | Luz calculada con Blender, sol y sombras en vivo, hora del día, noche con lámparas, estrellas y luciérnagas | Hecho |
@@ -142,3 +142,20 @@ Qué fallaba al compararla con los vídeos guardados (`referencias-instagram.md`
 | Ajustes | Velocidad de la mirada, calidad de imagen, pantalla completa y mando de consola |
 
 Pendiente: probarlo en un teléfono de verdad y con un mando de verdad.
+
+Después, a petición de Marc, se quitan correr, saltar, los contadores de piezas y estancias y el sonido de «encontrada»: el recorrido es una visita, no un juego.
+
+## 22 de diciembre (noche): más definición
+
+| Punto flojo encontrado | Qué se ha hecho |
+|---|---|
+| En pantallas de 2560×1440 el 3D se pintaba a 1536 y se estiraba: borroso y con dientes de sierra | Se acumulan fotogramas a la resolución de la pantalla: bordes limpios y todo el detalle al parar |
+| Las hojas eran un moteado | Hojas dibujadas al doble de tamaño y con bordes definidos, también con viento |
+| De cerca, madera, muros y piedra se quedaban lisos | Fibra y grano finos que solo aparecen al acercarse |
+| Sombras y reflejos blandos | Sombras el doble de finas con la obra quieta y reflejos al doble de resolución |
+| En la planta baja de la casa la cámara temblaba siete centímetros en cada fotograma | Corregido (`piso`) |
+| Al abrir un modelo, el navegador se quedaba parado unos 15 s | Unos 9 s: los materiales comparten programa y no se compilan dos veces |
+| Los recorridos de la web se estiraban en pantallas grandes | Se amplían con enfoque al parar; en movimiento van igual de fluidos |
+| Las fotos salían a la resolución de la ventana | Salen a 3840 píxeles de ancho |
+
+Siguiente paso, con Blender: volver a sacar la película de la Casa Ejemplo a 1920 o más (ahora 1440×810).

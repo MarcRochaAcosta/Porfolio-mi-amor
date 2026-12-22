@@ -3,7 +3,7 @@
    Cada estancia es una panorámica renderizada (assets/pano); los datos salen de PANOS, PASOS y el plano HOUSE. */
 import { PANOS, PASOS, STOPS, ITEMS, poseAt } from "./recorrido.js?v=4";
 import { HOUSE } from "./plano.js?v=7";
-import { Visor, Mirada, pide } from "./visor.js?v=2";
+import { Visor, Mirada, pide } from "./visor.js?v=3";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, RAD = Math.PI / 180, TAU = 2 * Math.PI;
 const corto = (a) => a - TAU * Math.round(a / TAU), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
