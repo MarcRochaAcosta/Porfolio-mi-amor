@@ -93,3 +93,18 @@ Qué fallaba al compararla con los vídeos guardados (`referencias-instagram.md`
 | La barra de pasos deja sitio al botón; los puntos del proyecto 01 usan el mismo deslizamiento | Hecho |
 | Las tarjetas de Detalles entran una tras otra al llegar | Hecho |
 
+## 21 de diciembre (noche): revisión completa, la cocina más viva y la casa en obra
+
+| Punto flojo encontrado | Qué se ha hecho |
+|---|---|
+| Los muebles y las piezas aparecían con un barrido borroso | Cada uno llega a su sitio con desenfoque de movimiento, y su sombra y su reflejo aparecen al posarse. Hay una foto real por llegada |
+| La cocina de día se veía oscura y marrón, con la ventana quemada | Luz de día nueva, blancos neutros y jardín detrás del cristal |
+| Los muros subían como una cortina | Se levantan ladrillo a ladrillo; la pintura va a rodillo y el parquet, lama a lama |
+| La imagen era plana | Tiene relieve: con el ratón, lo cercano se mueve más que lo lejano |
+| El dibujo ya estaba hecho al llegar | Se traza solo |
+| La Casa Ejemplo solo se abría | Antes se construye entera, del solar al jardín, y enlaza sin corte con la apertura |
+| La etiqueta de arriba a la derecha se cruzaba con las líneas | Va sobre una pastilla de vidrio |
+| «Siguiente» tapaba el texto de «Sobre mí» y las tarjetas en el móvil | El texto deja sitio; en las tarjetas queda solo la flecha |
+| Contacto tenía media pantalla vacía | El dibujo de la cocina de Noa, en línea clara |
+| Los saltos entre fases iban deprisa por el medio | Paso constante; duran según lo que hay que ver |
+

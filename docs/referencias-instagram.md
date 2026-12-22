@@ -85,3 +85,16 @@ Marc: la construcción de la cocina "se ve muy mal, nada parecido a lo que tení
 2. Los tres proyectos con la misma plantilla: portada con ficha de datos verdaderos, recorrido con el mismo texto y la misma barra de pasos, detalles en tarjetas que abren la ficha lateral, y siguiente proyecto.
 3. Arriba, siempre, "Proyectos / nombre del proyecto" para volver.
 4. Las fichas llevan a su sitio: al render, a la cocina acabada o a la estancia de la Casa Ejemplo (idea de Studio Ashby).
+
+## Cuarta revisión (21 de diciembre de 2026)
+
+Marc: le gusta la construcción de la cocina, la quiere más dinámica y pide que la casa se construya igual. Vistos otra vez *Del plano a la piscina* y *Dormitorio*, y tres guardados que no estaban en este estudio.
+
+| Referencia | Qué hace | Qué nos llevamos |
+|---|---|---|
+| *Del plano a la piscina* (DhB0GwiOfK4), otra vez | Empieza con la casa dibujada con líneas de luz sobre la tierra; losa, muros de madera, cubierta y cerramiento. Entre fase y fase las piezas llegan en movimiento, con desenfoque. | El replanteo con líneas de luz y el desenfoque al llegar. |
+| *Dormitorio* (Dfx-MoNR1U9), otra vez | Los cojines y el edredón **bajan flotando** hasta la cama; la pintura avanza con un borde irregular. | Cada mueble baja a su sitio en vez de aparecer. |
+| Una web que se construye sola, para un estudio de arquitectura · [DgNkp7KIoBa](https://www.instagram.com/p/DgNkp7KIoBa/) | De la casa por fuera se pasa al salón sin ningún corte. | La obra de la casa enlaza con la película que la abre, sin corte. |
+| Diez animaciones inmobiliarias · [DgN44u3BEc7](https://www.instagram.com/p/DgN44u3BEc7/) | Una de ellas es un plano que se dibuja solo. | El dibujo inicial se traza solo, con la punta del lápiz en terracota. |
+| Agentes con Revit · [DhGAAUQoUav](https://www.instagram.com/p/DhGAAUQoUav/) | Automatización de planos; no es una web. | Nada para esta web. |
+

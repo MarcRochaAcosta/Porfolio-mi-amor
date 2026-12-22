@@ -45,8 +45,8 @@ Revisión con las mejoras hechas y pendientes: `docs/mejoras.md`. Estudio de las
 
 1. **Portada** (no tocar, petición expresa): crema, nombre en Instrument Serif, botón circular `.orb` "Ver los proyectos".
 2. **Proyecto 01** (`.p1`, material real): mesa con planta, lámina y render; al bajar, el render se abre a **990 px como máximo (su tamaño real: no estirarlo)** y la planta queda al lado como mapa, con el punto de vista de cada render (posición aproximada). Después, materiales (`.mats`). Botón: visor `<dialog id="work">`.
-3. **Cocina con isla** (`.cine--cocina`, **modelo original de Noa**, `restaurante.fbx`): obra con la **cámara quieta**, como los reels de chriscameron y ramanstudio. Ocho fases: dibujo a línea (sacado del modelo), obra en bruto (ladrillo, solera, huecos), paredes, suelo, muebles, piezas, tarde y noche (`fases.js`; fotos `assets/fases/s0…s7.webp`, mapas `m1…m5`, vertical en `v/`). Cada fase se pinta sobre la anterior según su mapa: los muros suben, el yeso avanza, el parquet va fila a fila y cada mueble crece desde el suelo; tarde y noche se funden. Al final, 6 piezas pulsables con primer plano (`assets/fases/i-*.webp`) y ficha (`PIEZAS` en `obras.js`; marcas y medidas salen de los nombres y la geometría del modelo). Los materiales e iluminación se los hemos puesto nosotros: el FBX no trae texturas (verde salvia, crema, cuarcita, roble y asientos terracota son **propuesta**).
-4. **Casa Ejemplo** (`.cine--casa`): una sola pantalla, como los vídeos de omnyalab. La casa por fuera, la cámara sube, se va el tejado (planta alta) y se aparta la planta alta (planta baja), 97 fotogramas. En cada planta: un punto por estancia (al pasar por encima, muestra), regulador de luz día → tarde → noche (`assets/maqueta`) y selector Fuera / Planta alta / Planta baja. Cada estancia se abre en una **ventana de 360° sobre la planta desenfocada** (`casa360.js`), ampliable, con puertas y con sus piezas (`ITEMS`).
+3. **Cocina con isla** (`.cine--cocina`, **modelo original de Noa**, `restaurante.fbx`): obra con la **cámara quieta**, en ocho fases: dibujo (se traza solo), obra (ladrillo a ladrillo), paredes (a rodillo), suelo (lama a lama), muebles, piezas, tarde y noche. **Cada mueble y cada pieza llega de verdad**: hay una foto por llegada (16 llegadas entre muebles y piezas), la pieza baja o entra a su sitio con desenfoque y su sombra aparece al posarse. Al mover el ratón la imagen tiene profundidad. Al final, 6 piezas pulsables con ficha (`PIEZAS` en `obras.js`; marcas y medidas salen del modelo). Materiales y luz son **propuesta** nuestra: el FBX no los trae.
+4. **Casa Ejemplo** (`.cine--casa`): primero **se construye igual que la cocina** (petición de Marc, 21 de diciembre), en ocho fases vistas desde el camino: dibujo, solar (replanteo con líneas de luz), cimientos, estructura, muros, tejado, fachada y jardín (`assets/levanta`). El último estado es el fotograma 0 de la película, así que sin corte la cámara sube, se va el tejado (planta alta) y se aparta la planta alta (planta baja), 97 fotogramas. En cada planta: un punto por estancia, regulador de luz y ventana de 360° (`casa360.js`). Son dos motores y dos lienzos en la misma sección (`obra` y `cine` en `obras.js`; `turno()` decide quién pinta).
 5. **Sobre mí** y **Contacto** (`.enc`): preguntas de una en una que abren un correo ya escrito (mailto; la web no envía ni guarda nada).
 
 Las imágenes tienen versión vertical en `v/`. Caché: constante `V` de `app.js`. Todo lo de la Casa Ejemplo lleva la etiqueta "obra de ejemplo". `assets/recorrido/f*`, `assets/obra/o1…o6` y `assets/cocina` ya no se usan ni se publican.
@@ -59,7 +59,7 @@ Las imágenes tienen versión vertical en `v/`. Caché: constante `V` de `app.js
 - `recorrido.js` — datos de la Casa Ejemplo: `ITEMS` (piezas), `PANOS` y `PASOS` (360° y puertas), `maquetaPose` (cámaras en planta), `KEYS`/`poseAt` (cámaras de las panorámicas) y lo que usa `dev/` para renderizar.
 - `cine.js` — `Cine`: película que avanza con el scroll (pausas en `mapa`, muelle, descarga por pasadas, `desmonta()`), y `proyecta()`.
 - `obras.js` — la cocina (sobre `Fases`) y la casa (sobre `Cine`), con sus textos y la barra de pasos.
-- `fases.js` — `Fases`: obra con la cámara quieta; una foto por fase y un mapa por transición, mezclados en WebGL con un muelle sobre el scroll. Cada mapa `m*.webp` lleva dos canales: **rojo = cuándo cambia cada píxel**, **verde = cuánto manda ese momento** (1 en las piezas; 0 lejos de ellas, donde solo cambian luz y sombras y se funde todo a la vez). En `obra.py`, `escalonado` hace crecer cada conjunto (pata y tablero, por ejemplo) desde el suelo como una sola pieza y `rellena` reparte el tiempo a sombras y reflejos.
+- `fases.js` — `Fases`: obra con la cámara quieta. Una foto por **estado** y tres maneras de pasar al siguiente (`t` en `estados.js`): `mapa` (cada píxel en su momento; **rojo = cuándo**, **verde = cuánto manda**), `cae` (la pieza llega: `d` = desde dónde, `k` escala, `g` giro, `c` centro, `z` cercanía; `m*` es su silueta y `p*`, si hace falta, la pieza sin nada delante) y `funde` (solo luz). `z*` es el relieve: con el ratón, lo cercano se mueve más. `trazo` ordena cómo se dibuja la línea. Los datos los escribe `monta()` de `dev/tools/obra.py` en `assets/{fases,levanta}/estados.js`: **no tocar a mano**; si cambian, subir `?v=` en `obras.js`.
 - `secciones.js` — proyecto 01 y contacto.
 - `visor.js` — `Visor` (película con movimiento y panorámica, en WebGL), `Mirada` (arrastrar para mirar) y `mapaBits`.
 - `casa360.js` — "Recorrer por libre": `abreCasa(id, V, deNoche)`, con puertas, plano y día/noche. Las posiciones de cámara (`PANOS`) y las puertas (`PASOS`) están en `recorrido.js`.
@@ -88,9 +88,11 @@ python dev/tools/flujo.py           # mapa de movimiento: repetir SIEMPRE que ca
 python dev/tools/volcado.py cocina                    # exporta la cocina original por piezas
 python dev/tools/obra.py prueba d v                   # cocina con la cámara quieta: pruebas a poca resolución (FASES=1,5,6,7, EVP, N)
 python dev/tools/obra.py datos h|v                    # posición, normal y pieza (EXR; hace falta python -m pip install OpenEXR)
-python dev/tools/obra.py fotos h|v                    # las 7 fases a 1920×1080 / 1080×2160, unos 3–5 min cada una en la MX130
-python dev/tools/obra.py mapas h|v                    # dibujo a línea, mapas de transición y fotos → assets/fases (hoja en TMP/prueba)
+python dev/tools/obra.py fotos h|v                    # 21 fotos, una por llegada, unos 4–5 min cada una; REVERSO=1 DEV=CPU: un segundo Blender empieza por el final
+python dev/tools/obra.py mapas h|v                    # dibujo, fotos, mapas, siluetas y relieve → assets/fases (hoja en TMP/prueba)
 python dev/tools/obra.py planos                       # primeros planos de las 6 piezas → assets/fases/i-*.webp
+python dev/tools/levanta.py prueba h|v [estados]      # la casa en obra a poca resolución (TMP/prueba/lv_h.jpg)
+python dev/tools/levanta.py fotos|datos|mapas h|v     # sus fotos (2 min cada una con DEV=CPU), datos y mapas → assets/levanta
 python dev/tools/peliculas.py prueba casa             # Casa Ejemplo: hojas de prueba en TMP/prueba: mirarlas antes de la tanda larga
 python dev/tools/peliculas.py film casa h|v           # su película → assets/cine/casa
 python dev/tools/peliculas.py flujo casa              # su mapa de movimiento: repetir SIEMPRE que cambien los fotogramas
@@ -101,6 +103,7 @@ python dev/tools/site2.py [sinfps] [d|m]   # prueba en escritorio y móvil (sinf
 - Intermedios en `%TEMP%/noa` (`dev/tools/comun.py`). Cada paso continúa donde se cortó; para repetir una imagen, bórrala de `TMP/raw` y `TMP/out`.
 - `dev/blender/noa.py` es el script que corre dentro de Blender: materiales, sol, cielo, refuerzo de luz en ventanas, exposición y modos (recorrido, maqueta, obra, cocina, estancia).
 - `dev/blender/obra.py` es el de la cocina en obra: materiales procedurales (parquet, yeso, ladrillo, hormigón, laca, cuarcita, roble), cerramientos que solo dan luz, pasillo tras la puerta, luz de día/tarde/noche y pases de datos.
+- `dev/blender/levanta.py` lo ejecuta `noa.py` con `LEVANTA=1`: separa el jardín por piezas y añade tierra, replanteo, losa, pilares, forjados, puntales y acopios. Si cambia el fotograma 0 de la película hay que repetir `mapas`.
 - `PRUEBA=1 python dev/tools/blender.py fijas <filtro>` saca las imágenes a un tercio en `TMP/prueba`: **mirarlas siempre antes de una tanda larga**.
 - Si la gráfica se corta, `blender.py` reinicia Blender y sigue. El recorrido entero son unas 4 h por formato en la MX130.
 - Los fotogramas intermedios que salen deformados por el flujo óptico (puertas, giros) se renderizan de verdad (umbral en `film`).
@@ -126,6 +129,8 @@ python dev/tools/site2.py [sinfps] [d|m]   # prueba en escritorio y móvil (sinf
 - 20 de diciembre de 2026: se deja de fundir fotogramas (doble imagen), la casa se recorre en 360° y los renders reales se enseñan a su tamaño. `restaurante.fbx` no es el espacio del proyecto 01, pero **sí es obra original de Noa**: va como proyecto propio.
 - 20 de diciembre de 2026 (tarde): Marc echó de menos la construcción por partes de la cocina (quitarla fue un error) y no le gustó la Casa Ejemplo como recorrido largo más cuatro secciones. Se sustituye por la casa que se abre por plantas y las estancias en ventana.
 - 20 de diciembre de 2026 (noche): la cocina por partes con la cámara girando "se ve muy mal, nada parecido a lo que tenía pensado" (fondo gris, todo de la misma madera, piezas flotando). Se rehace con la **cámara quieta** y obra real por fases, y los tres proyectos pasan a la misma plantilla. La película antigua (`assets/cine/cocina`) ya no se publica.
+
+- 21 de diciembre de 2026: a Marc le gusta la construcción de la cocina y la quiere más dinámica, y la casa construida igual. Las piezas pasan de aparecer con un barrido a llegar volando (reel *Dormitorio*), la luz de día se rehace (salía oscura y marrón) y la Casa Ejemplo se levanta desde el solar (reel *Del plano a la piscina*).
 
 ## 6. Problemas conocidos / siguientes mejoras
 

@@ -34,10 +34,10 @@ def relieve(N, L, b, h, d=0.002, inv=False):
 def parquet():                                               # "Suelo con parquet", del propio modelo: lamas de roble de 1,4 × 0,18 m a junta perdida
     M = nuevo("parquet", rough=0.42); N, L, b = nodos(M); v = coord(N, L)
     br = N.new("ShaderNodeTexBrick"); br.offset = 0.37; br.inputs["Scale"].default_value = 1; br.inputs["Brick Width"].default_value = 1.4; br.inputs["Row Height"].default_value = 0.18; br.inputs["Mortar Size"].default_value = 0.0012; br.inputs["Mortar Smooth"].default_value = 0.3; br.inputs["Bias"].default_value = 0
-    br.inputs["Color1"].default_value = lin("#bf9a72"); br.inputs["Color2"].default_value = lin("#a9825c"); br.inputs["Mortar"].default_value = lin("#5a3f2a"); L.new(v, br.inputs[0])
+    br.inputs["Color1"].default_value = lin("#b99b79"); br.inputs["Color2"].default_value = lin("#a58868"); br.inputs["Mortar"].default_value = lin("#5a3f2a"); L.new(v, br.inputs[0])
     veta = N.new("ShaderNodeTexWave"); veta.wave_type = "BANDS"; veta.bands_direction = "Y"; veta.inputs["Scale"].default_value = 3.2; veta.inputs["Distortion"].default_value = 7; veta.inputs["Detail"].default_value = 3; veta.inputs["Detail Scale"].default_value = 1.6
     mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (0.35, 7, 1); L.new(v, mp.inputs[0]); L.new(mp.outputs[0], veta.inputs[0])
-    mz = N.new("ShaderNodeMix"); mz.data_type = "RGBA"; mz.blend_type = "MULTIPLY"; mz.inputs[0].default_value = 0.22; L.new(br.outputs["Color"], mz.inputs[6]); L.new(rampa(N, L, veta.outputs["Fac"], "#9a7756", "#fff4e6", 0.2, 0.8), mz.inputs[7])
+    mz = N.new("ShaderNodeMix"); mz.data_type = "RGBA"; mz.blend_type = "MULTIPLY"; mz.inputs[0].default_value = 0.22; L.new(br.outputs["Color"], mz.inputs[6]); L.new(rampa(N, L, veta.outputs["Fac"], "#9c8268", "#fff8ef", 0.2, 0.8), mz.inputs[7])
     L.new(mz.outputs[2], b.inputs["Base Color"]); rg = rampa(N, L, ruido(N, L, mp.outputs[0], 30).outputs[0], "#5e5e5e", "#8a8a8a"); L.new(rg, b.inputs["Roughness"]); relieve(N, L, b, br.outputs["Fac"], 0.0015, True); return M
 def yeso(color="#ede7dd", name="yeso"):                      # pintura plástica mate sobre yeso
     M = nuevo(name, color, 0.88); N, L, b = nodos(M); n = ruido(N, L, coord(N, L), 60, 4); relieve(N, L, b, n.outputs[0], 0.0006)
@@ -46,7 +46,7 @@ def ladrillo():                                              # tabique de ladril
     M = nuevo("ladrillo", rough=0.92); N, L, b = nodos(M); v = coord(N, L)
     sep = N.new("ShaderNodeSeparateXYZ"); L.new(v, sep.inputs[0]); cmb = N.new("ShaderNodeCombineXYZ"); ad = N.new("ShaderNodeMath"); ad.operation = "ADD"; L.new(sep.outputs[0], ad.inputs[0]); L.new(sep.outputs[1], ad.inputs[1]); L.new(ad.outputs[0], cmb.inputs[0]); L.new(sep.outputs[2], cmb.inputs[1])
     br = N.new("ShaderNodeTexBrick"); br.offset = 0.5; br.inputs["Scale"].default_value = 1; br.inputs["Brick Width"].default_value = 0.25; br.inputs["Row Height"].default_value = 0.125; br.inputs["Mortar Size"].default_value = 0.009; br.inputs["Mortar Smooth"].default_value = 0.2; br.inputs["Bias"].default_value = 0
-    br.inputs["Color1"].default_value = lin("#b5683f"); br.inputs["Color2"].default_value = lin("#9c5431"); br.inputs["Mortar"].default_value = lin("#a59a8a"); L.new(cmb.outputs[0], br.inputs[0])
+    br.inputs["Color1"].default_value = lin("#ab6a4a"); br.inputs["Color2"].default_value = lin("#95583b"); br.inputs["Mortar"].default_value = lin("#a59a8a"); L.new(cmb.outputs[0], br.inputs[0])
     n = ruido(N, L, v, 18, 8, 0.7); mz = N.new("ShaderNodeMix"); mz.data_type = "RGBA"; mz.blend_type = "MULTIPLY"; mz.inputs[0].default_value = 0.35; L.new(br.outputs["Color"], mz.inputs[6]); L.new(rampa(N, L, n.outputs[0], "#9a9a9a", "#ffffff", 0.3, 0.75), mz.inputs[7]); L.new(mz.outputs[2], b.inputs["Base Color"])
     mx = N.new("ShaderNodeMath"); mx.operation = "MULTIPLY"; L.new(br.outputs["Fac"], mx.inputs[0]); mx.inputs[1].default_value = -1; a2 = N.new("ShaderNodeMath"); a2.operation = "ADD"; L.new(mx.outputs[0], a2.inputs[0]); L.new(n.outputs[0], a2.inputs[1]); relieve(N, L, b, a2.outputs[0], 0.006); return M
 def hormigon(name="hormigon", a="#8e877d", c="#b3aca1"):     # solera y forjado
@@ -132,7 +132,13 @@ PU = J["piezas"]["puerta"]                                     # pasillo detrás
 caja("pasillo_suelo", (PU[0] - 0.6, Y0 - 0.2, Z0 - 2.6), (PU[3] + 0.6, Y0 - 0.001, Z0 - 0.17), "parquet"); caja("pasillo_fondo", (PU[0] - 0.6, Y0, Z0 - 2.85), (PU[3] + 0.6, YT, Z0 - 2.6), "yeso")
 caja("pasillo_izq", (PU[0] - 0.85, Y0, Z0 - 2.6), (PU[0] - 0.6, YT, Z0 - 0.17), "yeso"); caja("pasillo_der", (PU[3] + 0.6, Y0, Z0 - 2.6), (PU[3] + 0.85, YT, Z0 - 0.17), "yeso"); caja("pasillo_techo", (PU[0] - 0.85, YT, Z0 - 2.85), (PU[3] + 0.85, YT + 0.2, Z0 - 0.17), "techo")
 fuera = caja("fuera", (2.4, -0.4, -30), (40, -0.3, 30), "solera")    # el suelo de fuera, que se ve por la ventana
-MAT_FUERA = nuevo("jardin", "#8c8a6a", 0.9); fuera.data.materials[0] = MAT_FUERA
+MAT_FUERA = nuevo("jardin", "#4f5a38", 0.9); fuera.data.materials[0] = MAT_FUERA
+def follaje():                                               # lo que se ve por la ventana: jardín desenfocado, como en una foto de interiores
+    M = nuevo("follaje"); N, L = M.node_tree.nodes, M.node_tree.links; v = coord(N, L); em = N.new("ShaderNodeEmission"); FOL.append(em)
+    a = N.new("ShaderNodeTexVoronoi"); a.feature = "SMOOTH_F1"; a.inputs["Scale"].default_value = 1.1; a.inputs["Smoothness"].default_value = 1; L.new(v, a.inputs[0]); verde = rampa(N, L, a.outputs["Distance"], "#a9b77f", "#4f6b41", 0.05, 0.75)
+    s = N.new("ShaderNodeSeparateXYZ"); L.new(v, s.inputs[0]); n = ruido(N, L, v, 0.5, 3); ad = N.new("ShaderNodeMath"); ad.operation = "MULTIPLY_ADD"; ad.inputs[1].default_value = 2.4; L.new(n.outputs[0], ad.inputs[0]); L.new(s.outputs[2], ad.inputs[2])
+    c = N.new("ShaderNodeMapRange"); c.inputs[1].default_value = 3.6; c.inputs[2].default_value = 4.6; L.new(ad.outputs[0], c.inputs[0]); mz = N.new("ShaderNodeMix"); mz.data_type = "RGBA"; L.new(c.outputs[0], mz.inputs[0]); L.new(verde, mz.inputs[6]); mz.inputs[7].default_value = lin("#dfe9ee"); ti = N.new("ShaderNodeMix"); ti.data_type = "RGBA"; ti.blend_type = "MULTIPLY"; ti.inputs[0].default_value = 1; L.new(mz.outputs[2], ti.inputs[6]); FOL.append(ti); L.new(ti.outputs[2], em.inputs[0]); L.new(em.outputs[0], N["Material Output"].inputs[0]); return M
+FOL = []; MAT["follaje"] = follaje(); telon = caja("telon", (13, -3, -26), (13.1, 14, 14), "follaje"); telon.visible_diffuse = telon.visible_glossy = telon.visible_shadow = False
 for x in OBJ: x["base"] = x["o"].data.materials[0]
 
 # ---------- luz: cielo, sol por la ventana, lámparas y tiras led ----------
@@ -142,18 +148,19 @@ VENT = J["piezas"]["ventana"]
 def area(nombre, pos, mira, tam, color, camara=False):
     d = bpy.data.lights.new(nombre, "AREA"); d.shape = "RECTANGLE"; d.size, d.size_y = tam; d.color = color; o = bpy.data.objects.new(nombre, d); o.location = V(pos); o.rotation_euler = (V(mira) - V(pos)).to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(o); o.visible_camera = o.visible_glossy = camara; return o
 HUECO = area("hueco", [2.35, (VENT[1] + VENT[4]) / 2, (VENT[2] + VENT[5]) / 2], [0, (VENT[1] + VENT[4]) / 2, (VENT[2] + VENT[5]) / 2], (VENT[5] - VENT[2], VENT[4] - VENT[1]), (1, 0.96, 0.9))
-RELLENO = area("relleno", [-3.6, 2.2, 4.4], [0.6, 1.0, -1.0], (2.4, 1.4), (1, 0.93, 0.84))   # luz de relleno detrás de la cámara, como un fotógrafo de interiores
+RELLENO = area("relleno", [-3.6, 1.35, 4.4], [0.6, 1.75, -1.0], (3.0, 1.8), (1, 0.98, 0.96))   # luz de relleno detrás de la cámara, como un fotógrafo de interiores
 LAMPS = []
 for l in J["lights"]:
     d = bpy.data.lights.new("colgante", "POINT"); d.color = (1, 0.76, 0.5); d.shadow_soft_size = 0.05; o = bpy.data.objects.new("colgante", d); o.location = V([l["x"], l["y"] - 0.06, l["z"]]); sc.collection.objects.link(o); LAMPS.append(o)
 F = J["piezas"]["foco"]; TIRA = area("tira", [(F[0] + F[3]) / 2 - 0.12, F[1] - 0.02, (F[2] + F[5]) / 2], [(F[0] + F[3]) / 2 - 0.12, 0, (F[2] + F[5]) / 2], (0.12, F[5] - F[2]), (1, 0.8, 0.56))
-LUZ = {"dia": dict(sol=(0.8, 0.46, -0.38), fuerza=4.6, color=(1, 0.9, 0.78), cielo=0.35, hueco=7, relleno=40, lamp=0),          # sol de mañana: entra por la ventana y cruza el suelo hacia la cámara
-       "tarde": dict(sol=(0.95, 0.24, -0.2), fuerza=6.5, color=(1, 0.55, 0.28), cielo=0.07, hueco=1.6, relleno=7, lamp=0.85),     # sol bajo y naranja, la sala ya en penumbra
-       "noche": dict(sol=(0.5, 0.6, 0.6), fuerza=0.0, color=(0.6, 0.7, 1), cielo=0.006, hueco=0.08, relleno=0.12, lamp=1.35)}
+LUZ = {"dia": dict(sol=(0.8, 0.46, -0.38), fuerza=5.2, color=(1, 0.94, 0.86), cielo=0.35, hueco=16, relleno=120, lamp=0, fuera=1.5),          # sol de mañana: entra por la ventana y cruza el suelo hacia la cámara
+       "tarde": dict(sol=(0.95, 0.24, -0.2), fuerza=6.5, color=(1, 0.55, 0.28), cielo=0.07, hueco=1.6, relleno=9, lamp=0.85, fuera=0.9),     # sol bajo y naranja, la sala ya en penumbra
+       "noche": dict(sol=(0.5, 0.6, 0.6), fuerza=0.0, color=(0.6, 0.7, 1), cielo=0.006, hueco=0.08, relleno=0.12, lamp=1.35, fuera=0.012)}
 def luz(k):
     L_ = LUZ[k]; v = V(L_["sol"]).normalized(); SOL.rotation_euler = v.to_track_quat("Z", "Y").to_euler(); SOL.data.energy = L_["fuerza"]; SOL.data.color = L_["color"]; SOL.hide_render = L_["fuerza"] <= 0
     sky.sun_elevation = math.asin(v.z) if k != "noche" else math.radians(-4); sky.sun_rotation = math.atan2(v.x, v.y); bg.inputs[1].default_value = L_["cielo"]
-    HUECO.data.energy = L_["hueco"] * 2; HUECO.data.color = (1, 0.95, 0.88) if k == "dia" else (1, 0.7, 0.48) if k == "tarde" else (0.55, 0.65, 1); RELLENO.data.energy = L_["relleno"]
+    HUECO.data.energy = L_["hueco"] * 2; HUECO.data.color = (0.97, 0.98, 1) if k == "dia" else (1, 0.7, 0.48) if k == "tarde" else (0.55, 0.65, 1); RELLENO.data.energy = L_["relleno"]; RELLENO.data.color = (1, 0.985, 0.965) if k == "dia" else (1, 0.86, 0.72)
+    FOL[0].inputs[1].default_value = L_["fuera"]; FOL[1].inputs[7].default_value = (1, 1, 1, 1) if k == "dia" else (1, 0.5, 0.24, 1) if k == "tarde" else (0.5, 0.65, 1, 1)
     for o in LAMPS: o.data.energy = 30 * L_["lamp"]; o.hide_render = L_["lamp"] <= 0
     TIRA.data.energy = 26 * L_["lamp"]; TIRA.hide_render = L_["lamp"] <= 0
     MAT["led"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 18 * L_["lamp"]; MAT["bombilla"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 10 * L_["lamp"]
@@ -161,7 +168,7 @@ def luz(k):
 
 # ---------- fases: qué se ve y con qué material ----------
 MUEBLE = lambda t: t.startswith("mueble") and t not in ("mueble10", "mueble5")
-def fase(k):
+def fase(k, pone=()):                                        # pone: piezas de la fase siguiente que ya están en su sitio (cada una llega sola)
     for x in OBJ:
         o, t = x["o"], x["tag"]; M = x["base"]; oculto = False
         if (t.startswith(("muro", "cierre", "pasillo_")) and "suelo" not in t and "techo" not in t) and k <= 1: M = MAT["ladrillo"]
@@ -171,6 +178,7 @@ def fase(k):
         if t in ("puerta", "mecanismo") and k <= 2: oculto = True
         if MUEBLE(t) and k <= 3: oculto = True
         if (t.startswith(("aparato", "silla")) or t in ("mueble10", "mueble5", "lampara", "foco")) and k <= 4: oculto = True
+        if t in pone: oculto = False
         o.hide_render = oculto
         if o.data.materials[0] != M: o.data.materials[0] = M
     luz("dia" if k <= 5 else "tarde" if k == 6 else "noche")
@@ -183,7 +191,7 @@ if dev != "CPU":
     prefs.compute_device_type = dev; prefs.get_devices()
     for x in prefs.devices: x.use = x.type == dev
     c.device = "GPU"
-c.use_adaptive_sampling = True; c.adaptive_threshold = 0.012; c.max_bounces = 8; c.diffuse_bounces = 5; c.glossy_bounces = 4; c.transparent_max_bounces = 8; c.transmission_bounces = 4; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 6
+c.use_adaptive_sampling = True; c.adaptive_threshold = 0.025; c.max_bounces = 8; c.diffuse_bounces = 5; c.glossy_bounces = 4; c.transparent_max_bounces = 8; c.transmission_bounces = 4; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 6
 DATOS = {}
 def datos(k):                                                # material que pinta el dato en vez de la luz: posición, normal o pieza
     if k in DATOS: return DATOS[k]
@@ -202,7 +210,7 @@ def datos(k):                                                # material que pint
 EV = float(os.environ.get("EV", "0"))
 for n, j in enumerate(jobs):
     if os.path.exists(j["out"]) and not j.get("repite"): print("LISTO", n + 1, len(jobs), "ya estaba", flush=True); continue
-    t0 = time.time(); fase(j["fase"]); P = j["cam"]; cam.data.angle = math.radians(P["f"]); p, t = V(P["p"]), V(P["t"]); cam.location = p; cam.rotation_euler = (t - p).to_track_quat("-Z", "Y").to_euler(); cam.data.shift_x, cam.data.shift_y = P.get("shift", (0, 0))
+    t0 = time.time(); fase(j["fase"], j.get("pone", ())); P = j["cam"]; cam.data.angle = math.radians(P["f"]); p, t = V(P["p"]), V(P["t"]); cam.location = p; cam.rotation_euler = (t - p).to_track_quat("-Z", "Y").to_euler(); cam.data.shift_x, cam.data.shift_y = P.get("shift", (0, 0))
     r.resolution_x, r.resolution_y, r.resolution_percentage = j["w"], j["h"], 100; r.filepath = j["out"]
     if j.get("datos"):
         bpy.context.view_layer.material_override = datos(j["datos"]); c.samples = 1; c.use_denoising = False; c.use_adaptive_sampling = False; c.filter_width = 0.01; c.max_bounces = 0

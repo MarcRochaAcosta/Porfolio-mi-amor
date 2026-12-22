@@ -2,20 +2,21 @@
    Los tres proyectos siguen la misma plantilla: portada con ficha (.ph), recorrido, detalles (.det) y siguiente (.sig).
    Las obras que avanzan con el scroll están en obras.js (fases.js y cine.js); el proyecto 01 y el contacto, en secciones.js. */
 import { initSecciones } from "./secciones.js?v=6";
-import { initObras, PIEZAS } from "./obras.js?v=3";
+import { initObras, PIEZAS } from "./obras.js?v=4";
 import { abreCasa } from "./casa360.js?v=3";
-import { esAlto } from "./cine.js?v=1";
+import { esAlto } from "./cine.js?v=2";
 import { ITEMS, STOPS } from "./recorrido.js?v=4";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, V = "?v=5";   // V: súbelo al volver a renderizar
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, V = "?v=6";   // V: súbelo al volver a renderizar
 let view = "inicio", vh = innerHeight;                             // inicio (portada + elegir proyecto) · p1 · cocina · casa
 const intro = $("#intro"), bar = $("#load span");
 
 /* ---------- desplazamiento suave a una parada ---------- */
 let glideRaf = 0, glideGoal = null;   // glideGoal: adónde va el deslizamiento en marcha (para encadenar pulsaciones de «Siguiente»)
-function glideTo(y, T) { cancelAnimationFrame(glideRaf); const y0 = scrollY, d = y - y0; T = reduced ? 0 : T || Math.min(2200, 700 + Math.abs(d) * 0.35); const t0 = performance.now(); glideGoal = y;
-  if (!T) { glideGoal = null; return scrollTo(0, y); } const step = (now) => { const t = Math.min(1, (now - t0) / T), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; scrollTo(0, y0 + d * e); if (t < 1) glideRaf = requestAnimationFrame(step); else glideGoal = null; }; glideRaf = requestAnimationFrame(step); }
+function glideTo(y, T, lento) {   // lento: dentro de una obra, a paso constante y sin prisa, para que se vea llegar cada pieza
+  cancelAnimationFrame(glideRaf); const y0 = scrollY, d = y - y0; T = reduced ? 0 : T || (lento ? Math.min(4600, 1200 + Math.abs(d) * 1.25) : Math.min(2200, 700 + Math.abs(d) * 0.35)); const t0 = performance.now(); glideGoal = y;
+  if (!T) { glideGoal = null; return scrollTo(0, y); } const step = (now) => { const t = Math.min(1, (now - t0) / T), e = lento ? (1 - Math.cos(Math.PI * t)) / 2 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; scrollTo(0, y0 + d * e); if (t < 1) glideRaf = requestAnimationFrame(step); else glideGoal = null; }; glideRaf = requestAnimationFrame(step); }
 const paraGlide = () => { cancelAnimationFrame(glideRaf); glideGoal = null; };
 ["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => addEventListener(t, (e) => { if (!(e.target.closest && e.target.closest("#sigue"))) paraGlide(); }, { passive: true }));   // también al arrastrar la barra (salvo al pulsar «Siguiente», que encadena)
 
@@ -127,7 +128,7 @@ addEventListener("keydown", (e) => {
   if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
   const lado = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (ficha) { if (lado) { e.preventDefault(); otra(lado); } return; }
   const c = obras[view], d = lado || { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!c || !d || c.y > c.el.offsetHeight - vh) return;   // dentro de una obra, las flechas van de parada en parada
-  const ys = c.paradas.map((f) => f()), n = d > 0 ? ys.find((y) => y > scrollY + 4) : ys.filter((y) => y < scrollY - 4).pop(); if (n !== undefined) { e.preventDefault(); glideTo(n); }
+  const ys = c.paradas.map((f) => f()), n = d > 0 ? ys.find((y) => y > scrollY + 4) : ys.filter((y) => y < scrollY - 4).pop(); if (n !== undefined) { e.preventDefault(); glideTo(n, 0, true); }
 });
 
 /* ---------- «Siguiente»: un botón fijo que lleva a la parte siguiente de cada vista ----------
@@ -150,14 +151,14 @@ function sigueTick(now, sy, ip) {
     const ver = !!sigNext && ip >= 1 && sy > first + vh * 0.5 && !document.body.classList.contains("split");
     sigue.classList.toggle("is-on", ver); sigue.tabIndex = ver ? 0 : -1; sigue.setAttribute("aria-hidden", String(!ver));
     if (sigNext && sigNext.n !== sigTxt) { sigTxt = sigNext.n; sigueB.textContent = sigTxt; sigue.setAttribute("aria-label", `Siguiente: ${sigTxt}`); sigueB.classList.remove("swap"); void sigueB.offsetWidth; sigueB.classList.add("swap"); }
+    document.body.classList.toggle("en-detalles", i > 0 && sigL[i - 1].n === "Detalles");
     sigueR.style.strokeDashoffset = (126 * (1 - Math.min(1, Math.max(0, (sy - first) / (last - first || 1))))).toFixed(1);
   }
   sigue.classList.toggle("espera", now - sigQuieto > 4000);   // si nadie se mueve, la flecha invita a seguir
 }
 sigue.addEventListener("click", () => {
   const ys = sigL.map((p) => p.y()), base = glideGoal ?? scrollY, i = ys.findIndex((y) => y > base + 8); if (i < 0) return;
-  const d = ys[i] - scrollY, T = sigL[i].paso ? Math.min(2400, 1300 + Math.abs(d) * 0.25) : undefined;   // dentro de un recorrido, más pausado: que se vea cómo se construye
-  sigSy = -1; glideTo(ys[i], T);
+  sigSy = -1; glideTo(ys[i], 0, !!sigL[i].paso);
 });
 /* al llegar a los detalles, las tarjetas entran una tras otra */
 const ioDet = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); ioDet.unobserve(e.target); } }), { rootMargin: "0px 0px -18% 0px" });
@@ -173,7 +174,7 @@ function tick(now) {
   if (view === "inicio" && ip < 0.05) elige.classList.remove("is-in");
   const c = obras[view]; if (c && c.y < c.el.offsetHeight) c.paso(dt);
   sigueTick(now, sy, ip);
-  document.body.classList.toggle("on-dark", ip > 0.7 && darks.some((d) => { const r = d.getBoundingClientRect(); return r.top < 40 && r.bottom > 40 && !d.matches(".cine--cocina.is-dibujo"); }));
+  document.body.classList.toggle("on-dark", ip > 0.7 && darks.some((d) => { const r = d.getBoundingClientRect(); return r.top < 40 && r.bottom > 40 && !d.matches(".cine.is-dibujo"); }));
   requestAnimationFrame(tick);
 }
 window.__camara = () => (obras[view] ? [obras[view].cur, obras[view].goal] : [scrollY]).map((v) => v.toFixed(3)).join();   // para las pruebas

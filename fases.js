@@ -1,84 +1,129 @@
-/* Fases: una obra con la cámara quieta (assets/fases). Hay una foto por fase y, entre dos fotos, un mapa que dice cuándo cambia cada píxel:
-   así los muros suben, el yeso avanza, el parquet se coloca fila a fila y cada mueble crece desde el suelo. Lo genera dev/tools/obra.py.
-   El scroll lleva la posición (0 = dibujo … n-1 = acabada) con un muelle; mapa = [[alturas de pantalla, fase], …], los tramos iguales son pausas. */
+/* Fases: una obra con la cámara quieta. Hay una foto por estado (cada muro, cada mueble y cada pieza que llega) y el scroll lleva de una a otra.
+   Tres maneras de pasar de un estado al siguiente:
+     mapa  → cada píxel cambia en su momento (los muros suben ladrillo a ladrillo, el rodillo pinta, el parquet se coloca lama a lama)
+     cae   → la pieza llega volando a su sitio, con desenfoque de movimiento; su sombra aparece al posarse
+     funde → solo cambia la luz (tarde, noche)
+   Además cada foto lleva su relieve: al mover el ratón, lo cercano se desplaza más que lo lejano y la imagen tiene profundidad.
+   Lo generan dev/tools/obra.py y levanta.py: assets/<obra>[/v]/ s* fotos · m* mapas o siluetas · p* piezas sueltas · z* relieve · trazo, y estados.js con los datos.
+   mapa = [[alturas de pantalla, fase], …]; los tramos con la misma fase son pausas. La posición sigue al scroll con un muelle. */
 import { pide } from "./visor.js?v=2";
 
-const ease = (t) => t * t * (3 - 2 * t);
+const ease = (t) => t * t * (3 - 2 * t), ss = (a, b, x) => ease(Math.min(1, Math.max(0, (x - a) / (b - a))));
 export const esAlto = () => innerWidth / innerHeight < 0.8;
 
 const VS = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }";
 const FS = `precision highp float;
-uniform sampler2D A, B, M; uniform vec2 res; uniform vec4 caja; uniform float t, w, brillo, fundido, zoom;
+uniform sampler2D A, B, M, ZA, ZB, O, P; uniform vec2 res, par, d, dv, c; uniform vec4 caja; uniform float t, w, brillo, modo, zoom, hondo, ar, sc, gi, zc, trazo;
+const float FOCO = .32;
+vec2 mira(sampler2D z, vec2 uv) {   // desplaza cada punto según lo cerca que está (dos pasadas: la segunda ya mira donde toca)
+  float h = texture2D(z, uv).r; vec2 q = (uv - .5) / (1. + hondo * h) + .5 + par * (h - FOCO); h = texture2D(z, q).r; return (uv - .5) / (1. + hondo * h) + .5 + par * (h - FOCO);
+}
+float suelta(vec2 uv, vec2 dd, out vec2 q) {   // silueta de la pieza que llega, en el sitio por el que va
+  vec2 p = (uv - .5) / (1. + hondo * zc) + .5 + par * (zc - FOCO) - c - dd; p.x *= ar; float s = sin(gi), k = cos(gi); p = vec2(k * p.x + s * p.y, -s * p.x + k * p.y) / sc; p.x /= ar; q = p + c;
+  vec2 e = step(vec2(0.), q) * step(q, vec2(1.)); return texture2D(M, q).r * e.x * e.y;
+}
 void main() {
   vec2 q = gl_FragCoord.xy / res; q.y = 1. - q.y; vec2 uv = (q - caja.xy) / caja.zw; uv = (uv - .5) / zoom + .5;
-  vec3 a = texture2D(A, uv).rgb, b = texture2D(B, uv).rgb;
-  vec2 mg = texture2D(M, uv).rg; float m = mg.r, g = fundido > .5 ? 0. : mg.g, tt = t * (1. + 2. * w) - w, todo = t * t * (3. - 2. * t);
-  float k = mix(todo, smoothstep(m - w, m + w, tt), g);   // g: 1 en las piezas (cada píxel en su momento); 0 donde solo cambia la luz (se funde todo a la vez)
-  float cambia = clamp(length(b - a) * 5., 0., 1.) * g;   // el brillo del frente, solo donde algo aparece de verdad
-  vec3 c = mix(a, b, k) + brillo * cambia * exp(-pow((tt - m) / (w * 1.3), 2.)) * vec3(1., .84, .62) * .2;
-  gl_FragColor = vec4(c, 1.);
+  vec2 ua = mira(ZA, uv); vec3 a = texture2D(A, ua).rgb, f;
+  if (trazo < 1.) {   // el dibujo se traza solo; la punta del lápiz va en terracota
+    float o = texture2D(O, ua).r, x = trazo * 1.12 - o, tinta = clamp((.86 - dot(a, vec3(.3, .59, .11))) * 1.6, 0., 1.); vec3 papel = vec3(.957, .937, .918);
+    a = mix(papel, mix(a, mix(papel, vec3(.72, .4, .29), min(1., tinta * 1.5)), exp(-pow(x / .05, 2.))), smoothstep(-.012, .012, x));
+  }
+  if (t <= 0.) f = a;
+  else {
+    vec2 ub = mira(ZB, uv); vec3 b = texture2D(B, ub).rgb; float todo = t * t * (3. - 2. * t);
+    if (modo > 1.5) f = mix(a, b, todo);
+    else if (modo > .5) {
+      float en = texture2D(M, ub).r, sombra = smoothstep(.34, .84, t); f = mix(a, b, sombra * (1. - en)); vec3 s = vec3(0.); float al = 0.;
+      for (int i = 0; i < 6; i++) { vec2 qq; float m = suelta(uv, d + dv * (float(i) / 5. - .5), qq); s += texture2D(P, qq).rgb * m; al += m; }
+      if (al > 0.) f = mix(f, s / al, al / 6. * smoothstep(0., .16, t)); f = mix(f, b, smoothstep(.86, 1., t));
+    } else {
+      vec2 mg = texture2D(M, ub).rg; float m = mg.r, g = mg.g, tt = t * (1. + 2. * w) - w, k = mix(todo, smoothstep(m - w, m + w, tt), g);   // g: 1 donde cada píxel tiene su momento; 0 donde solo cambia la luz
+      f = mix(a, b, k) + brillo * clamp(length(b - a) * 5., 0., 1.) * g * exp(-pow((tt - m) / (w * 1.3), 2.)) * vec3(1., .84, .62) * .2;
+    }
+  }
+  gl_FragColor = vec4(f, 1.);
 }`;
+const U = ["A", "B", "M", "ZA", "ZB", "O", "P", "res", "par", "d", "dv", "c", "caja", "t", "w", "brillo", "modo", "zoom", "hondo", "ar", "sc", "gi", "zc", "trazo"];
 
 export class Fases {
-  constructor(el, { dir, n, mapa, V, reduced, pasos = {}, pinta = () => {} }) {
-    Object.assign(this, { el, dir: dir.replace(/\/$/, ""), n, mapa, V, reduced, pasos, pinta }); this.cv = el.querySelector("canvas"); this.pin = el.querySelector(".cine__pin");
-    this.cur = this.vel = this.goal = 0; this.need = true; this.vuelta = 0; this.tex = new Map(); this.gl = this.iniciaGL(); if (!this.gl) this.ctx = this.cv.getContext("2d", { alpha: false }); this.formato();
+  /* estados: { h: [{ id, f, t, … }], v: […] } · cv: su canvas · desde: alturas de pantalla antes de empezar · plano: al acabar, la imagen queda exacta (enlaza con la película) */
+  constructor(el, { dir, n, mapa, V, reduced, estados, cv, desde = 0, plano = false, pasos = {}, pinta = () => {} }) {
+    Object.assign(this, { el, dir: dir.replace(/\/$/, ""), n, mapa, V, reduced, est: estados, desde, plano, pasos, pinta }); this.cv = cv || el.querySelector("canvas"); this.pin = el.querySelector(".cine__pin");
+    this.cur = this.vel = this.goal = 0; this.need = true; this.tex = new Map(); this.trazo = reduced ? 1 : 0; this.px = this.py = this.qx = this.qy = 0; this.da = [0, 0]; this.gl = this.iniciaGL(); this.ctx = this.gl ? null : this.cv.getContext("2d", { alpha: false }); this.formato();
+    if (!reduced) this.pin.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { this.qx = (e.clientX / innerWidth) * 2 - 1; this.qy = (e.clientY / innerHeight) * 2 - 1; } }, { passive: true });
   }
+  get largo() { return this.mapa[this.mapa.length - 1][0]; }
   iniciaGL() {
     const gl = this.cv.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false }); if (!gl) return null;
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0); this.u = {}; ["A", "B", "M", "res", "caja", "t", "w", "brillo", "fundido", "zoom"].forEach((k) => (this.u[k] = gl.getUniformLocation(pr, k)));
-    gl.uniform1i(this.u.A, 0); gl.uniform1i(this.u.B, 1); gl.uniform1i(this.u.M, 2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    this.cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.tex.clear(); }); this.cv.addEventListener("webglcontextrestored", () => { this.gl = this.iniciaGL(); this.need = true; });
-    const z = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, z); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([128, 0, 0])); this.vacio = z; return gl;
+    const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0); this.u = {}; U.forEach((k) => (this.u[k] = gl.getUniformLocation(pr, k))); U.slice(0, 7).forEach((k, i) => gl.uniform1i(this.u[k], i)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    if (!this.oye) { this.oye = true; this.cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.tex.clear(); }); this.cv.addEventListener("webglcontextrestored", () => { this.gl = this.iniciaGL(); this.need = true; }); }
+    const z = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, z); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([82, 0, 0])); this.vacio = z; return gl;   // 82/255 = FOCO: sin relieve, nada se desplaza
   }
-  formato() {   // dos juegos: horizontal 16:9 y vertical 1:2
-    const alto = esAlto(); if (alto === this.alto) return false; this.alto = alto; this.ar = alto ? 0.5 : 16 / 9; this.base = `${this.dir}/${alto ? "v/" : ""}`;
-    this.id = (this.id || 0) + 1; this.blobs = new Map(); this.tareas = {}; this.tex.forEach((t) => this.gl && this.gl.deleteTexture(t.t)); this.tex.clear(); (this.bits || new Map()).forEach((b) => b.close && b.close()); this.bits = new Map(); this.need = true; return true;
+  formato() {   // dos juegos: horizontal y vertical 1:2
+    const alto = esAlto(); if (alto === this.alto) return false; this.alto = alto; this.ar = alto ? 0.5 : 16 / 9; this.base = `${this.dir}/${alto ? "v/" : ""}`; const d = this.est[alto ? "v" : "h"]; this.E = d.e; this.zn = d.zn; this.zf = d.zf; this.im = new Map();
+    this.id = (this.id || 0) + 1; (this.sube || []).forEach((e) => e.im && e.im.close()); this.sube = []; this.blobs = new Map(); this.tareas = {}; this.tex.forEach((t) => (this.gl ? this.gl.deleteTexture(t.t) : t.t && t.t.close && t.t.close())); this.tex.clear(); this.need = true; return true;
   }
   url(k) { return `${this.base}s${k}.webp${this.V}`; }
-  mapaUrl(k) { return `${this.base}m${k}.webp${this.V}`; }
-  /* carga(8): lo justo para empezar (el dibujo, la acabada y lo que hay al lado); carga(): todo */
+  /* carga(8): lo justo para empezar (el dibujo y la primera fase); carga(): todo, en el orden en que se ve */
   carga(salto = 1) {
-    if (this.tareas[salto]) return this.tareas[salto]; const id = this.id, ya = salto === 8 ? Promise.resolve() : this.carga(8);
-    const lista = salto === 8 ? [`s0`, `s${this.n - 1}`, `s1`, `m1`] : [...Array(this.n).keys()].flatMap((k) => [`s${k}`, ...(k && !(this.pasos[k] || {}).fundido ? [`m${k}`] : [])]);   // las fases que se funden no llevan mapa
+    if (this.tareas[salto]) return this.tareas[salto]; const id = this.id, ya = salto === 8 ? Promise.resolve() : this.carga(8), de = (e, i) => [`s${e.id}`, `z${e.id}`, ...(i && e.t !== "funde" ? [`m${e.id}`] : []), ...(e.p ? [`p${e.id}`] : [])];
+    const lista = salto === 8 ? ["trazo", ...this.E.slice(0, 2).flatMap(de)] : this.E.flatMap(de);
     return (this.tareas[salto] = ya.then(async () => { let i = 0; const cola = lista.filter((k) => !this.blobs.has(k));
-      const obrero = async () => { while (i < cola.length && id === this.id) { const k = cola[i++], u = k[0] === "s" ? this.url(+k.slice(1)) : this.mapaUrl(+k.slice(1)); const b = await pide(u).then((r) => (r.ok ? r.blob() : null)).catch(() => null); if (b && id === this.id) { this.blobs.set(k, b); this.need = true; } } };
-      await Promise.all(Array.from({ length: 4 }, obrero)); if (salto === 1 && id === this.id) this.el.classList.add("is-full"); }));
+      const obrero = async () => { while (i < cola.length && id === this.id) { const k = cola[i++], b = await pide(`${this.base}${k}.webp${this.V}`).then((r) => (r.ok ? r.blob() : null)).catch(() => null); if (b && id === this.id) { this.blobs.set(k, b); this.need = true; } } };
+      await Promise.all(Array.from({ length: 6 }, obrero)); if (salto === 1 && id === this.id) this.el.classList.add("is-full"); }));
   }
-  /* textura de una foto (s) o de un mapa (m), descodificada fuera del hilo principal; solo se guardan las cercanas */
+  /* textura de una imagen, descodificada fuera del hilo principal; solo se guardan las cercanas */
   textura(k) {
     const t = this.tex.get(k); if (t) return t.listo ? t.t : null; const b = this.blobs.get(k); if (!b) return null; const id = this.id, e = { listo: false, t: null }; this.tex.set(k, e);
     createImageBitmap(b, { colorSpaceConversion: "none" }).then((im) => { if (id !== this.id || this.tex.get(k) !== e) return im.close();
-      if (this.gl) { const gl = this.gl, x = gl.createTexture(), f = gl.RGB; gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, f, f, gl.UNSIGNED_BYTE, im);
-        [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((w) => gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE)); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((w) => gl.texParameteri(gl.TEXTURE_2D, w, gl.LINEAR)); im.close(); e.t = x; }
-      else e.t = im;
-      e.listo = true; this.need = true; }, () => this.tex.delete(k)); return null;
+      e.im = im; this.sube.push(e); }, () => this.tex.delete(k)); return null;
   }
-  limpia() { const c = Math.round(this.cur); for (const [k, e] of this.tex) { const i = +k.slice(1), lejos = k[0] === "s" ? Math.abs(i - c) > 2 && i !== 0 : Math.abs(i - 0.5 - c) > 2; if (lejos && e.listo) { this.gl ? this.gl.deleteTexture(e.t) : e.t.close && e.t.close(); this.tex.delete(k); } } }
-  medida() { const d = Math.min(devicePixelRatio || 1, innerWidth > 820 ? 1.5 : 2); this.W = this.pin.clientWidth; this.H = this.pin.clientHeight; this.cv.width = Math.round(this.W * d); this.cv.height = Math.round(this.H * d); this.d = d;
-    const h = Math.max(this.H, this.W / this.ar), w = h * this.ar; this.caja = { x: (this.W - w) / 2, y: (this.H - h) / 2, w, h }; this.el.style.height = `${(this.mapa[this.mapa.length - 1][0] + 1) * this.H}px`; this.need = true; }
-  fase(y) { const s = y / this.H, M = this.mapa; if (s <= 0) return M[0][1]; for (let i = 1; i < M.length; i++) { const [a, f] = M[i - 1], [b, g] = M[i]; if (s <= b) { const t = (s - a) / (b - a); return f + (g - f) * (0.5 * ease(t) + 0.5 * t); } } return M[M.length - 1][1]; }
-  get y() { return -this.el.getBoundingClientRect().top; }
-  get zoom() { return 1 + 0.035 * (this.cur / (this.n - 1)); }       // la cámara se acerca muy poco a lo largo de la obra
-  salta() { this.medida(); this.cur = this.goal = this.fase(this.y); this.vel = 0; this.need = true; }
-  /* la obra acabada se desmonta sola hasta el dibujo; si se toca el scroll, manda el scroll */
-  desmonta(seg = 3.2) { if (this.reduced) return; this.cur = this.n - 1; this.vel = -1; this.need = true; this.vuelta = { t: -0.35, seg, y: scrollY }; }
+  /* sube a la gráfica una imagen por fotograma: varias a la vez darían un tirón */
+  monta(e) {
+    const im = e.im; e.im = null; if (!this.gl) e.t = im;
+    else { const gl = this.gl, x = gl.createTexture(), f = gl.RGB; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, f, f, gl.UNSIGNED_BYTE, im);
+      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((w) => gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE)); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((w) => gl.texParameteri(gl.TEXTURE_2D, w, gl.LINEAR)); im.close(); e.t = x; }
+    e.listo = true; this.need = true;
+  }
+  tramo(f) { const E = this.E; let i = 0; while (i < E.length - 2 && f >= E[i + 1].f) i++; return [i, Math.min(1, Math.max(0, (f - E[i].f) / (E[i + 1].f - E[i].f)))]; }   // entre qué dos estados se está
+  limpia() { const [c] = this.tramo(this.cur), ix = this.ix || (this.ix = {}); if (this.ixE !== this.E) { this.ixE = this.E; this.E.forEach((e, i) => (ix[e.id] = i)); }
+    for (const [k, e] of this.tex) { if (k === "trazo") { if (c > 1 && e.listo) this.tira(k, e); continue; } const i = ix[k.slice(1)]; if ((i < c - 2 || i > c + 4) && e.listo) this.tira(k, e); } }
+  tira(k, e) { this.gl ? this.gl.deleteTexture(e.t) : e.t.close && e.t.close(); this.tex.delete(k); }
+  medida() { const d = Math.min(devicePixelRatio || 1, innerWidth > 820 ? 1.5 : 2); this.W = this.pin.clientWidth; this.H = this.pin.clientHeight; const a = Math.round(this.W * d), b = Math.round(this.H * d); if (this.cv.width !== a || this.cv.height !== b) { this.cv.width = a; this.cv.height = b; } this.d = d;
+    const h = Math.max(this.H, this.W / this.ar), w = h * this.ar; this.caja = { x: (this.W - w) / 2, y: (this.H - h) / 2, w, h }; if (!this.plano) this.el.style.height = `${(this.largo + 1) * this.H}px`; this.need = true; }
+  fase(y) { const s = y / this.H, M = this.mapa; if (s <= 0) return M[0][1]; for (let i = 1; i < M.length; i++) { const [a, f] = M[i - 1], [b, g] = M[i]; if (s <= b) { const t = (s - a) / (b - a); return f + (g - f) * (0.35 * ease(t) + 0.65 * t); } } return M[M.length - 1][1]; }
+  get y() { return -this.el.getBoundingClientRect().top - this.desde * this.H; }
+  salta() { this.medida(); this.cur = this.goal = this.fase(this.y); this.vel = 0; if (this.cur > 0.3) this.trazo = 1; this.need = true; }
+  get suelto() { return this.plano ? 1 - ss(this.n - 1.6, this.n - 1.02, this.cur) : 1; }   // cuánto relieve hay: si enlaza con una película, acaba en cero
+  get zoom() { return 1 + this.suelto * (0.022 + 0.02 * (this.cur / (this.n - 1))); }        // la cámara se acerca muy poco a lo largo de la obra
+  /* dónde se ve en pantalla un punto de la imagen (0–1) que está a tantos metros */
+  sitio([u, v], dist) { const h = Math.min(1, Math.max(0, (1 / dist - 1 / this.zf) / (1 / this.zn - 1 / this.zf))), z = this.zoom, k = 1 + 0.03 * this.suelto * (this.cur / (this.n - 1)) * h, b = this.caja, P = this.par || [0, 0]; u = 0.5 + (u - 0.5 - P[0] * (h - 0.32)) * k * z; v = 0.5 + (v - 0.5 - P[1] * (h - 0.32)) * k * z; return [b.x + u * b.w, b.y + v * b.h]; }
   dibuja() {
-    const i = Math.min(this.n - 2, Math.floor(this.cur)), t = this.cur - i, c = this.caja, cerca = (k) => { for (let d = 0; d < this.n; d++) for (const j of [k - d, k + d]) { const x = j >= 0 && j < this.n && this.textura(`s${j}`); if (x) return x; } return null; };
-    let a = this.textura(`s${i}`), b = t > 0.001 ? this.textura(`s${i + 1}`) : null, m = b ? this.textura(`m${i + 1}`) : null; this.textura(`s${Math.min(this.n - 1, i + 2)}`); this.textura(`m${Math.min(this.n - 1, i + 2)}`); if (i > 0) this.textura(`s${i - 1}`);
-    const p = this.pasos[i + 1] || {}, fundido = p.fundido || (b && !m && !this.gl); if (!a) { a = cerca(t > 0.5 ? i + 1 : i); b = null; } if (!a) return; if (b && !m && !fundido) b = null;
-    if (!this.gl) { const x = this.ctx; x.setTransform(this.d, 0, 0, this.d, 0, 0); x.globalAlpha = 1; x.drawImage(a, c.x, c.y, c.w, c.h); if (b) { x.globalAlpha = ease(t); x.drawImage(b, c.x, c.y, c.w, c.h); x.globalAlpha = 1; } return; }
-    const gl = this.gl, u = this.u; gl.viewport(0, 0, this.cv.width, this.cv.height); [a, b || a, m || this.vacio].forEach((x, k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, x); });
-    gl.uniform2f(u.res, this.cv.width, this.cv.height); gl.uniform4f(u.caja, c.x / this.W, c.y / this.H, c.w / this.W, c.h / this.H); gl.uniform1f(u.t, b ? t : 0); gl.uniform1f(u.w, p.suave || 0.035); gl.uniform1f(u.brillo, p.brillo ?? 1); gl.uniform1f(u.fundido, fundido ? 1 : 0); gl.uniform1f(u.zoom, this.zoom);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const E = this.E, [i, t] = this.tramo(this.cur), e = E[i + 1], T = (k) => this.textura(k), c = this.caja, cerca = (k) => { for (let d = 0; d < E.length; d++) for (const j of [k - d, k + d]) { const x = j >= 0 && j < E.length && T(`s${E[j].id}`); if (x) return [x, E[j].id]; } return [null]; };
+    let a = T(`s${E[i].id}`), ia = E[i].id, b = T(`s${e.id}`), m = e.t === "funde" ? null : T(`m${e.id}`); [2, 3].forEach((k) => { const s = E[i + k]; if (s) { T(`s${s.id}`); T(`z${s.id}`); if (s.t !== "funde") T(`m${s.id}`); if (s.p) T(`p${s.id}`); } }); if (i > 0) { T(`s${E[i - 1].id}`); T(`z${E[i - 1].id}`); if (E[i].t !== "funde") T(`m${E[i].id}`); }
+    const hay = t > 0.001 && b && (m || e.t === "funde" || !this.gl); if (!a || (t > 0.999 && b)) { if (b && (!a || t > 0.999)) { a = b; ia = e.id; } else [a, ia] = cerca(i); } if (!a) return; const mezcla = hay && ia === E[i].id;
+    if (!this.gl) { const x = this.ctx; x.setTransform(this.d, 0, 0, this.d, 0, 0); x.globalAlpha = 1; x.drawImage(a, c.x, c.y, c.w, c.h); if (mezcla) { x.globalAlpha = ease(t); x.drawImage(b, c.x, c.y, c.w, c.h); x.globalAlpha = 1; } return; }
+    const gl = this.gl, u = this.u, S = this.suelto, o = i === 0 && this.trazo < 1 ? T("trazo") : null; gl.viewport(0, 0, this.cv.width, this.cv.height);
+    [a, b || a, m || this.vacio, T(`z${ia}`) || this.vacio, T(`z${e.id}`) || this.vacio, o || this.vacio, (e.p && T(`p${e.id}`)) || b || a].forEach((x, k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, x); });
+    /* la pieza que llega: dónde va ahora y cuánto se ha movido desde el último fotograma (el desenfoque) */
+    let D = [0, 0], G = 0, K = 1; if (mezcla && e.t === "cae") { const p = Math.min(1, t / 0.86), q = Math.pow(1 - p, 2.4); D = [e.d[0] * q, e.d[1] * q]; G = ((e.g || 0) * q * Math.PI) / 180; K = 1 + ((e.k || 1) - 1) * q; }
+    const ig = this.ultimo === e.id, dv = ig ? [D[0] - this.da[0], D[1] - this.da[1]].map((x) => Math.max(-0.035, Math.min(0.035, x))) : [0, 0]; this.da = D; this.ultimo = mezcla ? e.id : ""; this.estela = Math.abs(dv[0]) + Math.abs(dv[1]) > 1e-4;
+    const am = this.alto ? 0.016 : 0.013, vaiven = Math.sin(this.cur * 1.15) * 0.55; this.par = [(this.px * 0.9 + vaiven) * am * S, (this.py * 0.6) * am * S * (this.alto ? 0.5 : 1)];
+    gl.uniform2f(u.res, this.cv.width, this.cv.height); gl.uniform4f(u.caja, c.x / this.W, c.y / this.H, c.w / this.W, c.h / this.H); gl.uniform1f(u.t, mezcla ? t : 0); gl.uniform1f(u.w, e.w || 0.035); gl.uniform1f(u.brillo, e.b || 0); gl.uniform1f(u.modo, e.t === "funde" ? 2 : e.t === "cae" ? 1 : 0); gl.uniform1f(u.zoom, this.zoom); gl.uniform1f(u.hondo, 0.03 * S * (this.cur / (this.n - 1))); gl.uniform2f(u.par, ...this.par); gl.uniform1f(u.ar, this.ar);
+    gl.uniform2f(u.d, ...D); gl.uniform2f(u.dv, ...dv); gl.uniform2f(u.c, ...(e.c || [0.5, 0.5])); gl.uniform1f(u.sc, K); gl.uniform1f(u.gi, G); gl.uniform1f(u.zc, e.z ?? 0.32); gl.uniform1f(u.trazo, o ? this.trazo : i === 0 && !this.reduced && this.trazo < 1 ? 0 : 1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); this.pintada = true;
   }
   paso(dt) {
-    const antes = this.cur; this.goal = this.fase(this.y);
-    if (this.vuelta) { const v = this.vuelta; if (Math.abs(scrollY - v.y) > 3) this.vuelta = 0; else { v.t += dt / v.seg; const t = Math.max(0, Math.min(1, v.t)); this.cur = (this.n - 1) * (1 - (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2)); this.vel = -30; if (t >= 1) { this.vuelta = 0; this.vel = 0; } } }
-    else if (this.reduced) this.cur = this.goal;
+    { let n = this.pintada ? 1 : 99; while (n-- > 0 && this.sube.length) this.monta(this.sube.shift()); }
+    const antes = this.cur, y = this.y; this.goal = this.fase(y);
+    if (this.reduced) this.cur = this.goal;
     else { const w = 7.5, n = 4, h = dt / n; for (let j = 0; j < n; j++) { this.vel = Math.max(-6, Math.min(6, this.vel + (w * w * (this.goal - this.cur) - 2 * w * this.vel) * h)); this.cur += this.vel * h; } this.cur = Math.max(0, Math.min(this.n - 1, this.cur)); if (Math.abs(this.goal - this.cur) < 0.0008 && Math.abs(this.vel) < 0.01) { this.cur = this.goal; this.vel = 0; } }
-    if (Math.abs(antes - this.cur) > 1e-5 || this.need) { this.need = false; this.dibuja(); this.pinta(this.cur); this.limpia(); }
+    /* el dibujo empieza a trazarse cuando asoma, y se vuelve a trazar si se sale y se vuelve */
+    if (!this.reduced) { if (y < -this.H * 0.98) this.trazo = 0; else if (this.trazo < 1 && y > -this.H * 0.55 && this.tex.get("trazo")?.listo) { this.trazo = Math.min(1, this.trazo + dt / 2.6 + (this.cur > 0.05 ? dt * 3 : 0)); this.need = true; } }
+    const k = 1 - Math.exp(-dt * 5); if (Math.abs(this.qx - this.px) + Math.abs(this.qy - this.py) > 0.002) { this.px += (this.qx - this.px) * k; this.py += (this.qy - this.py) * k; if (this.suelto > 0) { this.need = true; this.mueve = true; } }
+    if (Math.abs(antes - this.cur) > 1e-5 || this.need || this.estela) { this.need = false; this.dibuja(); this.pinta(this.cur); this.limpia(); if (this.mueve || antes !== this.cur) { this.mueve = false; this.coloca && this.coloca(); } }
   }
 }

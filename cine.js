@@ -7,10 +7,10 @@ const pad = (n) => String(n).padStart(3, "0"), ease = (t) => t * t * (3 - 2 * t)
 export const esAlto = () => innerWidth / innerHeight < 0.8;       // pantalla vertical: tiene su propia película
 
 export class Cine {
-  constructor(el, { nombre, n, mapa, V, reduced, pinta = () => {} }) {
-    Object.assign(this, { el, nombre, n, mapa, V, reduced, pinta }); this.cv = el.querySelector("canvas"); this.pin = el.querySelector(".cine__pin");
+  constructor(el, { nombre, n, mapa, V, reduced, cv, desde = 0, pinta = () => {} }) {   // desde: alturas de pantalla antes de empezar (lo que ocupa la obra que va delante)
+    Object.assign(this, { el, nombre, n, mapa, V, reduced, desde, pinta }); this.cv = cv || el.querySelector("canvas"); this.pin = el.querySelector(".cine__pin");
     this.visor = new Visor(this.cv); this.ctx = this.visor.ok ? null : this.cv.getContext("2d", { alpha: false });
-    this.cur = this.vel = this.goal = 0; this.need = true; this.vuelta = 0; this.formato();
+    this.cur = this.vel = this.goal = 0; this.need = true; this.formato();
   }
   formato() {   // dos juegos: horizontal 16:9 y vertical 1:2
     const alto = esAlto(); if (alto === this.alto) return false; this.alto = alto; this.ar = alto ? 0.5 : 16 / 9; this.dir = `assets/cine/${this.nombre}/${alto ? "v/" : ""}`;
@@ -32,12 +32,10 @@ export class Cine {
     for (const [i, im] of this.bits) if (Math.abs(i - c) > 34) { im.close(); this.bits.delete(i); }
   }
   medida() { const d = Math.min(devicePixelRatio || 1, innerWidth > 820 ? 1.5 : 2); this.W = this.pin.clientWidth; this.H = this.pin.clientHeight; this.cv.width = Math.round(this.W * d); this.cv.height = Math.round(this.H * d); this.d = d;
-    const h = Math.max(this.H, this.W / this.ar), w = h * this.ar; this.caja = { x: (this.W - w) / 2, y: (this.H - h) / 2, w, h }; this.el.style.height = `${(this.mapa[this.mapa.length - 1][0] + 1) * this.H}px`; this.need = true; }
+    const h = Math.max(this.H, this.W / this.ar), w = h * this.ar; this.caja = { x: (this.W - w) / 2, y: (this.H - h) / 2, w, h }; this.el.style.height = `${(this.desde + this.mapa[this.mapa.length - 1][0] + 1) * this.H}px`; this.need = true; }
   fotograma(y) { const s = y / this.H, M = this.mapa; if (s <= 0) return M[0][1]; for (let i = 1; i < M.length; i++) { const [a, f] = M[i - 1], [b, g] = M[i]; if (s <= b) { const t = (s - a) / (b - a); return f + (g - f) * (0.45 * ease(t) + 0.55 * t); } } return M[M.length - 1][1]; }
-  get y() { return -this.el.getBoundingClientRect().top; }
+  get y() { return -this.el.getBoundingClientRect().top - this.desde * this.H; }
   salta() { this.medida(); this.cur = this.goal = this.fotograma(this.y); this.vel = 0; this.need = true; }
-  /* la obra acabada se desmonta hasta el primer fotograma; si se toca el scroll, manda el scroll */
-  desmonta(seg = 3) { if (this.reduced) return; this.cur = this.n - 1; this.vel = -1; this.need = true; this.vuelta = { t: -0.5, seg, y: scrollY }; }
   dibuja() {
     const i = Math.min(this.n - 1, Math.floor(this.cur)), t = this.cur - i, a = this.bits.get(i), b = this.bits.get(Math.min(this.n - 1, i + 1)), c = this.caja; let im = (t > 0.5 && b) || a; for (let d = 1; !im && d < 40; d++) im = this.bits.get(i - d) || this.bits.get(i + d); if (!im) return;
     if (this.ctx) { this.ctx.setTransform(this.d, 0, 0, this.d, 0, 0); return this.ctx.drawImage(im, c.x, c.y, c.w, c.h); }
@@ -45,8 +43,7 @@ export class Cine {
   }
   paso(dt) {
     const antes = this.cur; this.goal = this.fotograma(this.y); this.quieto = this.goal === this.gAnt ? (this.quieto || 0) + dt : 0; this.gAnt = this.goal; if (this.quieto > 0.12) this.goal = Math.round(this.goal);   // al parar, descansa en un fotograma entero
-    if (this.vuelta) { const v = this.vuelta; if (Math.abs(scrollY - v.y) > 3) this.vuelta = 0; else { v.t += dt / v.seg; const t = Math.max(0, Math.min(1, v.t)); this.cur = (this.n - 1) * (1 - (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2)); this.vel = -30; if (t >= 1) { this.vuelta = 0; this.vel = 0; } } }
-    else if (this.reduced) this.cur = this.goal;
+    if (this.reduced) this.cur = this.goal;
     else { const w = 9, n = 4, h = dt / n; for (let j = 0; j < n; j++) { this.vel = Math.max(-80, Math.min(80, this.vel + (w * w * (this.goal - this.cur) - 2 * w * this.vel) * h)); this.cur += this.vel * h; } this.cur = Math.max(0, Math.min(this.n - 1, this.cur)); if (Math.abs(this.goal - this.cur) < 0.004 && Math.abs(this.vel) < 0.05) { this.cur = this.goal; this.vel = 0; } }
     this.cerca(); if (Math.abs(antes - this.cur) > 1e-4 || this.need) { this.need = false; this.dibuja(); this.pinta(this.cur); }
   }

@@ -181,6 +181,7 @@ if os.environ.get("VISTO"):                                  # VISTO="x,z,radio,
             n += libre
         if n: print("VE", j["out"], n, flush=True)
     sys.exit(0)
+if os.environ.get("LEVANTA"): f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "levanta.py"); exec(compile(open(f, encoding="utf8").read(), f, "exec"))   # la casa en obra, con la cámara quieta
 medidas = {}
 for k, j in enumerate(jobs):
     if j.get("seguir") and os.path.exists(j["out"]): continue
