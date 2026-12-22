@@ -2,8 +2,8 @@
    Los tres proyectos siguen la misma plantilla: portada con ficha (.ph), recorrido, detalles (.det) y siguiente (.sig).
    Las obras que avanzan con el scroll están en obras.js (fases.js y cine.js); el proyecto 01 y el contacto, en secciones.js. */
 import { initSecciones } from "./secciones.js?v=6";
-import { initObras, PIEZAS } from "./obras.js?v=4";
-import { abreCasa } from "./casa360.js?v=3";
+import { initObras, PIEZAS } from "./obras.js?v=6";
+import { abreCasa } from "./casa360.js?v=4";
 import { esAlto } from "./cine.js?v=2";
 import { ITEMS, STOPS } from "./recorrido.js?v=4";
 
@@ -18,7 +18,16 @@ function glideTo(y, T, lento) {   // lento: dentro de una obra, a paso constante
   cancelAnimationFrame(glideRaf); const y0 = scrollY, d = y - y0; T = reduced ? 0 : T || (lento ? Math.min(4600, 1200 + Math.abs(d) * 1.25) : Math.min(2200, 700 + Math.abs(d) * 0.35)); const t0 = performance.now(); glideGoal = y;
   if (!T) { glideGoal = null; return scrollTo(0, y); } const step = (now) => { const t = Math.min(1, (now - t0) / T), e = lento ? (1 - Math.cos(Math.PI * t)) / 2 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; scrollTo(0, y0 + d * e); if (t < 1) glideRaf = requestAnimationFrame(step); else glideGoal = null; }; glideRaf = requestAnimationFrame(step); }
 const paraGlide = () => { cancelAnimationFrame(glideRaf); glideGoal = null; };
-["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => addEventListener(t, (e) => { if (!(e.target.closest && e.target.closest("#sigue"))) paraGlide(); }, { passive: true }));   // también al arrastrar la barra (salvo al pulsar «Siguiente», que encadena)
+["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => addEventListener(t, (e) => { if (t === "keydown" && /^(Arrow|Page| |Shift)/.test(e.key)) return; if (!(e.target.closest && e.target.closest("#sigue"))) paraGlide(); }, { passive: true }));   // también al arrastrar la barra (salvo al pulsar «Siguiente», que encadena)
+
+/* ---------- «Atrás» del navegador: primero cierra lo que esté abierto encima (ficha, láminas, 360° o mundo en 3D); después cambia de vista y vuelve a la misma altura ---------- */
+let capa = null, capaT = 0, ignora = false;   // capa: { de: quién la abrió, cierra: cómo se cierra }
+function abreCapa(de, cierra, hash) { if (capaT) { clearTimeout(capaT); capaT = 0; if (hash) history.replaceState(null, "", hash); } else if (!capa) { apunta(); history.pushState(null, "", hash || location.href); } else if (hash) history.replaceState(null, "", hash); capa = { de, cierra }; }
+function finCapa(de) { if (!capa || capa.de !== de) return; capa = null; clearTimeout(capaT); capaT = setTimeout(() => { capaT = 0; ignora = true; history.back(); }, 0); }
+const apunta = () => history.replaceState({ y: Math.round(scrollY) }, "");   // la altura se guarda en la propia entrada del historial
+function empuja(url) { if (capa || capaT) { clearTimeout(capaT); capaT = 0; capa = null; history.replaceState(null, "", url); } else { apunta(); history.pushState(null, "", url); } }
+document.addEventListener("close", (e) => { if (e.target.matches(".work, .libre")) finCapa(e.target.classList[0]); }, true);
+const abre360 = (...a) => { abreCasa(...a); const d = $(".libre[open]"); if (d) abreCapa("libre", () => d.close()); }, abreWork = (i) => { showWork(i); work.showModal(); abreCapa("work", () => work.close()); };
 
 /* ---------- detalles de cada proyecto: las mismas tarjetas y la misma ficha (pantalla dividida) ---------- */
 const R = (n) => `assets/projects/p1-render-${n}-hd.jpg`;
@@ -41,12 +50,12 @@ function abreFicha(g, id, desde) {
   $("#sheet-specs").innerHTML = it.specs.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(""); const ir = $("#sheet-ir"); ir.hidden = !!pin; ir.textContent = IR[g](it);
   document.body.classList.toggle("ficha-suelta", !pin);
   if (pin) { const el = obras.cocina.el, W = innerWidth, H = innerHeight, ancho = W > 820; el.style.setProperty("--dx", `${ancho ? Math.round(Math.max(-W * 0.43, Math.min(0, W * 0.28 - pin.px))) : 0}px`); el.style.setProperty("--dy", `${ancho ? 0 : Math.round(Math.max(-H * 0.6, Math.min(0, H * 0.19 - pin.py)))}px`); }
-  $$(".pin").forEach((p) => p.classList.toggle("sel", p === pin)); if (sheet.hidden) { sheet.hidden = false; void sheet.offsetWidth; document.body.classList.add("split"); } document.documentElement.style.overflow = "hidden"; $(".sheet__x").focus({ preventScroll: true });
+  $$(".pin").forEach((p) => p.classList.toggle("sel", p === pin)); abreCapa("ficha", closeSheet); const t3 = $("#sheet-3d"); t3.hidden = !obras[g]; t3.dataset.mundo = g; t3.dataset.pieza = id; if (sheet.hidden) { sheet.hidden = false; void sheet.offsetWidth; document.body.classList.add("split"); } document.documentElement.style.overflow = "hidden"; $(".sheet__x").focus({ preventScroll: true });
 }
-function closeSheet() { if (!ficha) return; const { g, id, pin } = ficha, vuelve = pin || $(`.det[data-det="${g}"] [data-ficha="${id}"]`); ficha = null; document.body.classList.remove("split"); $$(".pin.sel").forEach((p) => p.classList.remove("sel")); document.documentElement.style.overflow = ""; setTimeout(() => { if (!ficha) sheet.hidden = true; }, reduced ? 0 : 650); if (vuelve) vuelve.focus({ preventScroll: true }); }
+function closeSheet() { if (!ficha) return; const { g, id, pin } = ficha, vuelve = pin || $(`.det[data-det="${g}"] [data-ficha="${id}"]`); ficha = null; finCapa("ficha"); document.body.classList.remove("split"); $$(".pin.sel").forEach((p) => p.classList.remove("sel")); document.documentElement.style.overflow = ""; setTimeout(() => { if (!ficha) sheet.hidden = true; }, reduced ? 0 : 650); if (vuelve) vuelve.focus({ preventScroll: true }); }
 const otra = (d) => { const L = FICHAS[ficha.g], n = L[(L.findIndex((p) => p.id === ficha.id) + d + L.length) % L.length]; abreFicha(ficha.g, n.id, ficha.pin ? $(`.pin[data-pieza="${n.id}"]`) : null); };
-function irDesdeFicha() { const { g, id } = ficha, it = FICHAS[g].find((p) => p.id === id); closeSheet(); if (g === "p1") { showWork(it.ir); work.showModal(); } else if (g === "casa") abreCasa(it.stop, V); else glideTo(obras.cocina.paradas[obras.cocina.paradas.length - 1]()); }
-const obras = initObras({ V, reduced, glideTo, abreFicha });
+function irDesdeFicha() { const { g, id } = ficha, it = FICHAS[g].find((p) => p.id === id); closeSheet(); if (g === "p1") abreWork(it.ir); else if (g === "casa") abre360(it.stop, V); else glideTo(obras.cocina.paradas[obras.cocina.paradas.length - 1]()); }
+const obras = initObras({ V, reduced, glideTo, abreFicha, abreCasa: abre360 });
 
 /* ---------- proyecto 01 y secciones de después del recorrido ---------- */
 const secc = initSecciones({ reduced, glideTo });
@@ -88,7 +97,7 @@ async function enter(a) {     // el panel crece hasta llenar la pantalla y se co
   if (moving) return; moving = true; const k = a.dataset.ir, box = a.closest(".elige, .sig"); clearInterval(a._t); toImg(a, 0); if (obras[k]) obras[k].carga();
   box.classList.add("going"); a.classList.add("go"); const top = scrollY + box.getBoundingClientRect().top + (box === elige ? vh : 0); if (Math.abs(top - scrollY) > 2) glideTo(top);
   await Promise.all([wait(950), $("img", a).decode().catch(() => {}), obras[k] ? Promise.race([obras[k].carga(8), wait(4000)]) : 0]);
-  fillPh(k); show(k); history.pushState(null, "", PROY[k].hash);
+  fillPh(k); empuja(PROY[k].hash); show(k);
   box.classList.remove("going"); a.classList.remove("go"); moving = false;
   const h = $(`.ph[data-v="${k}"] h2`); h.tabIndex = -1; h.focus({ preventScroll: true });
 }
@@ -96,15 +105,28 @@ function back() {             // vuelta a la elección: la imagen del proyecto s
   const from = view; show("inicio", () => vh); elige.classList.add("is-in"); const a = $(`.elige .pj[data-ir="${from}"]`); if (!a || reduced) return;
   toImg(a, 0); elige.classList.add("going", "quieto"); a.classList.add("go"); void a.offsetWidth; elige.classList.remove("quieto"); requestAnimationFrame(() => { elige.classList.remove("going"); a.classList.remove("go"); }); a.focus({ preventScroll: true });
 }
-function go(hash, push = true) {
+function go(hash, push = true, y) {   // y: altura guardada al volver atrás o recargar
+  const m3 = /^(#[\w-]+)-3d$/.exec(hash), q3 = m3 && Object.keys(PROY).find((k) => PROY[k].hash === m3[1]); if (q3) { history.replaceState(null, "", m3[1]); show(q3); return obras[q3] && entra3D({ dataset: { mundo: q3 }, hasAttribute: () => false }); }   // enlace directo: #cocina-3d
   const topOf = (id) => () => scrollY + $(id).getBoundingClientRect().top, p = Object.keys(PROY).find((k) => PROY[k].hash === hash), el = /^#[\w-]+$/.test(hash) && $(hash);
-  if (push && location.hash !== hash) history.pushState(null, "", hash || location.pathname);
-  if (hash === "#proyectos" || hash === "#trabajos") return view === "inicio" ? glideTo(vh) : back();
-  if (p) return show(p);
+  if (push && location.hash !== hash) empuja(hash || location.pathname);
+  if (hash === "#proyectos" || hash === "#trabajos") return view === "inicio" ? glideTo(y ?? vh) : back();
+  if (p) return show(p, y || 0);
   if (el) { const v = (el.closest("[data-v]") || el).dataset.v; if (v && !v.split(" ").includes(view)) return show(v.split(" ")[0], topOf(hash)); const y = topOf(hash)(); return Math.abs(y - scrollY) > vh * 3 ? scrollTo(0, y) : glideTo(y); }   // cualquier ancla: si es de otra vista, se cambia de vista
-  if (view !== "inicio") show("inicio"); else glideTo(0);
+  if (view !== "inicio") y > vh * 0.6 && y < vh * 1.5 ? back() : show("inicio", y || 0); else y ? scrollTo(0, y) : glideTo(0);
 }
-history.scrollRestoration = "manual"; addEventListener("popstate", () => { if (document.querySelector("dialog[open]")) document.querySelector("dialog[open]").close(); go(location.hash, false); });
+history.scrollRestoration = "manual"; addEventListener("popstate", (e) => { if (ignora) { ignora = false; return; } if (capa) { const c = capa; capa = null; return c.cierra(); } go(location.hash, false, e.state && e.state.y); });
+addEventListener("pagehide", apunta);
+
+/* ---------- los modelos en 3D (mundo.js): se descargan solo al entrar; desde el recorrido se entra en la misma fase que se está viendo ---------- */
+const css3D = () => { if ($("#css-mundo")) return Promise.resolve(); const l = document.createElement("link"); l.id = "css-mundo"; l.rel = "stylesheet"; l.href = "mundo.css?v=1"; const ok = new Promise((r) => { l.onload = l.onerror = r; }); document.head.append(l); return ok; }, trae3D = () => Promise.all([import("./mundo.js?v=1"), css3D()]);
+["pointerover", "focusin"].forEach((t) => document.addEventListener(t, (e) => { if (e.target.closest && e.target.closest("[data-mundo]")) trae3D().catch(() => {}); }, { passive: true }));   // con el cursor encima ya se va trayendo el motor
+async function entra3D(b) {   // data-aqui: en la misma fase, hora y planta que se está viendo · data-sala y data-pieza: delante de esa estancia o pieza
+  if (b.dataset.va) return; b.dataset.va = 1; const q = b.dataset.mundo, f = Math.round(obras[q].cur), op = { sala: b.dataset.sala, pieza: b.dataset.pieza };
+  if (b.hasAttribute("data-aqui")) { if (q === "cocina") { op.fase = Math.min(f, 5); if (f > 5) op.hora = f === 6 ? 19.3 : 21.6; } else { op.fase = f > 6 ? 8 : f; if (f > 7) op.sala = f === 8 ? "distribuidor" : "salon"; const l = $(".cine--casa .luz input").value; if (f > 7 && l > 25) op.hora = l > 75 ? 21.6 : 19.6; } }
+  try { const [{ abreMundo }] = await trae3D(); const d = $("dialog[open]"); if (d) d.close(); closeSheet(); paraGlide(); document.body.classList.add("en-3d"); const y = scrollY, fuera = () => $(".mundo [data-m=salir]").click();
+    abreMundo(q, { ...op, alSalir: () => { document.body.classList.remove("en-3d"); if (scrollY !== y) scrollTo(0, y); finCapa("3d"); b.focus && b.focus({ preventScroll: true }); } }); abreCapa("3d", fuera, `${PROY[q].hash}-3d`);
+  } catch (e) { console.error(e); } finally { delete b.dataset.va; }
+}
 
 /* ---------- eventos ---------- */
 document.addEventListener("click", (e) => {
@@ -114,10 +136,11 @@ document.addEventListener("click", (e) => {
   const fc = t.closest("[data-ficha]"); if (fc) return abreFicha(fc.closest(".det").dataset.det, fc.dataset.ficha, fc);
   if (t.closest("#sheet-ir")) return irDesdeFicha();
   const st = t.closest("[data-item-step]"); if (st) return otra(+st.dataset.itemStep);
-  const lb = t.closest("[data-libre]"); if (lb) return abreCasa(lb.dataset.libre, V);
+  const mu = t.closest("[data-mundo]"); if (mu) return entra3D(mu);
+  const lb = t.closest("[data-libre]"); if (lb) return abre360(lb.dataset.libre, V);
   if (t.closest("#start")) return go("#proyectos");
   const hm = t.closest("[data-home]"); if (hm) { e.preventDefault(); closeSheet(); return go(""); }
-  if (t.closest("[data-work]")) { showWork(0); work.showModal(); return; }
+  if (t.closest("[data-work]")) return abreWork(0);
   const wb = t.closest("[data-w]"); if (wb) return showWork(+wb.dataset.w);
   if (t.closest("[data-close-work]") || t === work) return work.close();
   if (ficha && !t.closest(".sheet") && !t.closest(".pin")) closeSheet();
@@ -127,9 +150,16 @@ addEventListener("keydown", (e) => {
   if (e.key === "Escape") return closeSheet();
   if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
   const lado = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (ficha) { if (lado) { e.preventDefault(); otra(lado); } return; }
-  const c = obras[view], d = lado || { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!c || !d || c.y > c.el.offsetHeight - vh) return;   // dentro de una obra, las flechas van de parada en parada
-  const ys = c.paradas.map((f) => f()), n = d > 0 ? ys.find((y) => y > scrollY + 4) : ys.filter((y) => y < scrollY - 4).pop(); if (n !== undefined) { e.preventDefault(); glideTo(n, 0, true); }
+  if (e.ctrlKey || e.metaKey || e.altKey || view === "inicio") return; const espacio = e.key === " " && !e.target.closest("button, a, [role=button]") ? (e.shiftKey ? -1 : 1) : 0, d = lado || espacio || { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!d) return;   // las flechas y el espacio van de parada en parada, de la portada a los detalles; más abajo, la página se mueve como siempre
+  const ys = sigL.slice(0, -1).map((p) => p.y()), tope = ys[ys.length - 1], base = glideGoal ?? scrollY; if (base > tope + 4 || (d > 0 && base > tope - 4)) return paraGlide();
+  const n = d > 0 ? ys.find((y) => y > base + 4) : ys.filter((y) => y < base - 4).pop(); if (n !== undefined) { e.preventDefault(); glideTo(n, 0, true); }
 });
+
+/* ---------- la barra de pasos también se arrastra: la obra avanza y retrocede con el dedo, como un vídeo ---------- */
+{ let D = null; const fin = () => { if (!D) return; const d = D; D = null; d.b.classList.remove("tira"); if (d.ya) { const no = (e) => { e.stopPropagation(); e.preventDefault(); }; addEventListener("click", no, { capture: true, once: true }); setTimeout(() => removeEventListener("click", no, true), 60); } };
+  document.addEventListener("pointerdown", (e) => { const b = e.target.closest && e.target.closest(".cine__pasos"); if (b && !e.button) D = { b, x: e.clientX, id: e.pointerId }; });
+  document.addEventListener("pointermove", (e) => { if (!D || e.pointerId !== D.id) return; if (!D.ya && Math.abs(e.clientX - D.x) < 6) return; if (!D.ya) { D.ya = true; D.b.classList.add("tira"); D.b.setPointerCapture(e.pointerId); D.ys = (obras[view] || secc[view]).paradas.map((f) => f()); } paraGlide(); const r = D.b.getBoundingClientRect(), p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (D.ys.length - 1), i = Math.min(D.ys.length - 2, Math.floor(p)); scrollTo(0, D.ys[i] + (D.ys[i + 1] - D.ys[i]) * (p - i)); });
+  ["pointerup", "pointercancel"].forEach((t) => document.addEventListener(t, fin)); }
 
 /* ---------- «Siguiente»: un botón fijo que lleva a la parte siguiente de cada vista ----------
    Paradas: en cada proyecto, portada → cada paso del recorrido → detalles → siguiente proyecto; en el inicio, sobre mí → contacto.
@@ -167,6 +197,7 @@ $$(".det").forEach((d) => { $$(".det__list button", d).forEach((b, i) => b.style
 /* ---------- bucle ---------- */
 const darks = $$(".elige, .sig, .enc, .cine, .ph"); let lastT = performance.now();   // lo que deja la cabecera sobre fondo oscuro
 function tick(now) {
+  if (document.body.classList.contains("en-3d")) { lastT = now; return requestAnimationFrame(tick); }   // debajo del mundo en 3D la página descansa
   const dt = Math.min(0.05, (now - lastT) / 1000), sy = scrollY; lastT = now;
   /* portada: se desvanece y se eleva al empezar a bajar, y debajo esperan los proyectos */
   const ip = view === "inicio" ? Math.min(1, sy / (vh * 0.85)) : 1; intro.style.setProperty("--p", ip.toFixed(3)); intro.style.visibility = ip >= 1 ? "hidden" : "visible";
@@ -180,6 +211,6 @@ function tick(now) {
 window.__camara = () => (obras[view] ? [obras[view].cur, obras[view].goal] : [scrollY]).map((v) => v.toFixed(3)).join();   // para las pruebas
 addEventListener("resize", () => { vh = innerHeight; sigSy = -1; let giro = false; Object.entries(obras).forEach(([k, c]) => { const g = c.formato(); giro = giro || g; if (k === view) { if (g) { c.carga(); c.cambio && c.cambio(); } c.medida(); c.coloca(); } }); if (giro) fillAll(); });
 fillAll(); requestAnimationFrame(tick);
-if (location.hash && location.hash !== "#trabajos" && location.hash !== "#proyectos") go(location.hash, false); else { show("inicio"); if (location.hash) scrollTo(0, vh); }
+const y0 = history.state && history.state.y; if (location.hash && location.hash !== "#trabajos" && location.hash !== "#proyectos") go(location.hash, false, y0); else { show("inicio"); if (y0 || location.hash) scrollTo(0, y0 || vh); }
 /* con la portada ya a la vista se adelanta la primera pasada de las dos películas */
 Promise.all(Object.values(obras).map((c) => c.carga(8).then(() => (bar.style.transform = "scaleX(1)")))).then(() => document.body.classList.add("is-loaded"));

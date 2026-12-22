@@ -129,6 +129,7 @@ def datos(k):                                                # material que pint
     elif k == "nor": vm.inputs[1].default_value = (.5, .5, .5); vm.inputs[2].default_value = (.5, .5, .5); L.new(g.outputs["Normal"], vm.inputs[0])
     else: oi, cb = N.new("ShaderNodeObjectInfo"), N.new("ShaderNodeCombineXYZ"); L.new(oi.outputs["Object Index"], cb.inputs[0]); L.new(cb.outputs[0], vm.inputs[0]); vm.inputs[1].default_value = (.001, .001, .001); vm.inputs[2].default_value = (0, 0, 0)
     L.new(vm.outputs[0], em.inputs[0]); DATOS[k] = M; return M
+if os.environ.get("MUNDO"): exec(compile(open(os.path.join(os.path.dirname(f), "mundo.py"), encoding="utf8").read(), "mundo.py", "exec"))   # los modelos para recorrerlos en 3D
 cielo0 = bg.inputs[1]
 for k, j in enumerate(jobs):
     if os.path.exists(j["out"]) and not j.get("repite"): print("LISTO", k + 1, len(jobs), "ya estaba", flush=True); continue

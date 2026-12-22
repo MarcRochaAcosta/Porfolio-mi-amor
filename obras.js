@@ -6,7 +6,6 @@ import COCINA from "./assets/fases/estados.js?v=2";
 import CASA from "./assets/levanta/estados.js?v=1";
 import { maquetaPose } from "./recorrido.js?v=4";
 import { HOUSE } from "./plano.js?v=7";
-import { abreCasa } from "./casa360.js?v=3";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const cambia = (box, n, h, p) => { [[".cine__n", n], ["h3", h], ["h3 + p", p]].forEach(([s, t]) => { const e = $(s, box); e.textContent = t; e.classList.remove("swap"); void e.offsetWidth; e.classList.add("swap"); }); };
@@ -32,7 +31,7 @@ export const PIEZAS = [
 ];
 const CAM = { h: { p: [-3.15, 1.78, 3.55], t: [0.75, 1.0, -0.95], f: 39 }, v: { p: [-2.7, 1.72, 3.2], t: [0.15, 0.95, -0.9], f: 70 } };   // las de dev/tools/obra.py
 
-export function initObras({ V, reduced, glideTo, abreFicha }) {
+export function initObras({ V, reduced, glideTo, abreFicha, abreCasa }) {
   const obras = {};
   const pausas = (c, l) => l.map((v) => () => c.el.offsetTop + v * c.H);   // dónde hay que dejar el scroll para cada parada
 

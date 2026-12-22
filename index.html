@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Noa Giménez Sevillano · Interiorismo</title>
-<meta name="description" content="Portfolio de Noa Giménez Sevillano, interiorismo y dirección de obra: un proyecto real, una cocina y una casa que se construyen pieza a pieza, del dibujo al último detalle.">
+<meta name="description" content="Portfolio de Noa Giménez Sevillano, interiorismo y dirección de obra: un proyecto real, una cocina y una casa que se construyen pieza a pieza y se recorren en 3D, también en plena obra.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Noa Giménez Sevillano · Interiorismo">
-<meta property="og:description" content="Un proyecto real, una cocina y una casa que se construyen pieza a pieza, del dibujo al último detalle.">
+<meta property="og:description" content="Un proyecto real, una cocina y una casa que se construyen pieza a pieza y se recorren en 3D, también en plena obra.">
 <meta property="og:image" content="https://marcrochaacosta.github.io/Porfolio-mi-amor/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#efe8dc">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=10">
+<link rel="stylesheet" href="site.css?v=12">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="logo" viewBox="0 0 40 48"><path d="M5 46V20a15 15 0 0 1 30 0v26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 38V21l12 17V21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="11" r="2.4" fill="var(--logo-dot, currentColor)"/></symbol><symbol id="flecha" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
@@ -51,7 +51,7 @@
   <div class="sheet__body">
     <h3 id="sheet-t"></h3>
     <dl class="specs" id="sheet-specs"></dl>
-    <button class="btn sheet__ir" type="button" id="sheet-ir" hidden></button>
+    <div class="sheet__bot"><button class="btn sheet__ir" type="button" id="sheet-ir" hidden></button><button class="btn btn--line" type="button" id="sheet-3d" data-mundo hidden>Verla en 3D</button></div>
     <div class="sheet__nav"><button class="round" type="button" data-item-step="-1" aria-label="Pieza anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="matrix(-1 0 0 1 16 0)"/></svg></button><span id="sheet-pos"></span><button class="round" type="button" data-item-step="1" aria-label="Pieza siguiente"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha"/></svg></button></div>
   </div>
 </aside>
@@ -116,6 +116,7 @@
       <dl class="ph__ficha"><div><dt>Superficie</dt><dd>Unos 19 m², medidos en su modelo</dd></div><div><dt>Piezas</dt><dd>Electrolux, Roca, Lammhults, LuxCambra</dd></div><div><dt>Acabados</dt><dd>De muestra, a falta de los suyos</dd></div></dl>
     </div>
     <a class="ph__baja" href="#cocina-recorrido" data-baja><span>Mira cómo se construye</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
+    <button class="ph__3d" type="button" data-mundo="cocina" aria-label="Entrar en 3D"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13.6 4.8v6.4L8 14.4 2.4 11.2V4.8zM2.6 4.9 8 8l5.4-3.1M8 8v6.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span><i>Entrar en </i>3D</span></button>
   </header>
 
   <!-- cocina original: el modelo de Revit de Noa, del dibujo a la noche, con la cámara quieta -->
@@ -124,6 +125,7 @@
       <canvas aria-hidden="true"></canvas><div class="pins"></div>
       <div class="cine__txt" aria-live="polite"><p class="cine__n"></p><h3></h3><p></p></div>
       <div class="cine__pasos" role="group" aria-label="Fases de la obra"></div>
+      <button class="entra3d" type="button" data-mundo="cocina" data-aqui><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13.6 4.8v6.4L8 14.4 2.4 11.2V4.8zM2.6 4.9 8 8l5.4-3.1M8 8v6.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>Entrar aquí en 3D</span></button>
       <p class="tag">Modelo de Noa · acabados de muestra</p>
     </div>
   </section>
@@ -142,6 +144,7 @@
       <dl class="ph__ficha"><div><dt>Plantas</dt><dd>Dos, con 14 estancias</dd></div><div><dt>Recorrido</dt><dd>Obra en ocho fases y vistas de 360°</dd></div><div><dt>Qué es</dt><dd>Un ejemplo, no un encargo real</dd></div></dl>
     </div>
     <a class="ph__baja" href="#casa-ejemplo-recorrido" data-baja><span>Mira cómo se construye</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
+    <button class="ph__3d" type="button" data-mundo="casa" aria-label="Entrar en 3D"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13.6 4.8v6.4L8 14.4 2.4 11.2V4.8zM2.6 4.9 8 8l5.4-3.1M8 8v6.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span><i>Entrar en </i>3D</span></button>
   </header>
 
   <!-- casa de ejemplo: se construye fase a fase, después se abre por plantas y cada estancia es una ventana de 360° -->
@@ -151,6 +154,7 @@
       <div class="cine__txt"><div aria-live="polite"><p class="cine__n"></p><h3></h3><p></p></div><div class="cine__cta"><button class="btn" type="button" data-abrir>Abrir la casa</button><button class="btn btn--line" type="button" data-libre="jardin">Mirar desde el jardín</button></div></div>
       <div class="cine__pasos" role="group" aria-label="Qué parte de la casa se ve"></div>
       <label class="luz"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><input type="range" min="0" max="100" value="0" aria-label="Momento del día" aria-valuetext="Día"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.8A5.6 5.6 0 0 1 6.2 3a5.6 5.6 0 1 0 6.8 6.8Z" fill="currentColor"/></svg></label>
+      <button class="entra3d" type="button" data-mundo="casa" data-aqui><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13.6 4.8v6.4L8 14.4 2.4 11.2V4.8zM2.6 4.9 8 8l5.4-3.1M8 8v6.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>Entrar aquí en 3D</span></button>
       <p class="tag">Casa Ejemplo, obra de ejemplo</p>
     </div>
   </section>
@@ -191,6 +195,6 @@
   <button class="round work__x" type="button" data-close-work aria-label="Cerrar proyecto"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </dialog>
 
-<script type="module" src="app.js?v=10"></script>
+<script type="module" src="app.js?v=12"></script>
 </body>
 </html>

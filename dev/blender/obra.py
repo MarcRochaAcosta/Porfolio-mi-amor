@@ -207,6 +207,7 @@ def datos(k):                                                # material que pint
     else:
         oi = N.new("ShaderNodeObjectInfo"); dv = N.new("ShaderNodeMath"); dv.operation = "DIVIDE"; dv.inputs[1].default_value = 1000; L.new(oi.outputs["Object Index"], dv.inputs[0]); cb = N.new("ShaderNodeCombineXYZ"); L.new(dv.outputs[0], cb.inputs[0]); L.new(cb.outputs[0], em.inputs[0])
     DATOS[k] = M; return M
+if os.environ.get("MUNDO"): exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mundo.py"), encoding="utf8").read(), "mundo.py", "exec"))   # los modelos para recorrerlos en 3D
 EV = float(os.environ.get("EV", "0"))
 for n, j in enumerate(jobs):
     if os.path.exists(j["out"]) and not j.get("repite"): print("LISTO", n + 1, len(jobs), "ya estaba", flush=True); continue

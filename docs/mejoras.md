@@ -108,3 +108,37 @@ Qué fallaba al compararla con los vídeos guardados (`referencias-instagram.md`
 | Contacto tenía media pantalla vacía | El dibujo de la cocina de Noa, en línea clara |
 | Los saltos entre fases iban deprisa por el medio | Paso constante; duran según lo que hay que ver |
 
+## 22 de diciembre: los modelos en 3D, como un videojuego
+
+| Mejora | Estado |
+|---|---|
+| Recorrer la cocina de Noa y la Casa Ejemplo en primera persona: andar, correr, saltar, volar, subir la escalera, chocar con las paredes | Hecho |
+| La obra avanza a tu alrededor con la rueda o la barra: ladrillos volando, grúa bajando los forjados, muebles que llegan, polvo y temblor | Hecho |
+| Entrar en la misma fase que se está viendo en la web | Hecho |
+| Luz calculada con Blender, sol y sombras en vivo, hora del día, noche con lámparas, estrellas y luciérnagas | Hecho |
+| Exterior vivo: hierba con viento, árboles, setos, enredadera, nubes, pájaros | Hecho |
+| Usar cosas: puerta, grifo, placa, cafetera, lámparas y fichas de las piezas | Hecho |
+| Vista de dibujo a tinta, planito, fotos y sonido sintetizado | Hecho |
+| Móvil: palanca y mirada con el dedo | Hecho en emulador; falta probarlo en un teléfono |
+| Lo mismo con el proyecto 01 | Hace falta el modelo de Revit de Noa |
+
+## 22 de diciembre (tarde): revisión de la navegación
+
+| Punto flojo encontrado | Qué se ha hecho |
+|---|---|
+| En 3D solo se movía bien quien juega con teclado y ratón | Se pulsa un sitio y se va andando solo: rodea muebles, abre la puerta y sube la escalera |
+| No se sabía adónde ir ni qué faltaba por ver | Mapa grande con estancias, piezas y lo ya visto, y paseo guiado que acaba de noche |
+| Con el ratón atrapado no se podían usar la hora, la barra ni los botones | Escape suelta el ratón sin parar el juego; `Q` lo suelta y lo coge |
+| En la Casa Ejemplo no se podía entrar al dormitorio principal, al vestidor, al balcón ni al aseo | Una cómoda tapaba una puerta y la otra estaba cerrada: ya se pasa por todas |
+| Se podía atravesar un vidrio fino si se llegaba justo de frente, y usar cosas a través de una pared | Corregido |
+| Volar bajando con Control podía cerrar la pestaña (Control + W) | Se baja con `C` |
+| El cono del mapa señalaba al revés | Corregido |
+| «Atrás» desde el 3D, la ficha o la vista de 360° sacaba del proyecto y dejaba el 3D encendido por debajo | Cierra lo que está encima y la página sigue donde estaba |
+| Al recargar o volver atrás se perdía el sitio | Se vuelve a la misma altura |
+| La barra de pasos solo se pulsaba | También se arrastra, como un vídeo |
+| Las flechas no servían en el proyecto 01 | Flechas y espacio, en los tres proyectos |
+| La ficha y la vista de 360° no llevaban al 3D | «Verla en 3D» y «Entrar en 3D» dejan delante de esa pieza o en esa estancia |
+| La página seguía trabajando debajo del 3D | Descansa mientras tanto |
+| Ajustes | Velocidad de la mirada, calidad de imagen, pantalla completa y mando de consola |
+
+Pendiente: probarlo en un teléfono de verdad y con un mando de verdad.
