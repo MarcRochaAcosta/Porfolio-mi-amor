@@ -1,5 +1,5 @@
 """Prepara las imágenes de los proyectos reales de Noa para la web: renders a su tamaño, recortes para las fichas y láminas.
-  python dev/tools/imagenes.py [renders|detalles|laminas|og|todo]      → assets/obra-real
+  python dev/tools/imagenes.py [renders|mas|detalles|laminas|og|todo]      → assets/obra-real
 Origen: la misma carpeta que planos.py (NOA_OBRA). Los renders de vivienda y cafetería llevan dentro la marca de imagen de OpenAI: en la web se dice con una nota."""
 import sys, io
 from pathlib import Path
@@ -7,7 +7,7 @@ import cv2, numpy as np, pymupdf
 from PIL import Image, ImageFilter
 sys.path.insert(0, str(Path(__file__).parent))
 from comun import ROOT, TMP
-from planos import OBRA
+from planos import OBRA, busca
 SAL = Path(ROOT) / "assets" / "obra-real"; SAL.mkdir(exist_ok=True); PRU = TMP / "real"; PRU.mkdir(exist_ok=True)
 CAF, VIV, PAT = OBRA / "ABP4 Cafeteria (1r)", OBRA / "ABP2 Habitatge Flexible", OBRA / "ABP5 Elements de jardí (1r)"
 def guarda(im, n, q=88, medio=True):
@@ -30,6 +30,10 @@ def renders():
     c = (x0, y0, x1, y1); a = lambda im: im.resize((1920, round(im.height * 1920 / im.width)), Image.LANCZOS) if im.width > 1920 else im      # 1920 px bastan para el marco más grande
     guarda(a(Image.fromarray(dia).crop(c)), "patio-dia", 82); guarda(a(Image.fromarray(no).crop(c)), "patio-noche", 82)
     for n, i in (("patio-pergola", 0), ("patio-mesas", 1), ("patio-banco", 3), ("patio-camino", 4), ("patio-luces", 5)): guarda(a(J[i]), n, 82)
+def mas():
+    """los renders que llegaron con el resto del Drive: el salón entra en el recorrido y los demás, en la galería. Todos llevan la marca de IA"""
+    for f, n in (("ABP2 Habitatge Flexible/Renders/1_RENDER Sala d'estar_DEF.png", "viv-sala"), ("ABP2 Habitatge Flexible/Renders/2_RENDER Cuina 1_DEF.png", "viv-mesa"), ("ABP2 Habitatge Flexible/Renders/4_RENDER Cuina_DEF.png", "viv-isla"), ("ABP2 Habitatge Flexible/Renders/6_RENDER Bany_DEF.png", "viv-ducha-frente"), ("ABP2 Habitatge Flexible/Renders/8_RENDER Bany_DEF.png", "viv-bano-mueble"), ("ABP4 Cafeteria (1r)/Renders/Render 5.png", "cafe-mesa"), ("ABP4 Cafeteria (1r)/Renders/Render 7.png", "cafe-ventana")):
+        im = Image.open(busca(f)).convert("RGB"); guarda(im, n); im.resize((240, round(im.height * 240 / im.width)), Image.LANCZOS).save(SAL / f"{n}-p.webp", quality=82, method=6)
 DET = {   # recortes 4:5 de los renders, en píxeles del original
     "cafe-d-barra": ("c3", 860, 170, 640), "cafe-d-banco": ("c2", 960, 320, 560), "cafe-d-mesa": ("c1", 976, 480, 480), "cafe-d-taburete": ("c2", 330, 420, 480), "cafe-d-ladrillo": ("c1", 1010, 150, 440), "cafe-d-verde": ("c2", 560, 130, 430),
     "viv-d-frente": ("v5", 760, 110, 520), "viv-d-mesa": ("v5", 420, 440, 470), "viv-d-lavabo": ("v7", 0, 420, 505), "viv-d-ducha": ("v9", 600, 20, 840), "viv-d-banco": ("v9", 0, 470, 490), "viv-d-estante": ("v7", 640, 180, 580),
@@ -52,5 +56,5 @@ def og():
 
 if __name__ == "__main__":
     q = sys.argv[1] if len(sys.argv) > 1 else "todo"
-    for n in ("renders", "detalles", "laminas", "og"):
+    for n in ("renders", "mas", "detalles", "laminas", "og"):
         if q in (n, "todo") and n in globals(): globals()[n]()

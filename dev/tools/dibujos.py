@@ -1,12 +1,12 @@
 """Los dibujos de elaboración: saca de los PDF de Noa (AutoCAD y Revit) cada vista por separado y por capas, en SVG, para verlas nítidas a cualquier aumento.
 Solo cambia el color y el grosor de las líneas para que se lean igual en toda la web; la geometría es la suya. Los textos del cajetín no se copian.
-  python dev/tools/dibujos.py [vivienda|cafeteria|patio|cocina|todo]   → assets/dibujos
-La cocina no tiene planos exportados: sus vistas se dibujan desde las piezas de su modelo con axo.js (y así se dice en la web)."""
+  python dev/tools/dibujos.py [vivienda|vivienda_mas|cafeteria|cafeteria_mas|patio|panel|piso|cocina|todo]   → assets/dibujos
+De la cocina solo hay exportadas las dos láminas del piso (piso()): sus vistas se dibujan desde las piezas de su modelo con axo.js, y así se dice en la web."""
 import asyncio, json, math, sys
 from pathlib import Path
 import pymupdf
 sys.path.insert(0, str(Path(__file__).parent))
-from planos import OBRA, PT, dibujos, TMP, ROOT
+from planos import OBRA, PT, busca, dibujos, TMP, ROOT
 SAL = Path(ROOT) / "assets" / "dibujos"; SAL.mkdir(exist_ok=True)
 TIN, MED, CLA, TER, OCR, REL, SUA = "#2a2420", "#6d6156", "#b9ad9d", "#b8664a", "#d3941a", "#4a3f37", "#e8dfd1"
 
@@ -73,7 +73,8 @@ def vivienda():
             if t.replace(",", "").isdigit() and 400 < x[0] < 1372 and 60 < x[1] < 1064: h.texto(*a(((x[0] + x[2]) / 2, (x[1] + x[3]) / 2)), t, 11.5, "#8f4a33", -90 if abs(l["dir"][1]) > .5 else 0)
     h.guarda("viv-5-replanteo")
     mob = {k: (MED, .7) for k in MB}
-    h = Hoja(M); h.pon(L, b, capas(**{**mob, "1- Murs": (TIN, 1.3), "3- Fusteria": (MED, .7), "A-GLAZ": (MED, .5)})); h.pon(L, b, relleno("6- Trames", REL)); h.guarda("viv-6-distribucion")
+    G = dibujos(P + "03_Planta proposta.pdf"); g5 = lambda p: a((p[0] * .9932 + 52.8, p[1] * .9932 + 7.5)); pro = {"3- Projecció": (CLA, .6), "4- Discontinua": (CLA, .8), "4- Projecció Disc": (CLA, .8)}      # la A105, casada por sus muros con la A103
+    h = Hoja(M); h.pon(G, g5, capas(**{**mob, **pro, "1- Murs": (TIN, 1.3), "3- Fusteria": (MED, .7)})); h.pon(G, g5, relleno("6- Trames", REL)); h.guarda("viv-6-distribucion")
     # superficies: cada estancia con su medida, la misma cuenta que la ficha técnica
     mu = unary_union([vie, nue]); pu = unary_union([pol(p).buffer(4, join_style=2) for p in J["p"] if p["g"] == 2]); ve = unary_union([LineString(list(zip(v[::2], v[1::2]))).buffer(2) for l in J["l"] if l["g"] == 4 for v in l["v"]]); su = pol([p for p in J["p"] if p["g"] == 6][0]).difference(unary_union([box(661, -150, 760, 800), box(-60, 744, 700, 800), box(-735, 560, -693, 790), box(-292, 744, -29, 800)]))
     N = [("Salón, comedor y cocina", "49,9", -60, -420), ("Dormitorio doble 1", "15,8", -500, 560), ("Despacho y paso", "15,5", 480, 215), ("Zona de juegos", "13,8", -392, 20), ("Dos camas", "12,8", 150, 600), ("Dormitorio doble 2", "11,1", 495, 560), ("Individual", "8,2", -165, 590), ("Baño 1", "7,5", 185, 110), ("Baño 2", "6,9", -90, 110), ("Sala con televisor", "6,6", 470, -60), ("Pasillo", "6,1", -290, 312), ("Aseo", "3,0", -132, -90), ("Terraza", "8,5", 672, -480)]; TI = ["#f3e6d3", "#f0dccf", "#e6e8d6", "#f5ecd9", "#e9dccb", "#eddccf", "#e3e6d8", "#dfe7e4", "#dfe7e4", "#f1e3d6", "#efe8dc", "#dfe7e4", "#e2e8d3"]
@@ -89,8 +90,8 @@ def vivienda():
     for w in pymupdf.open(OBRA / (P + "06_Iluminació.pdf"))[0].get_text("words"):
         if w[4][0] == "L" and w[4][1:].isdigit(): x, y = b(((w[0] + w[2]) / 2, (w[1] + w[3]) / 2)); -775 < x < 800 and h.texto(x, y, w[4], 15, TIN)
     h.guarda("viv-8-iluminacion")
-    q = {**{k: (MED, 1) for k in MB}, "1- Murs": (TIN, 1.8), "3- Fusteria": (MED, .9)}
-    for n, m in (("viv-9-cocina", (-30, -590, 640, -150)), ("viv-10-banos", (-250, -230, 300, 262)), ("viv-11-dormitorios", (-745, 365, 690, 800)), ("viv-12-juegos", (-610, -240, -215, 262))): h = Hoja(m, 2); h.pon(L, b, capas(**q)); h.pon(L, b, relleno("6- Trames", REL)); h.guarda(n)
+    q = {**{k: (MED, 1) for k in MB}, **pro, "1- Murs": (TIN, 1.8), "3- Fusteria": (MED, .9)}
+    for n, m in (("viv-9-cocina", (-30, -590, 640, -150)), ("viv-10-banos", (-250, -230, 300, 262)), ("viv-11-dormitorios", (-745, 365, 690, 800)), ("viv-12-juegos", (-610, -240, -215, 262))): h = Hoja(m, 2); h.pon(G, g5, capas(**q)); h.pon(G, g5, relleno("6- Trames", REL)); h.guarda(n)
     Z = dibujos(P + "02_Seccion1.pdf"); Sb = 20 * PT; f = lambda p: (p[0] * Sb, p[1] * Sb); esc = lambda *r: tuple(v * Sb for v in r); R = lambda d: d["type"] == "s" and ({"1- Murs": (TIN, 1.6), "T4.6.Txt": (TER, 1), "a_PERS": (CLA, 1)}.get(d["layer"], (TIN, .9)) + (None,)); T = lambda d: d["type"] == "fs" and d["layer"] in ("9- Trama", "6- Trames") and (None, 0, REL)
     for n, m in (("viv-13-seccion-1", (70, 60, 505, 628)), ("viv-14-seccion-2", (518, 60, 1175, 628))): h = Hoja(esc(*m), 2); h.pon(Z, f, T); h.pon(Z, f, R); h.guarda(n)
 
@@ -145,6 +146,90 @@ def patio():
     for n, c in (("patio-6-seccion-11", (893, 218, 1610, 395)), ("patio-7-seccion-12", (596, 580, 1672, 780)), ("patio-8-detalle-pergola", (1085, 222, 1500, 352)), ("patio-9-detalle-gradas", (620, 596, 960, 770))):
         z = 2800 / (c[2] - c[0]); p = g.get_pixmap(matrix=pymupdf.Matrix(z, z), clip=pymupdf.Rect(*c)); im = Image.frombytes("RGB", (p.width, p.height), p.samples).convert("L"); im = Image.merge("RGB", [im.point(lambda v, c=c_: int(c + (255 - c) * v / 255)) for c_ in (42, 36, 32)]); im.save(SAL / f"{n}.webp", quality=84, method=6); print(f"{n}.webp", im.size, (SAL / f"{n}.webp").stat().st_size // 1024, "KB")
 
+def textos(h, f, m, tr=lambda p: p, k=1, pag=0, col=TIN, num="#8f4a33", fuera=(), tapa=None):
+    """los textos de una lámina que caen dentro del marco m (en puntos del PDF); los números, en terracota"""
+    for bl in pymupdf.open(busca(f))[pag].get_text("dict")["blocks"]:
+        for l in bl.get("lines", []):
+            t = "".join(q["text"] for q in l["spans"]).strip(); x = l["bbox"]; cx, cy = (x[0] + x[2]) / 2, (x[1] + x[3]) / 2
+            if not t or not (m[0] < cx < m[2] and m[1] < cy < m[3]) or any(q in t for q in fuera) or (tapa and cx > tapa[0] and cy > tapa[1]): continue
+            nu = t.replace(",", "").replace(".", "").replace(" ", "").isdigit(); ve = abs(l["dir"][1]) > .5; tam = l["spans"][0]["size"] * k
+            if nu or ve: h.texto(*tr((cx, cy)), t, tam, num if ("," in t or "." in t) else col, -90 if ve else 0)
+            else: h.texto(*tr((x[0], cy)), t, tam, col, 0, 500, "start")
+def linea(k=1, cotas=(), quita=()):
+    """trazos por grosor; las capas de cotas y lo que venga en rojo, en terracota"""
+    def g(d):
+        ca, w, c = d.get("layer") or "", d.get("width") or 0, d.get("color") or (0, 0, 0)
+        if ca in quita: return None
+        if d["type"] in ("f", "fs"):
+            r = d.get("fill")
+            if r and max(r) - min(r) < .1 and .02 < r[0] < .97: return (None, 0, REL if r[0] < .55 else "#cbbfae")
+            return None
+        if ca in cotas or (c[0] > .75 and c[1] < .35 and c[2] < .35): return (TER, .9 * k, None)
+        return ((TIN, 1.7 * k) if w > .8 else (TIN, 1.1 * k) if w > .4 else (MED, .7 * k) if min(c) < .55 else (CLA, .6 * k)) + (None,)
+    return g
+
+def lupa(D):
+    """el círculo de ampliación de un detalle recorta lo que lleva dentro: en el PDF lo hace una máscara, aquí se cortan los trazos"""
+    from shapely.geometry import LineString, Point
+    ci = max((d for d in D if any(i[0] == "c" for i in d["items"]) and abs(d["rect"].width - d["rect"].height) < 1), key=lambda d: d["rect"].width); r = ci["rect"]; R = r.width / 2; c = Point(r.x0 + R, r.y0 + R); C = c.buffer(R, 128); z = pymupdf.Rect(r.x0 - .3 * R, r.y0 - .3 * R, r.x1 + .3 * R, r.y1 + .3 * R); o = []
+    for d in D:
+        if d is ci or not z.contains(d["rect"]) or not pymupdf.Rect(d["rect"] + (-.1, -.1, .1, .1)).intersects(r): o.append(d); continue
+        if d["type"] in ("f", "fs"):
+            if d.get("fill") and min(d["fill"]) > .97: continue
+            P = [tuple(v) for i in d["items"] for v in (i[1:3] if i[0] == "l" else (i[1].tl, i[1].tr, i[1].br, i[1].bl) if i[0] == "re" else (i[1].ul, i[1].ur, i[1].lr, i[1].ll) if i[0] == "qu" else ())]
+            if len(P) > 2:
+                from shapely.geometry import MultiPoint
+                q = MultiPoint(P).convex_hull.intersection(C)
+                if q.geom_type == "Polygon" and not q.is_empty: v = [pymupdf.Point(*k) for k in q.exterior.coords]; o.append({**d, "type": "f", "items": [("l", a, b) for a, b in zip(v, v[1:])]})
+            continue
+        it = []
+        for i in d["items"]:
+            if i[0] == "l": L = [tuple(i[1]), tuple(i[2])]
+            elif i[0] == "c": p = [tuple(k) for k in i[1:5]]; L = [tuple(sum(b * q[e] for b, q in zip(((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3), p)) for e in (0, 1)) for t in [n / 16 for n in range(17)]]
+            elif i[0] == "re": q = i[1]; L = [(q.x0, q.y0), (q.x1, q.y0), (q.x1, q.y1), (q.x0, q.y1), (q.x0, q.y0)]
+            else: q = i[1]; L = [tuple(k) for k in (q.ul, q.ur, q.lr, q.ll, q.ul)]
+            if len(set(L)) < 2: continue
+            g = LineString(L).intersection(C)
+            for s in getattr(g, "geoms", [g]):
+                if s.geom_type == "LineString": v = [pymupdf.Point(*k) for k in s.coords]; it += [("l", a, b) for a, b in zip(v, v[1:])]
+        if it: o.append({**d, "items": it})
+    return o
+
+def vivienda_mas():
+    """lo que llegó con el resto del Drive: el baño en planta, en sección y en detalle (solo de Noa) y la antropometría (en equipo)"""
+    P = "ABP2 Habitatge Flexible/Planols/"; f = lambda p: p; C = ("8- Cotes",)
+    for n, pdf, m, co, ta in (("viv-15-bano-planta", "PLANTA.pdf", (26, 28, 1040, 690), C, (996, 668)), ("viv-16-seccion-3", "03_Seccion2.pdf", (92, 54, 436, 640), ("T4.6.Txt",), None), ("viv-17-seccion-4", "03_Seccion2.pdf", (470, 54, 1166, 640), ("T4.6.Txt",), None),
+                          ("viv-18-detalle-inodoro", "04_Detalle1.pdf", (122, 84, 1106, 726), C, (978, 655)), ("viv-19-detalle-mueble", "05_Detalle2.pdf", (232, 82, 856, 770), C, None)):
+        h = Hoja(m, 2); D = [d for d in dibujos(P + pdf) if not (ta and d["rect"].x0 > ta[0] and d["rect"].y0 > ta[1])]; h.pon(lupa(D) if "detalle" in n else D, f, linea(1, co)); textos(h, P + pdf, m, fuera=("SECCI",), tapa=ta); h.guarda(n)
+    for n, m in (("viv-20-antropometria-cocina-1", (58, 106, 338, 346)), ("viv-21-antropometria-cocina-2", (406, 106, 784, 350)), ("viv-22-antropometria-despacho-1", (70, 488, 304, 728)), ("viv-23-antropometria-despacho-2", (398, 488, 536, 728))):
+        h = Hoja(m, 2); h.pon(dibujos(P + "01_Antropometria.pdf"), f, linea(1, ("T4.6.Txt", "11- Antropometria"))); h.guarda(n)
+
+def cafeteria_mas():
+    """la versión de marzo y las dos secciones de la barra que faltaban"""
+    C = "ABP4 Cafeteria (1r)/Planols/"; f = lambda p: p; R = "Distribucio_merged.pdf"
+    for n, pag, m, k in (("cafe-12-marzo-planta", 0, (328, 268, 1944, 1306), 1), ("cafe-13-marzo-seccion-3", 1, (1040, 90, 1560, 398), 1), ("cafe-14-marzo-seccion-4", 1, (74, 746, 886, 1064), 1), ("cafe-15-marzo-seccion-5", 1, (1040, 488, 1564, 812), 1), ("cafe-16-primer-estudio", 2, (46, 146, 806, 396), 1)):
+        gi = pymupdf.open(busca(C + R))[pag].rotation_matrix; h = Hoja(m, 1 if pag == 0 else 2); h.pon(dibujos(C + R, pag), lambda p: tuple(pymupdf.Point(*p) * gi), linea(k) if pag < 2 else (lambda d: d["type"] == "s" and ((TIN, 1.2) if (d.get("width") or 0) > .4 else (MED, .8)) + (None,))); h.guarda(n)
+    for n, m in (("cafe-17-seccion-3", (62, 106, 556, 650)), ("cafe-18-seccion-4", (638, 102, 1592, 650))):
+        h = Hoja(m, 2); D = dibujos(C + "planols seccions 2.pdf"); h.pon(D, f, lambda d: d["type"] == "s" and not (d["layer"] or "").startswith("PDF5") and ((TER, .8) if d["layer"] == "cotas" else (TIN, 1.9) if (d.get("width") or 0) > .8 else (TIN, 1.2) if (d.get("width") or 0) > .4 else (MED, .7)) + (None,))
+        an = m[2] - m[0]
+        for bl in pymupdf.open(busca(C + "planols seccions 2.pdf"))[0].get_text("dict")["blocks"]:
+            for l in bl.get("lines", []):
+                t = "".join(q["text"] for q in l["spans"]).strip(); x = l["bbox"]; cx, cy = (x[0] + x[2]) / 2, (x[1] + x[3]) / 2
+                if t.replace(",", "").isdigit() and m[0] < cx < m[2] and m[1] < cy < m[3]: h.texto(cx, cy, t, max(l["spans"][0]["size"], an / 85), "#8f4a33", -90 if abs(l["dir"][1]) > .5 else 0)
+        h.guarda(n)
+
+def panel():
+    """el panel A1 del patio, sin las marcas de corte"""
+    from PIL import Image
+    g = pymupdf.open(busca("ABP5 Elements de jardi (1r)/Planols/Maquetacio panell - A1.pdf"))[0]; k = g.rect.width / 1202; c = pymupdf.Rect(51 * k, 52 * k, 1149 * k, 1648 * k); z = 2000 / c.width; p = g.get_pixmap(matrix=pymupdf.Matrix(z, z), clip=c); im = Image.frombytes("RGB", (p.width, p.height), p.samples); im.save(SAL / "patio-10-panel.webp", quality=82, method=6); print("patio-10-panel.webp", im.size, (SAL / "patio-10-panel.webp").stat().st_size // 1024, "KB")
+
+def piso():
+    """el piso Diagonal, en equipo: sus dos láminas, sin el cajetín, y la zona de la cocina ampliada"""
+    from shapely.geometry import box
+    A = "ABP3 Cuina (1r)/Planols/"; f = lambda p: p; CO = box(1183, 472, 1362, 706)      # la zona de la cocina de Noa en la CO 1
+    for n, pdf, m, col in (("cocina-6-piso", "CO 1 - Elements constructius.pdf", (66, 212, 1432, 976), 1), ("cocina-7-piso-electricidad", "CO 2 - Electricitat_iluminacio.pdf", (76, 206, 1440, 1016), 0), ("cocina-8-cocina-en-el-piso", "CO 2 - Electricitat_iluminacio.pdf", (1096, 496, 1420, 756), 0)):
+        h = Hoja(m, 1 if n != "cocina-8-cocina-en-el-piso" else 2); col and h.poli(CO, "#f1d8ca"); h.pon(dibujos(A + pdf), f, linea(1)); col and textos(h, A + pdf, m); h.guarda(n)
+
 def cocina():
     """vistas de la maqueta de la cocina: las mismas piezas de su modelo. A línea y con sus cotas para los planos; en papel, con el color de sus familias de Revit, para la portada y las fichas.
     Usa las piezas sin aligerar: NOA_FINO=1 con dev/blender/papel.py y planos.py cocina"""
@@ -175,5 +260,5 @@ def cocina():
 
 if __name__ == "__main__":
     q = sys.argv[1] if len(sys.argv) > 1 else "todo"
-    for n in ("vivienda", "cafeteria", "patio", "cocina"):
+    for n in ("vivienda", "vivienda_mas", "cafeteria", "cafeteria_mas", "patio", "panel", "piso", "cocina"):
         if q in (n, "todo") and n in globals(): globals()[n]()

@@ -29,11 +29,12 @@ Migrado desde una sesión de Claude (claude.ai) en diciembre de 2026. Léelo ent
   - **ABP4 Cafeteria** (abr. 2026, 1.º, individual): 5 renders, detalle y secciones de la barra, Revit. Es el antiguo «proyecto 01». No escribir «restaurante» ni «restauración».
   - **ABP5 Elements de jardí** (mayo 2026, 1.º, en equipo de tres): 7 renders, planta y secciones.
   - **ABP2 Habitatge Flexible** (dic. 2026): 4 renders; replanteo, derribo e iluminación en equipo de tres; las secciones del baño son solo de Noa.
-- **La copia local es solo la primera parte de la descarga del Drive** (carpeta «Portfolio», compartida con Marc; se ve con el conector de Google Drive). Allí hay además: vivienda, renders 1, 2, 4, 6 y 8, `PLANTA.pdf` y `03_Habitatge_41_ABP2-Planta proposta.pdf`; cafetería, renders 5 y 7, `planols seccions 2.pdf`, `Barra en planta.pdf` y `proba.pdf`; piso Diagonal, dos PDF (elementos constructivos, y electricidad e iluminación). La carpeta «ABP1 Espai comercial (2n)» se ve vacía. Sin descargar: hace falta que Marc lo pida.
-- **Los 9 renders de vivienda y cafetería llevan dentro la marca de OpenAI** (C2PA, `trainedAlgorithmicMedia`): en la web se dice «Imagen procesada con IA». Las dos vistas de la cocina de la vivienda no coinciden entre sí en campana y armarios. Los del patio no la llevan.
+- **La copia que mandó Marc era solo la primera parte de la descarga del Drive** (carpeta «Portfolio», compartida con Marc; se ve con el conector de Google Drive). Lo que faltaba se bajó el 24 de diciembre, con su permiso, a `Portfolio-20261224-drive/` (también en `.gitignore`): 7 renders, 14 PDF y el panel A1 del patio. `busca()` en `planos.py` mira en las dos carpetas. Quedan sin bajar solo copias de lo mismo («Detall barra_recover…») y .rvt antiguos. La carpeta «ABP1 Espai comercial (2n)» se ve vacía.
+- **Los 16 renders de vivienda y cafetería llevan dentro la marca de OpenAI** (C2PA, `trainedAlgorithmicMedia`): en la web se dice «Imagen procesada con IA». Las dos vistas de la cocina de la vivienda no coinciden entre sí en campana y armarios. Los del patio no la llevan.
 - Las compañeras no salen con nombre hasta que den permiso: la web dice «proyecto en equipo» y las láminas van sin cajetín.
 - **Pendiente de Noa:** correo (sin él, Contacto no se enseña), foto, nombre exacto de los estudios, permiso de las compañeras, renders antes de la IA, planos y vistas de la cocina en PDF, dos frases suyas por proyecto y el material de la encimera de la cafetería (el código M05 está en la lámina A104, pero su descripción no aparece en el modelo).
 - **Datos leídos de sus modelos de Revit** (aquí no hay Revit: se descomprimen los flujos del .rvt y se buscan los textos): cada material lleva su descripción seguida de su código (`M01`…). M09 cambió de «fragmentos de mármol» a «Dekton de 2 cm» en la versión más nueva (23 de abril): vale la nueva. Los equipos de la cocina son las familias colocadas en el FBX, con su referencia.
+- **Más diferencias entre sus láminas** (24 de diciembre): la barra acota 3,53 m de largo y 1,12 de alto en la sección 4 y 3,59 y 1,15 en la 2; el mueble del baño, 1,57 m en la planta y 1,61 en la sección 2; la hoja «planols seccions 2» pone 1:30 y está a 1:20; la tercera vista de la antropometría dice «despatx» y es el baño (no se ha puesto). El espejo del baño mide 1,20 × 0,70 m: la web decía 0,95, que es la altura de su borde sobre la encimera.
 - **Erratas de sus láminas, ya avisadas a Marc:** en la A109 la L1 pone 2 W y son 12 W según el catálogo de Kreon (la web pone 12 W y lo dice); las láminas «Detall barra» (1) y (2) dicen 1:20 pero están ploteadas a 1:30 (la web no les pone escala); la repisa de la barra acota 1,19 m en la sección 1 y 1,15 m en la 2 (se usa 1,15).
 
 ## 3. Estado actual de la web
@@ -54,7 +55,7 @@ Estudio de las webs guardadas en Instagram: `docs/referencias-instagram.md`. Ski
 
 ### Para quién es (petición de Marc, 24 de diciembre)
 **El público son profesionales**: datos técnicos, pero **ninguno inventado y todos con su fuente a la vista**. Cada cuadro de la ficha técnica dice de qué lámina o modelo sale y si está acotado o medido. En la maqueta solo hay lo que está dibujado en plantas y secciones.
-- **Dibujos de elaboración** (petición de Marc, 24 de diciembre): 39 vistas en `assets/dibujos`, sacadas de los PDF de Noa por capas y en SVG (`dev/tools/dibujos.py`): estado previo, derribo, obra nueva, replanteo, distribución, superficies, iluminación, ampliaciones, alzados y secciones. Las de la vivienda comparten marco: en el visor, al pasarlas, encajan una sobre otra. Solo se cambia color y grosor de línea. La planta de la cafetería está redibujada sobre su lámina A102 y las vistas de la cocina salen de su modelo, y la web lo dice en cada una.
+- **Dibujos de elaboración** (petición de Marc, 24 de diciembre): 59 vistas en `assets/dibujos`, sacadas de los PDF de Noa por capas y en SVG (`dev/tools/dibujos.py`): estado previo, derribo, obra nueva, replanteo, distribución, superficies, iluminación, ampliaciones, alzados y secciones. Las de la vivienda comparten marco: en el visor, al pasarlas, encajan una sobre otra. Solo se cambia color y grosor de línea. La distribución de la vivienda sale de la A105, casada por sus muros con la A103. Los dos detalles constructivos del baño llevan su leyenda en la ficha técnica (`num: 1`), traducida del catalán. La planta de la cafetería está redibujada sobre su lámina A102 y las vistas de la cocina salen de su modelo, y la web lo dice en cada una.
 - Cada recorrido tiene su paso técnico: «Replanteo» y «Sección» en la vivienda, «Sección» en la cafetería y «Alzado» en el patio. Son las líneas y las cotas de sus PDF puestas en su sitio de la maqueta (`alzado()` y `textos()` en `planos.py`); las del alzado del patio están medidas sobre las secciones, que llegan como imagen.
 
 ### Módulos
@@ -75,8 +76,8 @@ Estudio de las webs guardadas en Instagram: `docs/referencias-instagram.md`. Ski
 
 ```
 python dev/tools/planos.py vivienda|cafeteria|patio|cocina|todo   # de sus PDF a assets/planos/*.json y la luz de la vivienda (hoja de control en TMP/planos)
-python dev/tools/dibujos.py vivienda|cafeteria|patio|cocina|todo   # vistas de sus CAD por capas → assets/dibujos
-python dev/tools/imagenes.py renders|detalles|laminas|og|todo   # de su carpeta a assets/obra-real
+python dev/tools/dibujos.py vivienda|vivienda_mas|cafeteria|cafeteria_mas|patio|panel|piso|cocina|todo   # vistas de sus CAD por capas → assets/dibujos
+python dev/tools/imagenes.py renders|mas|detalles|laminas|og|todo   # de su carpeta a assets/obra-real
 python dev/tools/web.py [d g m] [cafe viv patio cocina] [fps]    # prueba completa con capturas en TMP/web4; no necesita servidor. g = la pantalla de Marc
 ```
 
@@ -113,7 +114,7 @@ python dev/tools/web.py [d g m] [cafe viv patio cocina] [fps]    # prueba comple
 ## 6. Siguientes mejoras
 
 - Lo pendiente de Noa (sección 2). En cuanto haya renders suyos de la cocina o su lámina en PDF, ponerlos en la portada y en el recorrido.
-- Bajar lo que falta del Drive y sumarlo: cinco renders de la vivienda, dos de la cafetería y los planos del piso Diagonal.
+- Cafetería: la planta del recorrido podría salir de su Revit si exporta la A102 de abril en vectores (ahora está redibujada sobre la imagen).
 - Probar en un teléfono de verdad.
 
 ## 7. Archivos de documentación anteriores

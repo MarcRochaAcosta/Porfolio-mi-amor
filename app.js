@@ -2,12 +2,12 @@
    Los cuatro siguen la misma plantilla: portada con ficha (.ph), recorrido (.cine), detalles (.det), láminas (.lam) y siguiente (.sig).
    Los recorridos: escena.js (maqueta de papel desde el plano y renders). Los datos y textos, en proyectos.js y cocina.js. */
 import { Escena } from "./escena.js?v=4";
-import { COCINA } from "./cocina.js?v=5";
-import { CAFE, VIV, PATIO } from "./proyectos.js?v=3";
+import { COCINA } from "./cocina.js?v=6";
+import { CAFE, VIV, PATIO } from "./proyectos.js?v=4";
 import { initContacto } from "./contacto.js?v=1";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, V = "?v=11";   // V: súbelo al cambiar imágenes o planos
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, V = "?v=12";   // V: súbelo al cambiar imágenes o planos
 let view = "inicio", vh = innerHeight;                             // inicio (portada + elegir proyecto) · cafe · viv · patio · cocina
 const intro = $("#intro"), bar = $("#load span"), DATOS = { cafe: CAFE, viv: VIV, patio: PATIO, cocina: COCINA }, REAL = (n) => `assets/obra-real/${n}.webp${V}`, DIB = (n) => `assets/dibujos/${n}.webp${V}`;
 
@@ -61,7 +61,7 @@ document.addEventListener("close", (e) => { if (e.target === work) finCapa("work
   wView.addEventListener("pointercancel", (e) => { P.delete(e.pointerId); D = null; work.classList.remove("tira"); }); }
 
 /* ---------- ficha técnica: cuadros con cabecera o pares dato–valor, cada uno con su fuente ---------- */
-$$(".tec").forEach((d) => { $(".tec__list", d).innerHTML = DATOS[d.dataset.tec].tec.map((b) => `<section class="cuadro${b.c ? " cuadro--ancho" : ""}${b.d ? " con-dib" : ""}">${b.d ? `<button type="button" class="cuadro__d hoja" data-dibujo="${b.d}" aria-label="Ver en grande: ${LAMS[d.dataset.tec].find((l) => l[0] === b.d)[1]}"><img src="${srcLam(b.d, "-m")}" alt="" loading="lazy" decoding="async"></button>` : ""}<div><h3>${b.t}</h3>${b.c ? `<table><thead><tr>${b.c.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${b.f.map((r) => `<tr>${r.map((x, i) => (i ? `<td data-c="${b.c[i]}">${x}</td>` : `<th scope="row">${x}</th>`)).join("")}</tr>`).join("")}</tbody></table>` : `<dl>${b.f.map(([x, y]) => `<div><dt>${x}</dt><dd>${y}</dd></div>`).join("")}</dl>`}<p>${b.n}</p></div></section>`).join(""); });
+$$(".tec").forEach((d) => { $(".tec__list", d).innerHTML = DATOS[d.dataset.tec].tec.map((b) => `<section class="cuadro${b.c || b.num ? " cuadro--ancho" : ""}${b.num ? " cuadro--num" : ""}${b.d ? " con-dib" : ""}">${b.d ? `<button type="button" class="cuadro__d hoja" data-dibujo="${b.d}" aria-label="Ver en grande: ${LAMS[d.dataset.tec].find((l) => l[0] === b.d)[1]}"><img src="${srcLam(b.d, "-m")}" alt="" loading="lazy" decoding="async"></button>` : ""}<div><h3>${b.t}</h3>${b.c ? `<table><thead><tr>${b.c.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${b.f.map((r) => `<tr>${r.map((x, i) => (i ? `<td data-c="${b.c[i]}">${x}</td>` : `<th scope="row">${x}</th>`)).join("")}</tr>`).join("")}</tbody></table>` : `<dl>${b.f.map(([x, y]) => `<div><dt>${x}</dt><dd>${y}</dd></div>`).join("")}</dl>`}<p>${b.n}</p></div></section>`).join(""); });
 
 /* ---------- proyectos: elegir, entrar, salir y pasar al siguiente ---------- */
 const PROY = {   // la primera imagen es la de la portada del proyecto: al entrar vuela de un sitio al otro sin corte

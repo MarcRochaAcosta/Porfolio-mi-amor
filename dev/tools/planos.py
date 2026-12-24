@@ -17,7 +17,9 @@ SAL = Path(ROOT) / "assets" / "planos"; SAL.mkdir(exist_ok=True); PRU = TMP / "p
 PT = 2.54 / 72                                           # un punto del PDF, en centímetros de papel
 
 # ---------- lectura ----------
-def dibujos(f): return pymupdf.open(OBRA / f)[0].get_drawings()
+MAS = Path(ROOT) / "Portfolio-20261224-drive"               # lo que faltaba en la primera descarga, bajado de su Drive el 24 de diciembre
+def busca(f): return next((d / f for d in (OBRA, MAS) if (d / f).exists()), OBRA / f)
+def dibujos(f, pag=0): return pymupdf.open(busca(f))[pag].get_drawings()
 def lineas(d):
     """cada trazo de un dibujo, como lista de puntos (las curvas, en tramos)"""
     o = []

@@ -11,7 +11,7 @@ async def disco(route):
     if f.is_file(): await route.fulfill(body=f.read_bytes(), content_type=TIPOS.get(f.suffix) or mimetypes.guess_type(f.name)[0] or "application/octet-stream")
     else: await route.fulfill(status=404, body="")
 S = TMP / "web4"; S.mkdir(exist_ok=True); VIEWS = {"d": dict(viewport={"width": 1440, "height": 900}), "g": dict(viewport={"width": 2048, "height": 1080}, device_scale_factor=1.25), "m": dict(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True)}
-PR = {"cafe": ("#cafeteria", 10, 13), "viv": ("#vivienda", 10, 18), "patio": ("#patio", 10, 9), "cocina": ("#cocina", 8, 5)}
+PR = {"cafe": ("#cafeteria", 10, 22), "viv": ("#vivienda", 11, 31), "patio": ("#patio", 10, 10), "cocina": ("#cocina", 8, 8)}
 VI = [v for v in VIEWS if v in sys.argv] or ["d", "m"]; QU = [k for k in PR if k in sys.argv] or list(PR)
 async def abre(b, v, E, hash=""):
     c = await b.new_context(**VIEWS[v]); await c.route("http://noa.test/**", disco); pg = await c.new_page(); pg.on("pageerror", lambda e: E.append(str(e)[:300])); pg.on("console", lambda m: E.append(m.text[:300]) if m.type in ("error",) else None); pg.on("response", lambda r: E.append(f"{r.status} {r.url}") if r.status >= 400 else None)
