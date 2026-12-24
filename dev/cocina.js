@@ -1,9 +1,9 @@
-/* Cocina original de Noa (assets/models/restaurante.fbx, exportada de Revit): la separa en piezas, les pone material y la exporta para Blender.
+/* Cocina original de Noa (dev/models/restaurante.fbx, exportada de Revit): la separa en piezas, les pone material y la exporta para Blender.
    Las medidas y las piezas son las del modelo. El FBX no trae texturas: los materiales se asignan por tipo de pieza, como en world.js.
    window.volcado() → cocina.bin + cocina.json, con el mismo formato que dev/escena.js y además `piezas` (caja de cada una) */
 import * as THREE from "three";
-import { buildTextures } from "../textures.js";
-import { FBXLoader } from "../assets/vendor/jsm/loaders/FBXLoader.js";
+import { buildTextures } from "./textures.js";
+import { FBXLoader } from "./vendor/jsm/loaders/FBXLoader.js";
 const P = new URLSearchParams(location.search), TX = buildTextures(), lin = (h) => new THREE.Color(h).toArray();
 const img = (t) => (t && t.image ? t.image.toDataURL("image/png") : null);
 const tex = (t, rep, c, rough, o = {}) => ({ color: lin(c), rough, metal: o.metal || 0, map: img(t.map || (t.isTexture ? t : null)), rep, normal: img(t.normal), nrep: rep, ns: o.ns ?? 0.8 });
@@ -28,7 +28,7 @@ function mete(tag, mat, pos, nor) {                           // pos/nor en metr
     const c = (cajas[tag] ||= [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]); [x, y, z].forEach((v, q) => { c[q] = Math.min(c[q], v); c[q + 3] = Math.max(c[q + 3], v); }); }
 }
 window.volcado = async () => {
-  const obj = await new FBXLoader().loadAsync("./assets/models/restaurante.fbx"); kit.add(obj); kit.updateMatrixWorld(true);
+  const obj = await new FBXLoader().loadAsync("./dev/models/restaurante.fbx"); kit.add(obj); kit.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(kit), c = bb.getCenter(new THREE.Vector3()); kit.position.set(-c.x, -bb.min.y, -c.z); kit.updateMatrixWorld(true);
   const meshes = []; obj.traverse((o) => o.isMesh && meshes.push(o)); const N = {}, num = (k) => (N[k] = (N[k] ?? -1) + 1), lineas = [], nombres = [];
   for (const m of meshes) {

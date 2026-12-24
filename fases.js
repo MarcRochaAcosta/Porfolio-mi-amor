@@ -6,7 +6,14 @@
    Además cada foto lleva su relieve: al mover el ratón, lo cercano se desplaza más que lo lejano y la imagen tiene profundidad.
    Lo generan dev/tools/obra.py y levanta.py: assets/<obra>[/v]/ s* fotos · m* mapas o siluetas · p* piezas sueltas · z* relieve · trazo, y estados.js con los datos.
    mapa = [[alturas de pantalla, fase], …]; los tramos con la misma fase son pausas. La posición sigue al scroll con un muelle. */
-import { pide, NITIDA } from "./visor.js?v=3";
+async function pide(url) {   // si el servidor falla un momento, lo vuelve a intentar
+  for (let k = 1; ; k++) { const r = await fetch(url).catch((e) => { if (k > 2) throw e; return null; }); if (r && (r.ok || r.status === 404 || k > 2)) return r; await new Promise((f) => setTimeout(f, 500 * k)); } }
+/* las imágenes son más pequeñas que muchas pantallas: se amplían con lectura cúbica y un enfoque que se modera solo donde ya hay contraste, en vez de estirarlas sin más */
+const NITIDA = `vec3 nitida(sampler2D s, vec2 uv, vec2 t, float k, float fino){   /* fino: 0 en movimiento (lectura normal, barata), 1 al parar */
+  vec3 simple = texture2D(s, uv).rgb; if (fino <= 0.) return simple;
+  vec2 p = uv * t, c = floor(p - .5) + .5, f = p - c, w0 = f * (-.5 + f * (1. - .5 * f)), w1 = 1. + f * f * (-2.5 + 1.5 * f), w2 = f * (.5 + f * (2. - 1.5 * f)), w3 = f * f * (-.5 + .5 * f), w = w1 + w2, a = (c - 1.) / t, b = (c + w2 / w) / t, d = (c + 2.) / t; float q = w.x * w.y;
+  vec3 o = texture2D(s, b).rgb, n = texture2D(s, vec2(b.x, a.y)).rgb, z = texture2D(s, vec2(b.x, d.y)).rgb, e = texture2D(s, vec2(a.x, b.y)).rgb, g = texture2D(s, vec2(d.x, b.y)).rgb, r = o * q + n * w.x * w0.y + z * w.x * w3.y + e * w0.x * w.y + g * w3.x * w.y; r /= q + w.x * (w0.y + w3.y) + w.y * (w0.x + w3.x);
+  vec3 mi = min(o, min(min(n, z), min(e, g))), ma = max(o, max(max(n, z), max(e, g))); float l = dot(ma, vec3(.3, .59, .11)), m = dot(mi, vec3(.3, .59, .11)), x = sqrt(clamp(min(m + .04, 1.04 - l) / max(l, .05), 0., 1.)) * k; r += (r - (n + z + e + g) * .25) * x; return mix(simple, clamp(r, mi - .02, ma + .02), fino); }`;
 
 const ease = (t) => t * t * (3 - 2 * t), ss = (a, b, x) => ease(Math.min(1, Math.max(0, (x - a) / (b - a))));
 export const esAlto = () => innerWidth / innerHeight < 0.8;

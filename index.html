@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Noa Giménez Sevillano · Interiorismo</title>
-<meta name="description" content="Portfolio de Noa Giménez Sevillano, interiorismo y dirección de obra: un proyecto real, una cocina y una casa que se construyen pieza a pieza y se recorren en 3D, también en plena obra.">
+<meta name="description" content="Portfolio de Noa Giménez Sevillano, estudiante de interiorismo: una cafetería, una vivienda flexible, el patio de una escuela y una cocina, del plano al render.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Noa Giménez Sevillano · Interiorismo">
-<meta property="og:description" content="Un proyecto real, una cocina y una casa que se construyen pieza a pieza y se recorren en 3D, también en plena obra.">
+<meta property="og:description" content="Una cafetería, una vivienda flexible, el patio de una escuela y una cocina, del plano al render.">
 <meta property="og:image" content="https://marcrochaacosta.github.io/Porfolio-mi-amor/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#efe8dc">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=12">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=13">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="logo" viewBox="0 0 40 48"><path d="M5 46V20a15 15 0 0 1 30 0v26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 38V21l12 17V21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="11" r="2.4" fill="var(--logo-dot, currentColor)"/></symbol><symbol id="flecha" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
@@ -26,7 +26,7 @@
   <nav class="top__nav" aria-label="Principal">
     <a href="#proyectos">Trabajos</a>
     <a href="#sobre-mi">Sobre mí</a>
-    <a class="top__cta" href="#contacto">Contacto</a>
+    <a class="top__cta" href="#contacto" hidden>Contacto</a>
   </nav>
 </header>
 <!-- «Siguiente»: pasa a la parte siguiente de la vista (aparece pasada la portada de cada proyecto) -->
@@ -51,82 +51,127 @@
   <div class="sheet__body">
     <h3 id="sheet-t"></h3>
     <dl class="specs" id="sheet-specs"></dl>
-    <div class="sheet__bot"><button class="btn sheet__ir" type="button" id="sheet-ir" hidden></button><button class="btn btn--line" type="button" id="sheet-3d" data-mundo hidden>Verla en 3D</button></div>
+    <div class="sheet__bot"><button class="btn sheet__ir" type="button" id="sheet-ir" hidden></button></div>
     <div class="sheet__nav"><button class="round" type="button" data-item-step="-1" aria-label="Pieza anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="matrix(-1 0 0 1 16 0)"/></svg></button><span id="sheet-pos"></span><button class="round" type="button" data-item-step="1" aria-label="Pieza siguiente"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha"/></svg></button></div>
   </div>
 </aside>
 
 <main class="after">
-  <!-- elegir proyecto: cada panel es una ventana a su proyecto; al pulsar crece hasta ser la primera imagen de ese recorrido -->
+  <!-- elegir proyecto: cada panel es una ventana a su proyecto; al pulsar, la imagen vuela hasta la portada de ese proyecto -->
   <section class="elige" id="proyectos" data-v="inicio" aria-labelledby="t-elige">
     <div class="elige__pin">
       <h2 id="t-elige">Elige un <em>proyecto</em></h2>
       <div class="elige__list">
-        <a class="pj" href="#proyecto-1" data-ir="p1"><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><strong>Proyecto de interiorismo</strong><small>De la planta al render</small></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
-        <a class="pj" href="#cocina" data-ir="cocina"><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><strong>Cocina con isla</strong><small>Del dibujo a la noche, fase a fase</small></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
-        <a class="pj" href="#casa-ejemplo" data-ir="casa"><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><strong>Casa Ejemplo</strong><small>Obra de ejemplo, del solar al jardín</small></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
+        <a class="pj" href="#cafeteria" data-ir="cafe"><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><strong>Cafetería</strong><small>De la planta a la barra</small></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
+        <a class="pj" href="#vivienda" data-ir="viv"><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><strong>Vivienda flexible</strong><small>Once puertas correderas</small></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
+        <a class="pj" href="#patio" data-ir="patio"><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><strong>Patio de escuela</strong><small>Del día a la noche</small></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
+        <a class="pj" href="#cocina" data-ir="cocina"><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><strong>Cocina del piso Diagonal</strong><small>Pieza a pieza</small></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
       </div>
     </div>
   </section>
 
-  <!-- Proyecto de interiorismo: portada del proyecto (la misma plantilla en los tres) -->
-  <header class="ph" id="proyecto-1" data-v="p1" hidden>
+  <!-- Cafetería -->
+  <header class="ph" id="cafeteria" data-v="cafe" hidden>
     <div class="ph__img" aria-hidden="true"></div>
     <div class="ph__txt">
-      <p class="ph__k"><span>01 / 03</span><span class="ph__etq">Proyecto real</span></p>
-      <h2>Proyecto de interiorismo</h2>
-      <p class="ph__lead">Una barra curva de madera, una mesa central con jardinera y banquetas tapizadas: la distribución, los materiales y las imágenes finales.</p>
-      <dl class="ph__ficha"><div><dt>Qué hay</dt><dd>Planta A102, lámina de materiales y tres renders</dd></div><div><dt>Materiales</dt><dd>Madera curvada, ladrillo visto y mármol verde</dd></div><div><dt>Autora</dt><dd>Noa Giménez Sevillano</dd></div></dl>
+      <p class="ph__k"><span>01 / 04</span><span class="ph__etq">Proyecto individual</span></p>
+      <h2>Cafetería</h2>
+      <p class="ph__lead">Una barra curva de madera ordena la sala: el banco verde dobla la esquina, la mesa redonda lleva una jardinera dentro y la mesa alta divide el espacio.</p>
+      <dl class="ph__ficha"><div><dt>Curso</dt><dd>Primero, abril de 2026</dd></div><div><dt>Superficie</dt><dd>Unos 140 m², medidos en la planta</dd></div><div><dt>Hecho con</dt><dd>Revit y AutoCAD</dd></div></dl>
+      <a class="ph__baja" href="#cafeteria-recorrido" data-baja><span>Del plano al local</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
     </div>
-    <a class="ph__baja" href="#proyecto-1-recorrido" data-baja><span>De la planta al render</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
+    <p class="ph__nota">Imagen procesada con IA a partir del proyecto</p>
   </header>
-
-  <!-- proyecto 01, material real: la mesa de trabajo se convierte en el render -->
-  <section class="p1" id="proyecto-1-recorrido" data-v="p1" hidden aria-labelledby="t-p1">
-    <div class="p1__pin">
-      <div class="p1__desk">
-        <div class="p1__head"><p class="cine__n">El recorrido</p><h3 id="t-p1">De la planta <em>al render</em></h3><p>La planta es el mapa: cada punto es el sitio desde el que está hecho un render.</p></div>
-        <figure class="hoja hoja--mat"><img src="assets/projects/p1-materiales.jpg" alt="Vista axonométrica con los materiales numerados" width="581" height="411"></figure>
-      </div>
-      <figure class="hoja hoja--planta"><img src="assets/projects/p1-planta-mapa.png" alt="Planta de distribución, con la barra curva, la mesa central y las banquetas" width="686" height="442"><svg viewBox="140 68 686 442" role="group" aria-label="Puntos de vista de los renders"></svg></figure>
-      <div class="p1__renders">
-        <img src="assets/projects/p1-render-barra.jpg" srcset="assets/projects/p1-render-barra.jpg 990w, assets/projects/p1-render-barra-hd.jpg 2800w" sizes="(max-width: 820px) 100vw, 990px" alt="Barra curva de madera con tira de luz y ladrillo visto">
-        <img src="assets/projects/p1-render-mesa.jpg" srcset="assets/projects/p1-render-mesa.jpg 990w, assets/projects/p1-render-mesa-hd.jpg 2800w" sizes="(max-width: 820px) 100vw, 990px" alt="Mesa central redonda con jardinera y sillas mostaza">
-        <img src="assets/projects/p1-render-banquetas.jpg" srcset="assets/projects/p1-render-banquetas.jpg 990w, assets/projects/p1-render-banquetas-hd.jpg 2800w" sizes="(max-width: 820px) 100vw, 990px" alt="Banquetas verdes, mesas de mármol y apliques de madera">
-      </div>
-      <div class="p1__pasos cine__pasos" role="group" aria-label="Renders"></div>
-      <p class="tag tag--p1">Proyecto real de Noa</p>
-      <div class="p1__cap" aria-live="polite"><p class="cine__n"></p><h3></h3><p></p><div class="p1__cta"><button class="btn btn--ink" type="button" data-work>Ver las láminas</button></div></div>
+  <section class="cine esc" id="cafeteria-recorrido" data-v="cafe" hidden aria-label="Cafetería, del plano a los renders">
+    <div class="cine__pin">
+      <canvas aria-hidden="true"></canvas><div class="etqs" aria-hidden="true"></div><div class="marco"></div><p class="marco__n"></p>
+      <div class="cine__txt" aria-live="polite"><p class="cine__n"></p><h3></h3><p></p></div>
+      <div class="cine__pasos" role="group" aria-label="Pasos del recorrido"></div>
     </div>
   </section>
-
-  <!-- detalles: la misma tira de tarjetas en los tres proyectos; cada una abre su ficha -->
-  <section class="det" data-v="p1" hidden aria-labelledby="t-det-p1" data-det="p1">
-    <div class="det__head"><p class="det__k">Detalles</p><h2 id="t-det-p1">Con qué <em>está hecho</em></h2><p>Recortes de los renders originales, a su tamaño.</p></div>
+  <section class="det" data-v="cafe" hidden aria-labelledby="t-det-cafe" data-det="cafe">
+    <div class="det__head"><p class="det__k">Detalles</p><h2 id="t-det-cafe">Con qué <em>está hecho</em></h2><p>Las descripciones salen de su modelo de Revit; las medidas, de las secciones.</p></div>
     <div class="det__list"></div>
   </section>
+  <section class="lam" data-v="cafe" hidden aria-labelledby="t-lam-cafe" data-lam="cafe">
+    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-cafe">Las <em>láminas</em></h2><p>Los planos originales. Pulsa uno para verlo en grande y acercarte.</p></div>
+    <div class="lam__list"></div>
+  </section>
 
-  <!-- Cocina con isla: portada del proyecto (la misma plantilla en los tres) -->
+  <!-- Vivienda flexible -->
+  <header class="ph" id="vivienda" data-v="viv" hidden>
+    <div class="ph__img" aria-hidden="true"></div>
+    <div class="ph__txt">
+      <p class="ph__k"><span>02 / 04</span><span class="ph__etq">Proyecto en equipo</span></p>
+      <h2>Vivienda flexible</h2>
+      <p class="ph__lead">Un piso casi diáfano se reparte con tabiques nuevos y once puertas correderas, que abren o cierran cada estancia.</p>
+      <dl class="ph__ficha"><div><dt>Fecha</dt><dd>Diciembre de 2026</dd></div><div><dt>Superficie</dt><dd>Unos 190 m², medidos en la planta</dd></div><div><dt>Equipo</dt><dd>Tres personas; las secciones del baño son de Noa</dd></div></dl>
+      <a class="ph__baja" href="#vivienda-recorrido" data-baja><span>Del plano a la casa</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
+    </div>
+    <p class="ph__nota">Imagen procesada con IA a partir del proyecto</p>
+  </header>
+  <section class="cine esc" id="vivienda-recorrido" data-v="viv" hidden aria-label="Vivienda flexible, del plano a los renders">
+    <div class="cine__pin">
+      <canvas aria-hidden="true"></canvas><div class="etqs" aria-hidden="true"></div><div class="marco"></div><p class="marco__n"></p>
+      <div class="cine__txt" aria-live="polite"><p class="cine__n"></p><h3></h3><p></p></div>
+      <div class="cine__pasos" role="group" aria-label="Pasos del recorrido"></div>
+    </div>
+  </section>
+  <section class="det" data-v="viv" hidden aria-labelledby="t-det-viv" data-det="viv">
+    <div class="det__head"><p class="det__k">Detalles</p><h2 id="t-det-viv">De <em>cerca</em></h2><p>Las medidas del baño están acotadas en sus secciones.</p></div>
+    <div class="det__list"></div>
+  </section>
+  <section class="lam" data-v="viv" hidden aria-labelledby="t-lam-viv" data-lam="viv">
+    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-viv">Las <em>láminas</em></h2><p>Los planos originales. Pulsa uno para verlo en grande y acercarte.</p></div>
+    <div class="lam__list"></div>
+  </section>
+
+  <!-- Patio de escuela -->
+  <header class="ph" id="patio" data-v="patio" hidden>
+    <div class="ph__img" aria-hidden="true"></div>
+    <div class="ph__txt">
+      <p class="ph__k"><span>03 / 04</span><span class="ph__etq">Proyecto en equipo</span></p>
+      <h2>Patio de escuela</h2>
+      <p class="ph__lead">El patio de una escuela con gradas, dos pérgolas cubiertas de enredadera, mesas, bancos con árbol y un camino de madera que lo bordea.</p>
+      <dl class="ph__ficha"><div><dt>Curso</dt><dd>Primero, mayo de 2026</dd></div><div><dt>Superficie</dt><dd>Unos 870 m², medidos en la planta</dd></div><div><dt>Equipo</dt><dd>Tres personas, con Revit</dd></div></dl>
+      <a class="ph__baja" href="#patio-recorrido" data-baja><span>Del plano al jardín</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
+    </div>
+    <p class="ph__nota">Render del proyecto</p>
+  </header>
+  <section class="cine esc" id="patio-recorrido" data-v="patio" hidden aria-label="Patio de escuela, del plano a los renders">
+    <div class="cine__pin">
+      <canvas aria-hidden="true"></canvas><div class="etqs" aria-hidden="true"></div><div class="marco"></div><p class="marco__n"></p>
+      <div class="cine__txt" aria-live="polite"><p class="cine__n"></p><h3></h3><p></p></div>
+      <div class="cine__pasos" role="group" aria-label="Pasos del recorrido"></div>
+    </div>
+  </section>
+  <section class="det" data-v="patio" hidden aria-labelledby="t-det-patio" data-det="patio">
+    <div class="det__head"><p class="det__k">Detalles</p><h2 id="t-det-patio">Las <em>piezas</em></h2><p>Medidas sobre la planta y las secciones.</p></div>
+    <div class="det__list"></div>
+  </section>
+  <section class="lam" data-v="patio" hidden aria-labelledby="t-lam-patio" data-lam="patio">
+    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-patio">Las <em>láminas</em></h2><p>Los planos originales. Pulsa uno para verlo en grande y acercarte.</p></div>
+    <div class="lam__list"></div>
+  </section>
+
+  <!-- Cocina del piso Diagonal -->
   <header class="ph" id="cocina" data-v="cocina" hidden>
     <div class="ph__img" aria-hidden="true"></div>
     <div class="ph__txt">
-      <p class="ph__k"><span>02 / 03</span><span class="ph__etq">Modelo original de Noa</span></p>
-      <h2>Cocina con isla</h2>
-      <p class="ph__lead">Una cocina en L con isla, mesa para cuatro y ventana de suelo a techo, modelada por Noa en Revit con piezas reales de catálogo.</p>
-      <dl class="ph__ficha"><div><dt>Superficie</dt><dd>Unos 19 m², medidos en su modelo</dd></div><div><dt>Piezas</dt><dd>Electrolux, Roca, Lammhults, LuxCambra</dd></div><div><dt>Acabados</dt><dd>De muestra, a falta de los suyos</dd></div></dl>
+      <p class="ph__k"><span>04 / 04</span><span class="ph__etq">Modelo de Noa</span></p>
+      <h2>Cocina del piso Diagonal</h2>
+      <p class="ph__lead">Una cocina en L con isla, mesa para cuatro y ventana de suelo a techo, modelada en Revit con piezas de catálogo.</p>
+      <dl class="ph__ficha"><div><dt>Curso</dt><dd>Primero, febrero de 2026</dd></div><div><dt>Superficie</dt><dd>Unos 19 m², medidos en el modelo</dd></div><div><dt>Acabados</dt><dd>Recreados: la forma es suya, la luz y los materiales no</dd></div></dl>
+      <a class="ph__baja" href="#cocina-recorrido" data-baja><span>Mira cómo se construye</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
     </div>
-    <a class="ph__baja" href="#cocina-recorrido" data-baja><span>Mira cómo se construye</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
-    <button class="ph__3d" type="button" data-mundo="cocina" aria-label="Entrar en 3D"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13.6 4.8v6.4L8 14.4 2.4 11.2V4.8zM2.6 4.9 8 8l5.4-3.1M8 8v6.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span><i>Entrar en </i>3D</span></button>
+    <p class="ph__nota">Acabados y luz recreados sobre su modelo</p>
   </header>
-
-  <!-- cocina original: el modelo de Revit de Noa, del dibujo a la noche, con la cámara quieta -->
-  <section class="cine cine--cocina" id="cocina-recorrido" data-v="cocina" hidden aria-label="La cocina, fase a fase">
+  <section class="cine cine--cocina" id="cocina-recorrido" data-v="cocina" hidden aria-label="Cocina del piso Diagonal, fase a fase">
     <div class="cine__pin">
       <canvas aria-hidden="true"></canvas><div class="pins"></div>
       <div class="cine__txt" aria-live="polite"><p class="cine__n"></p><h3></h3><p></p></div>
       <div class="cine__pasos" role="group" aria-label="Fases de la obra"></div>
-      <button class="entra3d" type="button" data-mundo="cocina" data-aqui><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13.6 4.8v6.4L8 14.4 2.4 11.2V4.8zM2.6 4.9 8 8l5.4-3.1M8 8v6.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>Entrar aquí en 3D</span></button>
-      <p class="tag">Modelo de Noa · acabados de muestra</p>
+      <p class="tag">Modelo de Noa · acabados y luz recreados</p>
     </div>
   </section>
   <section class="det" data-v="cocina" hidden aria-labelledby="t-det-cocina" data-det="cocina">
@@ -134,67 +179,38 @@
     <div class="det__list"></div>
   </section>
 
-  <!-- Casa Ejemplo: portada del proyecto (la misma plantilla en los tres) -->
-  <header class="ph" id="casa-ejemplo" data-v="casa" hidden>
-    <div class="ph__img" aria-hidden="true"></div>
-    <div class="ph__txt">
-      <p class="ph__k"><span>03 / 03</span><span class="ph__etq">Obra de ejemplo</span></p>
-      <h2>Casa Ejemplo</h2>
-      <p class="ph__lead">Una vivienda inventada de dos plantas para enseñar una obra entera: se levanta desde el dibujo y, acabada, se abre planta a planta y estancia a estancia.</p>
-      <dl class="ph__ficha"><div><dt>Plantas</dt><dd>Dos, con 14 estancias</dd></div><div><dt>Recorrido</dt><dd>Obra en ocho fases y vistas de 360°</dd></div><div><dt>Qué es</dt><dd>Un ejemplo, no un encargo real</dd></div></dl>
-    </div>
-    <a class="ph__baja" href="#casa-ejemplo-recorrido" data-baja><span>Mira cómo se construye</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
-    <button class="ph__3d" type="button" data-mundo="casa" aria-label="Entrar en 3D"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13.6 4.8v6.4L8 14.4 2.4 11.2V4.8zM2.6 4.9 8 8l5.4-3.1M8 8v6.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span><i>Entrar en </i>3D</span></button>
-  </header>
-
-  <!-- casa de ejemplo: se construye fase a fase, después se abre por plantas y cada estancia es una ventana de 360° -->
-  <section class="cine cine--casa" id="casa-ejemplo-recorrido" data-v="casa" hidden aria-label="Casa Ejemplo, del dibujo al jardín y planta a planta">
-    <div class="cine__pin">
-      <canvas class="cine__film" aria-hidden="true"></canvas><canvas class="cine__obra" aria-hidden="true"></canvas><div class="cine__fijas" aria-hidden="true"></div><div class="cine__dots"></div>
-      <div class="cine__txt"><div aria-live="polite"><p class="cine__n"></p><h3></h3><p></p></div><div class="cine__cta"><button class="btn" type="button" data-abrir>Abrir la casa</button><button class="btn btn--line" type="button" data-libre="jardin">Mirar desde el jardín</button></div></div>
-      <div class="cine__pasos" role="group" aria-label="Qué parte de la casa se ve"></div>
-      <label class="luz"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><input type="range" min="0" max="100" value="0" aria-label="Momento del día" aria-valuetext="Día"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.8A5.6 5.6 0 0 1 6.2 3a5.6 5.6 0 1 0 6.8 6.8Z" fill="currentColor"/></svg></label>
-      <button class="entra3d" type="button" data-mundo="casa" data-aqui><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13.6 4.8v6.4L8 14.4 2.4 11.2V4.8zM2.6 4.9 8 8l5.4-3.1M8 8v6.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>Entrar aquí en 3D</span></button>
-      <p class="tag">Casa Ejemplo, obra de ejemplo</p>
-    </div>
-  </section>
-  <section class="det" data-v="casa" hidden aria-labelledby="t-det-casa" data-det="casa">
-    <div class="det__head"><p class="det__k">Detalles</p><h2 id="t-det-casa">Las <em>piezas</em></h2><p>Una selección de lo que hay dentro. Todo es de ejemplo.</p></div>
-    <div class="det__list"></div>
-  </section>
-
   <section class="noa" id="sobre-mi" data-v="inicio" aria-labelledby="t-about">
     <div class="noa__txt">
       <h2 id="t-about">Hola, soy <em>Noa</em>.</h2>
-      <p>Diseño interiores y dirijo su obra. Lo que más me gusta es el momento en que un plano empieza a convertirse en un lugar: cómo se distribuye, cómo se recorre, qué materiales lo visten y cómo lo ilumina la luz.</p>
-      <p>Dibujo, mido y construyo en 3D para comprobarlo todo antes de levantar una sola pared, y después acompaño la obra hasta el último detalle.</p>
+      <p>Estudio proyectos y dirección de obras de decoración en la EASDP Deià. Los cuatro proyectos de esta web son trabajos de clase; los que hice en equipo lo dicen.</p>
+      <p>Trabajo con Revit y AutoCAD: distribución, secciones, detalle de mobiliario, iluminación y materiales.</p>
     </div>
-    <picture class="noa__img"><source media="(max-aspect-ratio: 4/5)" srcset="assets/fases/v/s0.webp"><img src="assets/fases/s0.webp" alt="Dibujo a línea de la cocina con isla que modeló Noa" loading="lazy"></picture>
+    <picture class="noa__img"><source media="(max-aspect-ratio: 4/5)" srcset="assets/fases/v/s0.webp"><img src="assets/fases/s0.webp" alt="Dibujo a línea de la cocina que modeló Noa" loading="lazy"></picture>
   </section>
 
   <!-- al acabar un proyecto, la puerta al siguiente -->
-  <section class="sig" data-v="p1 cocina casa" hidden aria-label="Siguiente proyecto">
+  <section class="sig" data-v="cafe viv patio cocina" hidden aria-label="Siguiente proyecto">
     <a class="pj" href="#proyectos" data-ir><span class="pj__img" aria-hidden="true"></span><span class="pj__txt"><small>Siguiente proyecto</small><strong></strong></span><span class="pj__go" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#flecha"/></svg></span></a>
-    <a class="btn sig__all" href="#proyectos">Todos los proyectos</a>
+    <a class="btn btn--ink sig__all" href="#proyectos">Todos los proyectos</a>
   </section>
 
-  <!-- contacto: una pregunta cada vez -->
-  <section class="enc" id="contacto" aria-labelledby="t-enc">
+  <!-- contacto: una pregunta cada vez. No se enseña hasta que haya un correo de verdad (MAIL en contacto.js) -->
+  <section class="enc" id="contacto" aria-labelledby="t-enc" hidden>
     <h2 id="t-enc">Cuéntame <em>tu espacio</em></h2>
     <form class="enc__form" novalidate></form>
     <div class="enc__dib" aria-hidden="true"></div>
-    <p class="enc__alt">¿Prefieres escribir directamente? <a href="mailto:hola@nombre-apellido.example">hola@nombre-apellido.example</a></p>
-    <footer class="foot"><span>&copy; 2026 Noa Giménez Sevillano</span><a href="#" data-home>Volver arriba</a></footer>
+    <p class="enc__alt">¿Prefieres escribir directamente? <a></a></p>
   </section>
+  <footer class="foot"><span>&copy; 2026 Noa Giménez Sevillano</span><a href="#" data-home>Volver arriba</a></footer>
 </main>
 
-<!-- proyecto 01: todas las láminas -->
-<dialog class="work" id="work" aria-label="Proyecto de interiorismo">
+<!-- visor de láminas: se pulsa para acercarse y se arrastra -->
+<dialog class="work" id="work" aria-label="Láminas del proyecto">
   <div class="work__view"><img id="work-img" alt=""></div>
   <div class="work__bar"><p id="work-cap"></p><div class="work__thumbs" id="work-thumbs"></div></div>
-  <button class="round work__x" type="button" data-close-work aria-label="Cerrar proyecto"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <button class="round work__x" type="button" data-close-work aria-label="Cerrar láminas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </dialog>
 
-<script type="module" src="app.js?v=14"></script>
+<script type="module" src="app.js?v=15"></script>
 </body>
 </html>
