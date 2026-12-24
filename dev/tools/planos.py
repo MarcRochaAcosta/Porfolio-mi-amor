@@ -1,6 +1,6 @@
 """De los planos reales de Noa (PDF de AutoCAD y Revit) a las maquetas de papel de la web (axo.js). No se inventa geometría:
 muros, puertas, muebles y luminarias salen de las capas de sus PDF; las alturas, de sus secciones. Escribe assets/planos/*.json y la luz de la vivienda.
-  python dev/tools/planos.py vivienda|cafeteria|patio|todo      (dibuja además una hoja de control en TMP/planos)
+  python dev/tools/planos.py vivienda|cafeteria|patio|cocina|todo      (dibuja además una hoja de control en TMP/planos)
 Origen: la carpeta que mandó Noa (no está en el repositorio). Se puede cambiar con NOA_OBRA.
 Unidades: centímetros; x hacia la derecha del plano, y hacia abajo, z hacia arriba.
 Hace falta: python -m pip install pymupdf shapely mapbox_earcut opencv-python scipy"""
@@ -335,7 +335,29 @@ def patio():
     cota(X_(55), -75, X_(1088), -75, "36,4"); cota(X_(436), 590, X_(612), 590, "6,5"); cota(X_(720), 590, X_(896), 590, "6,5"); cota(X_(612), 590, X_(720), 590, "3,8"); cota(X_(655), 0, X_(655), 341, "3,41"); cota(X_(48), 0, X_(48), 201, "2,01"); cota(X_(927), 0, X_(927), 78, "0,78"); cota(X_(62), 262, X_(233), 262, "6,0"); h.append([8, 0, .5, cc, .7])
     D = {"caja": [R1(v) for v in (*q(55, 62), *q(1088, 741))], "p": p, "x": x, "h": h, "l": l, "tx": tx}; guarda("patio", D); hoja("patio", D, .5)
 
+# ---------- cocina del piso Diagonal: las piezas de su modelo (FBX de Revit), aligeradas con dev/blender/papel.py ----------
+def cocina():
+    J = json.load(open(TMP / "blender" / "papel.json")); MUR, VER, CRE, PIE, ROB, TER, NEG, ACE, SUE, VID, BLA = range(11); x, h, l, tx, cc = [], [], [], [], []
+    G = {"muro": 0, "ventana": 1, "puerta": 1, "mecanismo": 1, "mueble0": 3, "mueble10": 3, "mueble5": 3, "mueble": 2, "aparato0": 3, "silla": 4, "lampara": 7, "aparato3": 7, "aparato": 5, "foco": 5, "suelo": 6}
+    M = {"muro": MUR, "ventana": NEG, "puerta": ROB, "mecanismo": BLA, "mueble10": ROB, "mueble5": ROB, "mueble2": PIE, "mueble3": PIE, "mueble1": CRE, "mueble6": CRE, "mueble7": CRE, "mueble8": CRE, "mueble": VER, "silla": ROB, "lampara": BLA, "aparato0": NEG, "aparato3": NEG, "aparato4": NEG, "aparato5": NEG, "aparato": ACE, "foco": ROB, "suelo": SUE}
+    de = lambda D, t: D[max((k for k in D if t == k or (t.startswith(k) and (k[-1].isalpha()))), key=len)]
+    P = lambda v: (v[0] * 100, v[2] * 100, (v[1] - .21) * 100)              # de three.js (y arriba, metros) al plano (y hacia abajo, cm, suelo en 0)
+    for tag, L in J.items():
+        g = de(G, tag); c = np.array([k for m in L for k in m["t"]]).reshape(-1, 3); t = min(1, max(0, (c[:, 0].mean() + 2.3) / 4.4 * .5 + (c[:, 2].mean() + 2.3) / 4.7 * .5))
+        for m in L:
+            T = np.array(m["t"]).reshape(-1, 3, 3); mt = PIE if m["mat"] == "encimera" and tag != "mueble10" else de(M, tag); B = {mt: T}
+            if tag.startswith("silla"): cy, n = T[:, :, 1].mean(1) - .21, np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); s = (cy > .4) & (cy < .5) & (np.abs(n[:, 1]) > .7 * np.linalg.norm(n, axis=1)); B = {ROB: T[~s], TER: T[s]}      # el asiento
+            for k, q in B.items():
+                if len(q): x.append({**hojas(g, k, [P(v) for tr in q for v in tr], t), "c": 1, **({"s": 1} if g == 6 else {})})
+            E = np.array(m["e"]).reshape(-1, 2, 3)
+            if len(E): h.append([g, 0, round(float(t), 3), [[R1(k) for v in e for k in P(v)] for e in E], .55 if tag.startswith(("silla", "aparato3", "aparato4", "aparato6", "mecanismo", "ventana", "lampara")) else 1])
+    X0 = -245                                                                  # cotas del alzado de la bancada, medidas en el modelo
+    def cota(y0, z0, y1, z1, t):
+        v = abs(y1 - y0) < 1; cc.append([X0, y0, z0, X0, y1, z1]); [cc.append([X0, a - 3, b - 3, X0, a + 3, b + 3]) for a, b in ((y0, z0), (y1, z1))]; tx.append([9, t, int(v), X0, R1((y0 + y1) / 2 - (6 if v else 0)), R1((z0 + z1) / 2 + (0 if v else 6))])
+    cota(-224, -36, 154, -36, "3,78"); cota(62, 253, 142, 253, "0,80"); cota(-167, 253, 44, 253, "2,11"); cota(172, 0, 172, 90, "0,90"); cota(172, 90, 172, 149, "0,59"); cota(172, 149, 172, 239, "0,90"); cota(200, 0, 200, 239, "2,39"); h.append([9, 0, .5, cc, .9])
+    D = {"caja": [-243, -243, 224, 246], "p": [], "x": x, "h": h, "l": [], "tx": tx}; s = json.dumps(D, separators=(",", ":")); (SAL / "cocina.json").write_text(s, encoding="utf-8"); print("cocina", f"{len(s) / 1024:.0f} KB", "triángulos", sum(len(k["v"]) // 9 for k in x), "aristas", sum(len(k[3]) for k in h))
+
 if __name__ == "__main__":
     q = sys.argv[1] if len(sys.argv) > 1 else "todo"
-    for n in ("vivienda", "cafeteria", "patio"):
+    for n in ("vivienda", "cafeteria", "patio", "cocina"):
         if q in (n, "todo") and n in globals(): globals()[n]()

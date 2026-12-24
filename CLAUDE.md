@@ -58,7 +58,7 @@ Estudio de las webs guardadas en Instagram: `docs/referencias-instagram.md`. Ski
 - `proyectos.js` — **datos y textos** de cafetería, vivienda y patio: pasos (cámara, qué se levanta, color, noche, render y desde dónde está hecho), etiquetas, fichas, cuadros técnicos (`tec`) y láminas con su número, escala y fecha. Cada paso hereda del anterior lo que no dice.
 - `axo.js` — `Axo`: dibuja en WebGL, sin librerías, las maquetas de papel: volúmenes que se levantan por grupos, trazos que se dibujan solos, puertas que corren, luz de noche el cono del punto de vista y los números de las cotas (en un lienzo aparte, solo con la vista plana y sin que se pisen). Grupos 0–7 para la maqueta; 8 y 9, para cotas y secciones. Siempre axonométrica: desde arriba es el plano.
 - `escena.js` — `Escena`: scroll → paso (muelle), cámara encajada en su hueco (`libre` o `mini` cuando hay render), renders que se descubren y textos. Misma interfaz que `Fases`.
-- `cocina.js` + `fases.js` — la cocina, pieza a pieza (a Marc le gusta: no quitarla). La forma es de Noa; **acabados y luz son recreados y se dice**.
+- `cocina.js` + `fases.js` — la cocina, **con el mismo formato que las demás** (petición de Marc, 24 de diciembre): planta, volumen, equipos y alzado acotado desde las piezas de su modelo y, después, la obra pieza a pieza dentro del marco de los renders (`marco: true` en `Fases`: la fase la manda `escena.js` con `pon` y `ve`). A Marc le gusta esa construcción: no quitarla. La forma es de Noa; **acabados y luz son recreados y se dice**, también en los colores de la maqueta.
 - `contacto.js` — `MAIL` vacío: la sección y el enlace están ocultos. **Al poner el correo aparecen solos.**
 - `app.js` — vistas, historial, fichas, láminas, vuelo y «Siguiente».
 - Caché: `V` en `app.js` para imágenes y planos; `?v=` en cada import.
@@ -71,7 +71,7 @@ Estudio de las webs guardadas en Instagram: `docs/referencias-instagram.md`. Ski
 ## 4. Herramientas
 
 ```
-python dev/tools/planos.py vivienda|cafeteria|patio|todo   # de sus PDF a assets/planos/*.json y la luz de la vivienda (hoja de control en TMP/planos)
+python dev/tools/planos.py vivienda|cafeteria|patio|cocina|todo   # de sus PDF a assets/planos/*.json y la luz de la vivienda (hoja de control en TMP/planos)
 python dev/tools/imagenes.py renders|detalles|laminas|og|todo   # de su carpeta a assets/obra-real
 python dev/tools/web.py [d g m] [cafe viv patio cocina] [fps]    # prueba completa con capturas en TMP/web4; no necesita servidor. g = la pantalla de Marc
 ```
@@ -81,7 +81,8 @@ python dev/tools/web.py [d g m] [cafe viv patio cocina] [fps]    # prueba comple
 - **Cafetería**: la barra sale del vector del detalle 1:20; el resto está medido sobre la lámina A102 (2,296 cm por píxel, la barra acota 3,59 m). Las alturas, de las secciones.
 - **Patio**: medido sobre la planta 1:500 y las secciones 1:100. Los bordes del camino de madera se leen del PDF.
 - `patio-noche` está casada con `patio-dia` (misma vista) para poder pasar de una a otra.
-- **Cocina** (solo si hay que repetir sus imágenes): `volcado.py cocina` y `obra.py` con Blender 4.5 portátil (`%LOCALAPPDATA%/Programs/noa-blender` o `NOA_BLENDER`); `volcado.py` necesita un servidor en la raíz (puerto 5301). Tres.js, texturas y el FBX están en `dev/`.
+- **Cocina, maqueta:** `volcado.py cocina` saca las piezas del FBX a TMP/blender, `blender -b --factory-startup -P dev/blender/papel.py` las aligera y `planos.py cocina` las pasa a `assets/planos/cocina.json`.
+- **Cocina, imágenes** (solo si hay que repetirlas): `volcado.py cocina` y `obra.py` con Blender 4.5 portátil (`%LOCALAPPDATA%/Programs/noa-blender` o `NOA_BLENDER`); `volcado.py` necesita un servidor en la raíz (puerto 5301). Tres.js, texturas y el FBX están en `dev/`.
 - `node --check` en cada JS antes de publicar.
 - **GitHub Pages**: `.github/workflows/pages.yml` copia una lista fija de archivos + `assets/`. **Un JS/CSS nuevo hay que añadirlo ahí.** `dev/` y `docs/` no se publican.
 

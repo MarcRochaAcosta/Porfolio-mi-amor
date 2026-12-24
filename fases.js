@@ -34,7 +34,7 @@ void main() {
   vec2 q = gl_FragCoord.xy / res; q.y = 1. - q.y; vec2 uv = (q - caja.xy) / caja.zw; uv = (uv - .5) / zoom + .5;
   vec2 ua = mira(ZA, uv); vec3 a = nitida(A, ua, tam, .5, fino), f;
   if (trazo < 1.) {   // el dibujo se traza solo; la punta del lápiz va en terracota
-    float o = texture2D(O, ua).r, x = trazo * 1.12 - o, tinta = clamp((.86 - dot(a, vec3(.3, .59, .11))) * 1.6, 0., 1.); vec3 papel = vec3(.957, .937, .918);
+    float o = texture2D(O, ua).r, x = trazo * 1.12 - o, tinta = clamp((.86 - dot(a, vec3(.3, .59, .11))) * 1.6, 0., 1.); vec3 papel = vec3(.965, .937, .894);
     a = mix(papel, mix(a, mix(papel, vec3(.72, .4, .29), min(1., tinta * 1.5)), exp(-pow(x / .05, 2.))), smoothstep(-.012, .012, x));
   }
   if (t <= 0.) f = a;
@@ -56,8 +56,8 @@ const U = ["A", "B", "M", "ZA", "ZB", "O", "P", "res", "par", "d", "dv", "c", "c
 
 export class Fases {
   /* estados: { h: [{ id, f, t, … }], v: […] } · cv: su canvas · desde: alturas de pantalla antes de empezar · plano: al acabar, la imagen queda exacta (enlaza con la película) */
-  constructor(el, { dir, n, mapa, V, reduced, estados, cv, desde = 0, plano = false, pasos = {}, pinta = () => {} }) {
-    Object.assign(this, { el, dir: dir.replace(/\/$/, ""), n, mapa, V, reduced, est: estados, desde, plano, pasos, pinta }); this.cv = cv || el.querySelector("canvas"); this.pin = el.querySelector(".cine__pin");
+  constructor(el, { dir, n, mapa, V, reduced, estados, cv, desde = 0, plano = false, marco = false, pasos = {}, pinta = () => {} }) {
+    Object.assign(this, { el, dir: dir.replace(/\/$/, ""), n, mapa, V, reduced, est: estados, desde, plano, marco, pasos, pinta }); this.cv = cv || el.querySelector("canvas"); this.pin = el.querySelector(".cine__pin");
     this.cur = this.vel = this.goal = 0; this.need = true; this.tex = new Map(); this.trazo = reduced ? 1 : 0; this.px = this.py = this.qx = this.qy = 0; this.da = [0, 0]; this.gl = this.iniciaGL(); this.ctx = this.gl ? null : this.cv.getContext("2d", { alpha: false }); this.formato();
     if (!reduced) this.pin.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { this.qx = (e.clientX / innerWidth) * 2 - 1; this.qy = (e.clientY / innerHeight) * 2 - 1; } }, { passive: true });
   }
@@ -71,7 +71,7 @@ export class Fases {
     const z = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, z); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([82, 0, 0])); this.vacio = z; return gl;   // 82/255 = FOCO: sin relieve, nada se desplaza
   }
   formato() {   // dos juegos: horizontal y vertical 1:2
-    const alto = esAlto(); if (alto === this.alto) return false; this.alto = alto; this.ar = alto ? 0.5 : 16 / 9; this.base = `${this.dir}/${alto ? "v/" : ""}`; const d = this.est[alto ? "v" : "h"]; this.E = d.e; this.zn = d.zn; this.zf = d.zf; this.im = new Map();
+    const alto = !this.marco && esAlto(); if (alto === this.alto) return false; this.alto = alto; this.ar = alto ? 0.5 : 16 / 9; this.base = `${this.dir}/${alto ? "v/" : ""}`; const d = this.est[alto ? "v" : "h"]; this.E = d.e; this.zn = d.zn; this.zf = d.zf; this.im = new Map();
     this.id = (this.id || 0) + 1; (this.sube || []).forEach((e) => e.im && e.im.close()); this.sube = []; this.blobs = new Map(); this.tareas = {}; this.tex.forEach((t) => (this.gl ? this.gl.deleteTexture(t.t) : t.t && t.t.close && t.t.close())); this.tex.clear(); this.need = true; return true;
   }
   url(k) { return `${this.base}s${k}.webp${this.V}`; }
@@ -100,8 +100,8 @@ export class Fases {
   limpia() { const [c] = this.tramo(this.cur), ix = this.ix || (this.ix = {}); if (this.ixE !== this.E) { this.ixE = this.E; this.E.forEach((e, i) => (ix[e.id] = i)); }
     for (const [k, e] of this.tex) { if (k === "trazo") { if (c > 1 && e.listo) this.tira(k, e); continue; } const i = ix[k.slice(1)]; if ((i < c - 2 || i > c + 4) && e.listo) this.tira(k, e); } }
   tira(k, e) { this.gl ? this.gl.deleteTexture(e.t) : e.t.close && e.t.close(); this.tex.delete(k); }
-  medida() { const d = Math.min(devicePixelRatio || 1, innerWidth > 820 ? 1.5 : 2); this.W = this.pin.clientWidth; this.H = this.pin.clientHeight; const a = Math.round(this.W * d), b = Math.round(this.H * d); if (this.cv.width !== a || this.cv.height !== b) { this.cv.width = a; this.cv.height = b; } this.d = d;
-    const h = Math.max(this.H, this.W / this.ar), w = h * this.ar; this.caja = { x: (this.W - w) / 2, y: (this.H - h) / 2, w, h }; if (!this.plano) this.el.style.height = `${(this.largo + 1) * this.H}px`; this.need = true; }
+  medida() { const d = Math.min(devicePixelRatio || 1, innerWidth > 820 ? 1.5 : 2); const q = this.marco ? this.cv : this.pin; this.W = q.clientWidth; this.H = q.clientHeight; const a = Math.round(this.W * d), b = Math.round(this.H * d); if (this.cv.width !== a || this.cv.height !== b) { this.cv.width = a; this.cv.height = b; } this.d = d;
+    const h = Math.max(this.H, this.W / this.ar), w = h * this.ar; this.caja = { x: (this.W - w) / 2, y: (this.H - h) / 2, w, h }; if (!this.plano && !this.marco) this.el.style.height = `${(this.largo + 1) * this.H}px`; this.need = true; }
   fase(y) { const s = y / this.H, M = this.mapa; if (s <= 0) return M[0][1]; for (let i = 1; i < M.length; i++) { const [a, f] = M[i - 1], [b, g] = M[i]; if (s <= b) { const t = (s - a) / (b - a); return f + (g - f) * (0.35 * ease(t) + 0.65 * t); } } return M[M.length - 1][1]; }
   get y() { return -this.el.getBoundingClientRect().top - this.desde * this.H; }
   salta() { this.medida(); this.cur = this.goal = this.fase(this.y); this.vel = 0; if (this.cur > 0.3) this.trazo = 1; this.need = true; }
@@ -126,8 +126,8 @@ export class Fases {
   }
   paso(dt) {
     { let n = this.pintada ? 1 : 99; while (n-- > 0 && this.sube.length) this.monta(this.sube.shift()); }
-    const antes = this.cur, y = this.y; this.goal = this.fase(y);
-    if (this.reduced) this.cur = this.goal;
+    const antes = this.cur, y = this.marco ? (this.ve ? 0 : -9e9) : this.y; this.goal = this.marco ? this.pon || 0 : this.fase(y);   // marco: la fase la manda escena.js
+    if (this.reduced || this.marco) { this.vel = (this.goal - this.cur) / Math.max(dt, 0.001); this.cur = this.goal; }
     else { const w = 7.5, n = 4, h = dt / n; for (let j = 0; j < n; j++) { this.vel = Math.max(-6, Math.min(6, this.vel + (w * w * (this.goal - this.cur) - 2 * w * this.vel) * h)); this.cur += this.vel * h; } this.cur = Math.max(0, Math.min(this.n - 1, this.cur)); if (Math.abs(this.goal - this.cur) < 0.0008 && Math.abs(this.vel) < 0.01) { this.cur = this.goal; this.vel = 0; } }
     /* el dibujo empieza a trazarse cuando asoma, y se vuelve a trazar si se sale y se vuelve */
     if (!this.reduced) { if (y < -this.H * 0.98) this.trazo = 0; else if (this.trazo < 1 && y > -this.H * 0.55 && this.tex.get("trazo")?.listo) { this.trazo = Math.min(1, this.trazo + dt / 2.6 + (this.cur > 0.05 ? dt * 3 : 0)); this.need = true; } }

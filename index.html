@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=14">
+<link rel="stylesheet" href="site.css?v=15">
 </head>
 <body>
 <noscript><p style="position:relative;z-index:50;margin:0;padding:24px;background:#f7f2ea">Portfolio de Noa Giménez Sevillano: cafetería, vivienda flexible, patio de escuela y cocina del piso Diagonal. Los recorridos y las fichas necesitan JavaScript.</p></noscript>
@@ -176,16 +176,15 @@
       <h2>Cocina del piso Diagonal</h2>
       <p class="ph__lead">Una cocina en L con isla, mesa para cuatro y ventana de suelo a techo, modelada en Revit con piezas de catálogo.</p>
       <dl class="ph__ficha"><div><dt>Curso</dt><dd>Primero, febrero de 2026</dd></div><div><dt>Superficie</dt><dd>Unos 19 m², medidos en el modelo</dd></div><div><dt>Acabados</dt><dd>Recreados: la forma es suya, la luz y los materiales no</dd></div></dl>
-      <a class="ph__baja" href="#cocina-recorrido" data-baja><span>Mira cómo se construye</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
+      <a class="ph__baja" href="#cocina-recorrido" data-baja><span>Del plano a la obra</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
     </div>
     <p class="ph__nota">Acabados y luz recreados sobre su modelo</p>
   </header>
-  <section class="cine cine--cocina" id="cocina-recorrido" data-v="cocina" hidden aria-label="Cocina del piso Diagonal, fase a fase">
+  <section class="cine esc" id="cocina-recorrido" data-v="cocina" hidden aria-label="Cocina del piso Diagonal, del plano a la obra acabada">
     <div class="cine__pin">
-      <canvas aria-hidden="true"></canvas><div class="pins"></div>
+      <canvas aria-hidden="true"></canvas><canvas class="cotas" aria-hidden="true"></canvas><div class="etqs" aria-hidden="true"></div><div class="marco"></div><p class="marco__n"></p>
       <div class="cine__txt" aria-live="polite"><p class="cine__n"></p><h3></h3><p></p></div>
-      <div class="cine__pasos" role="group" aria-label="Fases de la obra"></div>
-      <p class="tag">Modelo de Noa · acabados y luz recreados</p>
+      <div class="cine__pasos" role="group" aria-label="Pasos del recorrido"></div>
     </div>
   </section>
   <section class="det" data-v="cocina" hidden aria-labelledby="t-det-cocina" data-det="cocina">
@@ -203,7 +202,7 @@
       <p>Estudio proyectos y dirección de obras de decoración en la EASDP Deià. Los cuatro proyectos de esta web son trabajos de clase; los que hice en equipo lo dicen.</p>
       <p>Trabajo con Revit y AutoCAD: distribución, secciones, detalle de mobiliario, iluminación y materiales.</p>
     </div>
-    <picture class="noa__img"><source media="(max-aspect-ratio: 4/5)" srcset="assets/fases/v/s0.webp"><img src="assets/fases/s0.webp" alt="Dibujo a línea de la cocina que modeló Noa" loading="lazy"></picture>
+    <picture class="noa__img"><source media="(max-aspect-ratio: 4/5)" srcset="assets/fases/v/s0.webp?v=7"><img src="assets/fases/s0.webp?v=7" alt="Dibujo a línea de la cocina que modeló Noa" loading="lazy"></picture>
   </section>
 
   <!-- al acabar un proyecto, la puerta al siguiente -->
@@ -229,6 +228,6 @@
   <button class="round work__x" type="button" data-close-work aria-label="Cerrar láminas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </dialog>
 
-<script type="module" src="app.js?v=16"></script>
+<script type="module" src="app.js?v=17"></script>
 </body>
 </html>

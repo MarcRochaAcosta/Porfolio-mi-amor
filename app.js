@@ -1,15 +1,15 @@
 /* Portfolio de Noa · primero se elige proyecto y solo existe en la página lo del proyecto elegido.
    Los cuatro siguen la misma plantilla: portada con ficha (.ph), recorrido (.cine), detalles (.det), láminas (.lam) y siguiente (.sig).
    Los recorridos: escena.js (maqueta de papel desde el plano y renders) y cocina.js (obra por fases). Los datos y textos, en proyectos.js. */
-import { Escena } from "./escena.js?v=2";
-import { initCocina, PIEZAS, TEC } from "./cocina.js?v=2";
+import { Escena } from "./escena.js?v=3";
+import { COCINA } from "./cocina.js?v=3";
 import { CAFE, VIV, PATIO } from "./proyectos.js?v=2";
 import { initContacto } from "./contacto.js?v=1";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, V = "?v=8";   // V: súbelo al cambiar imágenes o planos
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, V = "?v=9";   // V: súbelo al cambiar imágenes o planos
 let view = "inicio", vh = innerHeight;                             // inicio (portada + elegir proyecto) · cafe · viv · patio · cocina
-const intro = $("#intro"), bar = $("#load span"), DATOS = { cafe: CAFE, viv: VIV, patio: PATIO }, REAL = (n) => `assets/obra-real/${n}.webp${V}`;
+const intro = $("#intro"), bar = $("#load span"), DATOS = { cafe: CAFE, viv: VIV, patio: PATIO, cocina: COCINA }, REAL = (n) => `assets/obra-real/${n}.webp${V}`;
 
 /* ---------- desplazamiento suave a una parada ---------- */
 let glideRaf = 0, glideGoal = null;   // glideGoal: adónde va el deslizamiento en marcha (para encadenar pulsaciones de «Siguiente»)
@@ -27,7 +27,7 @@ const apunta = () => history.replaceState({ y: Math.round(scrollY) }, "");   // 
 function empuja(url) { if (capa || capaT) { clearTimeout(capaT); capaT = 0; capa = null; history.replaceState(null, "", url); } else { apunta(); history.pushState(null, "", url); } }
 
 /* ---------- detalles de cada proyecto: las mismas tarjetas y la misma ficha (pantalla dividida) ---------- */
-const FICHAS = { cocina: PIEZAS.map((p) => ({ ...p, img: `assets/fases/i-${p.id}.webp?v=6` })) }; Object.entries(DATOS).forEach(([k, d]) => (FICHAS[k] = d.fichas.map((f) => ({ ...f, img: REAL(`${k}-d-${f.id}`) }))));
+const FICHAS = {}; Object.entries(DATOS).forEach(([k, d]) => (FICHAS[k] = d.fichas.map((f) => ({ ...f, img: k === "cocina" ? `assets/fases/i-${f.id}.webp?v=6` : REAL(`${k}-d-${f.id}`) }))));
 $$(".det").forEach((d) => { $(".det__list", d).innerHTML = FICHAS[d.dataset.det].map((p) => `<button type="button" data-ficha="${p.id}"><span class="f"><img src="${p.img}" alt="" loading="lazy" decoding="async"></span><span><strong>${p.name}</strong><small>${p.specs[0][0]}: ${d.dataset.det === "cocina" ? p.specs[0][1] : p.specs[0][1].charAt(0).toLowerCase() + p.specs[0][1].slice(1)}</small></span></button>`).join(""); });
 const sheet = $("#sheet"); let ficha = null;   // { g: proyecto, id, pin: si se abrió desde un punto de la cocina }
 function abreFicha(g, id, desde) {
@@ -35,7 +35,6 @@ function abreFicha(g, id, desde) {
   im.src = it.img; im.alt = it.name; $("#sheet-t").textContent = it.name; $("#sheet-pos").textContent = `${k + 1} / ${L.length}`;
   $("#sheet-specs").innerHTML = it.specs.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(""); const ir = $("#sheet-ir"); ir.hidden = !!pin; ir.textContent = g === "cocina" ? "Verla en la cocina" : "Ver el render";
   document.body.classList.toggle("ficha-suelta", !pin);
-  if (pin) { const el = obras.cocina.el, W = innerWidth, H = innerHeight, ancho = W > 820; el.style.setProperty("--dx", `${ancho ? Math.round(Math.max(-W * 0.43, Math.min(0, W * 0.28 - pin.px))) : 0}px`); el.style.setProperty("--dy", `${ancho ? 0 : Math.round(Math.max(-H * 0.6, Math.min(0, H * 0.19 - pin.py)))}px`); }
   $$(".pin").forEach((p) => p.classList.toggle("sel", p === pin)); abreCapa("ficha", closeSheet); if (sheet.hidden) { sheet.hidden = false; void sheet.offsetWidth; document.body.classList.add("split"); } document.documentElement.style.overflow = "hidden"; $(".sheet__x").focus({ preventScroll: true });
 }
 function closeSheet() { if (!ficha) return; const { g, id, pin } = ficha, vuelve = pin || $(`.det[data-det="${g}"] [data-ficha="${id}"]`); ficha = null; finCapa("ficha"); document.body.classList.remove("split"); $$(".pin.sel").forEach((p) => p.classList.remove("sel")); document.documentElement.style.overflow = ""; setTimeout(() => { if (!ficha) sheet.hidden = true; }, reduced ? 0 : 650); if (vuelve) vuelve.focus({ preventScroll: true }); }
@@ -43,10 +42,10 @@ const otra = (d) => { const L = FICHAS[ficha.g], n = L[(L.findIndex((p) => p.id 
 function irDesdeFicha() { const { g, id } = ficha, P = obras[g].paradas, it = FICHAS[g].find((p) => p.id === id); closeSheet(); glideTo(P[it.ir ?? P.length - 1]()); }
 
 /* ---------- recorridos ---------- */
-const obras = {}; Object.entries(DATOS).forEach(([k, d]) => (obras[k] = new Escena($(`.esc[data-v="${k}"]`), d, { V, reduced, glideTo }))); obras.cocina = initCocina({ V: "?v=6", reduced, glideTo, abreFicha }); initContacto();
+const obras = {}; Object.entries(DATOS).forEach(([k, d]) => (obras[k] = new Escena($(`.esc[data-v="${k}"]`), d, { V, reduced, glideTo }))); initContacto();
 
 /* ---------- ficha técnica: cuadros con cabecera o pares dato–valor, cada uno con su fuente ---------- */
-$$(".tec").forEach((d) => { $(".tec__list", d).innerHTML = (d.dataset.tec === "cocina" ? TEC : DATOS[d.dataset.tec].tec).map((b) => `<section class="cuadro${b.c ? " cuadro--ancho" : ""}"><h3>${b.t}</h3>${b.c ? `<table><thead><tr>${b.c.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${b.f.map((r) => `<tr>${r.map((x, i) => (i ? `<td data-c="${b.c[i]}">${x}</td>` : `<th scope="row">${x}</th>`)).join("")}</tr>`).join("")}</tbody></table>` : `<dl>${b.f.map(([x, y]) => `<div><dt>${x}</dt><dd>${y}</dd></div>`).join("")}</dl>`}<p>${b.n}</p></section>`).join(""); });
+$$(".tec").forEach((d) => { $(".tec__list", d).innerHTML = DATOS[d.dataset.tec].tec.map((b) => `<section class="cuadro${b.c ? " cuadro--ancho" : ""}"><h3>${b.t}</h3>${b.c ? `<table><thead><tr>${b.c.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${b.f.map((r) => `<tr>${r.map((x, i) => (i ? `<td data-c="${b.c[i]}">${x}</td>` : `<th scope="row">${x}</th>`)).join("")}</tr>`).join("")}</tbody></table>` : `<dl>${b.f.map(([x, y]) => `<div><dt>${x}</dt><dd>${y}</dd></div>`).join("")}</dl>`}<p>${b.n}</p></section>`).join(""); });
 
 /* ---------- láminas: hojas sobre la mesa; al pulsar una se abre en grande, y ahí se acerca con otro toque y se arrastra ---------- */
 const srcLam = (n, s = "") => `assets/obra-real/${n}${s}.webp${V}`, work = $("#work"), wView = $(".work__view"), wIm = $("#work-img"); let lams = [], lamI = 0, lupa = null;
@@ -65,7 +64,7 @@ const PROY = {   // la primera imagen es la de la portada del proyecto: al entra
   cafe: { name: "Cafetería", hash: "#cafeteria", imgs: ["cafe-barra", "cafe-bancos", "cafe-detras", "cafe-sala"].map(REAL) },
   viv: { name: "Vivienda flexible", hash: "#vivienda", imgs: ["viv-cocina", "viv-bano", "viv-comedor", "viv-ducha"].map(REAL) },
   patio: { name: "Patio de escuela", hash: "#patio", imgs: ["patio-pergola", "patio-mesas", "patio-banco", "patio-noche"].map(REAL) },
-  cocina: { name: "Cocina del piso Diagonal", hash: "#cocina", imgs: [6, 5, 1, 0].map((i) => `assets/fases/s${i}.webp?v=6`) },
+  cocina: { name: "Cocina del piso Diagonal", hash: "#cocina", imgs: [6, 5, 1, 0].map((i) => `assets/fases/s${i}.webp?v=7`) },
 };
 const TITLE = document.title, elige = $(".elige"), sig = $(".sig"), wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms)), EASE = "cubic-bezier(.65, 0, .35, 1)";
 const fill = (a, k, n) => { a.dataset.ir = k; a.href = PROY[k].hash; $(".pj__img", a).innerHTML = PROY[k].imgs.slice(0, n).map((s, i) => `<img src="${s}" alt="" decoding="async" class="${i ? "" : "on"}"${i ? ' loading="lazy"' : ""}>`).join(""); };
@@ -128,6 +127,7 @@ document.addEventListener("click", (e) => {
   if (t.closest("[data-close-sheet]")) return closeSheet();
   const fc = t.closest("[data-ficha]"); if (fc) return abreFicha(fc.closest(".det").dataset.det, fc.dataset.ficha, fc);
   if (t.closest("#sheet-ir")) return irDesdeFicha();
+  const pz = t.closest("[data-pieza]"); if (pz) return abreFicha("cocina", pz.dataset.pieza, pz);
   const st = t.closest("[data-item-step]"); if (st) return otra(+st.dataset.itemStep);
   if (t.closest("#start")) return go("#proyectos");
   const hm = t.closest("[data-home]"); if (hm) { e.preventDefault(); closeSheet(); return go(""); }
@@ -185,7 +185,7 @@ const ioDet = new IntersectionObserver((es) => es.forEach((e) => { if (e.isInter
 $$(".det, .tec, .lam").forEach((d) => { $$(".det__list button, .cuadro, .lam__list button", d).forEach((b, i) => b.style.setProperty("--i", i)); ioDet.observe(d); });
 
 /* ---------- bucle ---------- */
-const darks = $$(".elige, .enc, .cine--cocina, .esc"); let lastT = performance.now();   // lo que deja la cabecera sobre fondo oscuro
+const darks = $$(".elige, .enc, .esc"); let lastT = performance.now();   // lo que deja la cabecera sobre fondo oscuro
 function tick(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000), sy = scrollY; lastT = now;
   /* portada: se desvanece y se eleva al empezar a bajar, y debajo esperan los proyectos */
@@ -194,7 +194,7 @@ function tick(now) {
   if (view === "inicio" && ip < 0.05) elige.classList.remove("is-in");
   const c = obras[view]; if (c && c.y < c.el.offsetHeight && c.y > -vh * 1.2) c.paso(dt);
   sigueTick(now, sy, ip);
-  document.body.classList.toggle("on-dark", ip > 0.7 && darks.some((d) => { const r = d.getBoundingClientRect(); return r.top < 40 && r.bottom > 40 && !d.matches(".cine.is-dibujo, .esc:not(.is-noche)"); }));
+  document.body.classList.toggle("on-dark", ip > 0.7 && darks.some((d) => { const r = d.getBoundingClientRect(); return r.top < 40 && r.bottom > 40 && !d.matches(".esc:not(.is-noche)"); }));
   requestAnimationFrame(tick);
 }
 window.__camara = () => (obras[view] ? [obras[view].cur, obras[view].goal] : [scrollY]).map((v) => v.toFixed(3)).join();   // para las pruebas
