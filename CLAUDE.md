@@ -7,7 +7,7 @@ Migrado desde una sesión de Claude (claude.ai) en diciembre de 2026. Léelo ent
 
 ## 1. Quién, qué y cómo trabajamos
 
-- **Clienta:** Noa Giménez Sevillano, diseñadora de interiores y directora de proyectos de obra de interiorismo. Es estudiante: **nunca inventar clientes, cifras, obras ni datos biográficos**. Lo recreado (acabados y luz de la cocina) y lo procesado con IA se dice a la vista.
+- **Clienta:** Noa Giménez Sevillano, diseñadora de interiores y directora de proyectos de obra de interiorismo. Es estudiante: **nunca inventar clientes, cifras, obras ni datos biográficos**. Nada recreado, y lo procesado con IA se dice a la vista.
 - **Quien pide los cambios:** Marc (repo `MarcRochaAcosta/Porfolio-mi-amor`). Escribe en español informal, rápido y con erratas. **Responder siempre en español.**
 - **"Publica" / "dale" / "metele"** = hacer commit y push a `main` (GitHub Pages despliega solo).
   - Push: `git -c push.negotiate=true push origin HEAD`
@@ -25,10 +25,11 @@ Migrado desde una sesión de Claude (claude.ai) en diciembre de 2026. Léelo ent
 
 - Nombre: Noa Giménez Sevillano. Estudiante: en los cajetines pone «1r PIDOD A · EASDP Deià» (la web dice «proyectos y dirección de obras de decoración»: **confirmar con ella el nombre exacto**).
 - **Material original** (24 de diciembre de 2026): carpeta `Portfolio-20261224T091503Z-1-001/` (2 GB, en `.gitignore`: **no subirla**; lleva nombres de compañeras). Contenido:
-  - **ABP3 Cuina** (feb. 2026, 1.º): solo Revit 2025 (aquí no hay Revit). `ULTIMO CUINA INDV.rvt` es individual y es la misma cocina que `dev/models/restaurante.fbx`. El piso es en equipo (tres personas; los nombres, en los cajetines).
+  - **ABP3 Cuina** (feb. 2026, 1.º): solo Revit 2025 (aquí no hay Revit). `ULTIMO CUINA INDV.rvt` es individual y es la misma cocina que `dev/models/restaurante.fbx`. El piso es en equipo (tres personas; los nombres, en los cajetines). **No hay ningún render suyo de esta cocina**: ni en la copia, ni en su Drive (la carpeta «Renders» del ABP3 está vacía), ni guardado dentro de los .rvt (mirado el 24 de diciembre). Los «RENDER Cuina» son de la vivienda flexible. Su .rvt individual tiene montada una lámina con las plantas y los alzados: falta que la exporte a PDF.
   - **ABP4 Cafeteria** (abr. 2026, 1.º, individual): 5 renders, detalle y secciones de la barra, Revit. Es el antiguo «proyecto 01». No escribir «restaurante» ni «restauración».
   - **ABP5 Elements de jardí** (mayo 2026, 1.º, en equipo de tres): 7 renders, planta y secciones.
   - **ABP2 Habitatge Flexible** (dic. 2026): 4 renders; replanteo, derribo e iluminación en equipo de tres; las secciones del baño son solo de Noa.
+- **La copia local es solo la primera parte de la descarga del Drive** (carpeta «Portfolio», compartida con Marc; se ve con el conector de Google Drive). Allí hay además: vivienda, renders 1, 2, 4, 6 y 8, `PLANTA.pdf` y `03_Habitatge_41_ABP2-Planta proposta.pdf`; cafetería, renders 5 y 7, `planols seccions 2.pdf`, `Barra en planta.pdf` y `proba.pdf`; piso Diagonal, dos PDF (elementos constructivos, y electricidad e iluminación). La carpeta «ABP1 Espai comercial (2n)» se ve vacía. Sin descargar: hace falta que Marc lo pida.
 - **Los 9 renders de vivienda y cafetería llevan dentro la marca de OpenAI** (C2PA, `trainedAlgorithmicMedia`): en la web se dice «Imagen procesada con IA». Las dos vistas de la cocina de la vivienda no coinciden entre sí en campana y armarios. Los del patio no la llevan.
 - Las compañeras no salen con nombre hasta que den permiso: la web dice «proyecto en equipo» y las láminas van sin cajetín.
 - **Pendiente de Noa:** correo (sin él, Contacto no se enseña), foto, nombre exacto de los estudios, permiso de las compañeras, renders antes de la IA, planos y vistas de la cocina en PDF, dos frases suyas por proyecto y el material de la encimera de la cafetería (el código M05 está en la lámina A104, pero su descripción no aparece en el modelo).
@@ -46,19 +47,21 @@ Estudio de las webs guardadas en Instagram: `docs/referencias-instagram.md`. Ski
 `inicio` (portada, elegir, sobre mí), `cafe` (`#cafeteria`), `viv` (`#vivienda`), `patio` (`#patio`), `cocina` (`#cocina`). En la página solo existe lo de la vista activa (`data-v`, `show()` en `app.js`).
 - **Portada: no tocar.**
 - `.elige`: cuatro paneles. Al pulsar, la imagen **vuela** del panel al marco de la portada del proyecto (`vuela()`), y al volver se recoge.
-- Todos los proyectos: portada `.ph` (texto sobre crema e imagen enmarcada), recorrido, detalles `.det`, **ficha técnica `.tec`**, láminas `.lam` (visor con lupa) y siguiente `.sig`.
+- **Portada de la cocina**: como no hay renders, son vistas de su modelo en papel sobre terracota (`cocina-v-*.webp`). Cuando lleguen los suyos, se cambian en `PROY` (`app.js`).
+- Todos los proyectos: portada `.ph` (texto sobre crema e imagen enmarcada), recorrido, detalles `.det`, **ficha técnica `.tec`** (cada cuadro con su dibujo), **planos y dibujos `.lam`** por grupos (visor con rueda, pellizco y arrastre) y siguiente `.sig`.
 - **Las imágenes no se estiran**: los renders miden unos 1.500 px y Marc tiene 2560; van enmarcados a su tamaño real como mucho (`medida()` en `escena.js`). A pantalla completa solo va lo vectorial.
 - Botón «Siguiente», barra de pasos arrastrable, flechas y espacio, «Atrás» que cierra primero lo de encima y recarga que vuelve al mismo sitio.
 
 ### Para quién es (petición de Marc, 24 de diciembre)
 **El público son profesionales**: datos técnicos, pero **ninguno inventado y todos con su fuente a la vista**. Cada cuadro de la ficha técnica dice de qué lámina o modelo sale y si está acotado o medido. En la maqueta solo hay lo que está dibujado en plantas y secciones.
+- **Dibujos de elaboración** (petición de Marc, 24 de diciembre): 39 vistas en `assets/dibujos`, sacadas de los PDF de Noa por capas y en SVG (`dev/tools/dibujos.py`): estado previo, derribo, obra nueva, replanteo, distribución, superficies, iluminación, ampliaciones, alzados y secciones. Las de la vivienda comparten marco: en el visor, al pasarlas, encajan una sobre otra. Solo se cambia color y grosor de línea. La planta de la cafetería está redibujada sobre su lámina A102 y las vistas de la cocina salen de su modelo, y la web lo dice en cada una.
 - Cada recorrido tiene su paso técnico: «Replanteo» y «Sección» en la vivienda, «Sección» en la cafetería y «Alzado» en el patio. Son las líneas y las cotas de sus PDF puestas en su sitio de la maqueta (`alzado()` y `textos()` en `planos.py`); las del alzado del patio están medidas sobre las secciones, que llegan como imagen.
 
 ### Módulos
 - `proyectos.js` — **datos y textos** de cafetería, vivienda y patio: pasos (cámara, qué se levanta, color, noche, render y desde dónde está hecho), etiquetas, fichas, cuadros técnicos (`tec`) y láminas con su número, escala y fecha. Cada paso hereda del anterior lo que no dice.
-- `axo.js` — `Axo`: dibuja en WebGL, sin librerías, las maquetas de papel: volúmenes que se levantan por grupos, trazos que se dibujan solos, puertas que corren, luz de noche el cono del punto de vista y los números de las cotas (en un lienzo aparte, solo con la vista plana y sin que se pisen). Grupos 0–7 para la maqueta; 8 y 9, para cotas y secciones. Siempre axonométrica: desde arriba es el plano.
-- `escena.js` — `Escena`: scroll → paso (muelle), cámara encajada en su hueco (`libre` o `mini` cuando hay render), renders que se descubren y textos. Misma interfaz que `Fases`.
-- `cocina.js` + `fases.js` — la cocina, **con el mismo formato que las demás** (petición de Marc, 24 de diciembre): planta, volumen, equipos y alzado acotado desde las piezas de su modelo y, después, la obra pieza a pieza dentro del marco de los renders (`marco: true` en `Fases`: la fase la manda `escena.js` con `pon` y `ve`). A Marc le gusta esa construcción: no quitarla. La forma es de Noa; **acabados y luz son recreados y se dice**, también en los colores de la maqueta.
+- `axo.js` — `Axo`: dibuja en WebGL, sin librerías, las maquetas de papel: volúmenes que se levantan por grupos, trazos que se dibujan solos, puertas que corren, luz de noche el cono del punto de vista y los números de las cotas (en un lienzo aparte, solo con la vista plana y sin que se pisen). Grupos 0–7 para la maqueta; 8 a 11, para cotas y secciones. Siempre axonométrica: desde arriba es el plano.
+- `escena.js` — `Escena`: scroll → paso (muelle), cámara encajada en su hueco (`libre` o `mini` cuando hay render), renders que se descubren y textos. De un alzado a otro, la maqueta se inclina mientras gira.
+- `cocina.js` — la cocina, **con el mismo formato que las demás y sin la obra por fases** (petición de Marc, 24 de diciembre: «que no se construya como habíamos hecho, hazlo como el resto»): planta, medidas, volumen, equipos, los tres alzados acotados y el conjunto. **Nada recreado**: muebles, suelo y paredes van en papel y solo tienen color las familias que lo llevan en su Revit (equipos en negro, sillas de madera con patas claras; comprobado en las miniaturas del .rvt). La obra por fases (`fases.js`, `assets/fases`) está en el historial de git, hasta el commit 8ab69fa.
 - `contacto.js` — `MAIL` vacío: la sección y el enlace están ocultos. **Al poner el correo aparecen solos.**
 - `app.js` — vistas, historial, fichas, láminas, vuelo y «Siguiente».
 - Caché: `V` en `app.js` para imágenes y planos; `?v=` en cada import.
@@ -72,6 +75,7 @@ Estudio de las webs guardadas en Instagram: `docs/referencias-instagram.md`. Ski
 
 ```
 python dev/tools/planos.py vivienda|cafeteria|patio|cocina|todo   # de sus PDF a assets/planos/*.json y la luz de la vivienda (hoja de control en TMP/planos)
+python dev/tools/dibujos.py vivienda|cafeteria|patio|cocina|todo   # vistas de sus CAD por capas → assets/dibujos
 python dev/tools/imagenes.py renders|detalles|laminas|og|todo   # de su carpeta a assets/obra-real
 python dev/tools/web.py [d g m] [cafe viv patio cocina] [fps]    # prueba completa con capturas en TMP/web4; no necesita servidor. g = la pantalla de Marc
 ```
@@ -82,7 +86,7 @@ python dev/tools/web.py [d g m] [cafe viv patio cocina] [fps]    # prueba comple
 - **Patio**: medido sobre la planta 1:500 y las secciones 1:100. Los bordes del camino de madera se leen del PDF.
 - `patio-noche` está casada con `patio-dia` (misma vista) para poder pasar de una a otra.
 - **Cocina, maqueta:** `volcado.py cocina` saca las piezas del FBX a TMP/blender, `blender -b --factory-startup -P dev/blender/papel.py` las aligera y `planos.py cocina` las pasa a `assets/planos/cocina.json`.
-- **Cocina, imágenes** (solo si hay que repetirlas): `volcado.py cocina` y `obra.py` con Blender 4.5 portátil (`%LOCALAPPDATA%/Programs/noa-blender` o `NOA_BLENDER`); `volcado.py` necesita un servidor en la raíz (puerto 5301). Tres.js, texturas y el FBX están en `dev/`.
+- **Cocina, imágenes** (`dibujos.py cocina`: planos, portada y fichas): usan las piezas sin aligerar. Antes, con `NOA_FINO=1`, pasar `papel.py` en Blender 4.5 portátil (`%LOCALAPPDATA%/Programs/noa-blender`) y `planos.py cocina`; deja `TMP/planos/cocina_fina.json`. `volcado.py` necesita un servidor en la raíz (puerto 5301). `obra.py` es de la versión por fases y ya no se usa.
 - `node --check` en cada JS antes de publicar.
 - **GitHub Pages**: `.github/workflows/pages.yml` copia una lista fija de archivos + `assets/`. **Un JS/CSS nuevo hay que añadirlo ahí.** `dev/` y `docs/` no se publican.
 
@@ -104,10 +108,12 @@ python dev/tools/web.py [d g m] [cafe viv patio cocina] [fps]    # prueba comple
 - 22 de diciembre de 2026 (noche): **sin correr ni saltar ni marcadores de juego** ("que no sea tan videojuego"). Se anda a paso tranquilo; encender y usar cosas, el mapa, el paseo y volar se quedan.
 - 24 de diciembre de 2026: llega el material real. Fuera todo lo inventado; cuatro proyectos. Los planos de Noa están en vectores y por capas, y de ahí sale la idea: cada proyecto se levanta desde su propio plano y ese plano se queda de mapa al lado de los renders.
 - 24 de diciembre de 2026 (tarde): Marc pide más detalle técnico para profesionales, sin inventar nada. Se añaden replanteo, secciones, alzado y ficha técnica con fuentes, y se quitan de la maqueta del patio arbustos, farolas y balizas, que estaban colocados a ojo por los renders.
+- 24 de diciembre de 2026 (noche): Marc pide que la cocina deje de construirse por fases y vaya como el resto, y renders reales de Noa en su portada. Se quita la obra (y con ella los acabados y la luz recreados) y, al no existir renders suyos de esa cocina, la portada son vistas de su modelo.
 
 ## 6. Siguientes mejoras
 
-- Lo pendiente de Noa (sección 2). Con planos y vistas de la cocina exportados de Revit, darle el mismo recorrido que a las demás o rehacer sus imágenes con los materiales de su modelo (M01–M07; unas 3 h de Blender en la MX130).
+- Lo pendiente de Noa (sección 2). En cuanto haya renders suyos de la cocina o su lámina en PDF, ponerlos en la portada y en el recorrido.
+- Bajar lo que falta del Drive y sumarlo: cinco renders de la vivienda, dos de la cafetería y los planos del piso Diagonal.
 - Probar en un teléfono de verdad.
 
 ## 7. Archivos de documentación anteriores

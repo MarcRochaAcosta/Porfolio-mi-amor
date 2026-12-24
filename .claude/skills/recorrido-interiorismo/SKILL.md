@@ -1,6 +1,6 @@
 ---
 name: recorrido-interiorismo
-description: Diseñar o ampliar webs de interiorismo, arquitectura o muebles con recorrido por scroll, planos que se levantan en maqueta, obra por fases y renders enmarcados. Usar al tocar el portfolio de Noa (index.html, app.js, site.css, proyectos.js, escena.js, axo.js, dev/) o al crear una web parecida.
+description: Diseñar o ampliar webs de interiorismo, arquitectura o muebles con recorrido por scroll, planos que se levantan en maqueta, alzados acotados y renders enmarcados. Usar al tocar el portfolio de Noa (index.html, app.js, site.css, proyectos.js, escena.js, axo.js, dev/) o al crear una web parecida.
 ---
 
 # Recorrido de interiorismo
@@ -25,7 +25,7 @@ Destilado de las 17 webs guardadas por Marc (`docs/referencias-instagram.md`). L
 | El plano se levanta: maqueta de papel sacada de los PDF por capas, que se queda de mapa junto a los renders | `axo.js`, `escena.js`, `proyectos.js`, `dev/tools/planos.py` | Todo proyecto con planos |
 | Encender la vivienda: luz calculada desde el plano de iluminación | `planos.py` → `luz()`, paso «Luz» de la vivienda | Cuando hay plano de luminarias |
 | Misma vista de día y de noche | `imagenes.py` (las casa), `tr: "noche"` | Cuando hay dos renders del mismo punto |
-| Obra con la cámara quieta, pieza a pieza | `fases.js`, `cocina.js`, `dev/tools/obra.py` | Contar un proyecto desde su modelo |
+| Proyecto sin renders: planta, medidas, volumen, equipos y alzados que giran | `cocina.js`, `escena.js`, `dev/tools/dibujos.py` | Contar un proyecto solo con su modelo, sin recrear acabados |
 | La imagen vuela del panel a la portada | `app.js` → `vuela()` | Entrar y salir de un proyecto |
 | Ficha lateral y láminas con lupa | `app.js` → `abreFicha`, `abreWork` | Piezas, materiales y planos |
 

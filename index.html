@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=15">
+<link rel="stylesheet" href="site.css?v=16">
 </head>
 <body>
 <noscript><p style="position:relative;z-index:50;margin:0;padding:24px;background:#f7f2ea">Portfolio de Noa Giménez Sevillano: cafetería, vivienda flexible, patio de escuela y cocina del piso Diagonal. Los recorridos y las fichas necesitan JavaScript.</p></noscript>
@@ -100,7 +100,7 @@
     <div class="tec__list"></div>
   </section>
   <section class="lam" data-v="cafe" hidden aria-labelledby="t-lam-cafe" data-lam="cafe">
-    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-cafe">Las <em>láminas</em></h2><p>Los planos originales. Pulsa uno para verlo en grande y acercarte.</p></div>
+    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-cafe">Planos y <em>dibujos</em></h2><p>Sacados de sus CAD, vista por vista. Pulsa uno para verlo en grande y acercarte.</p></div>
     <div class="lam__list"></div>
   </section>
 
@@ -132,7 +132,7 @@
     <div class="tec__list"></div>
   </section>
   <section class="lam" data-v="viv" hidden aria-labelledby="t-lam-viv" data-lam="viv">
-    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-viv">Las <em>láminas</em></h2><p>Los planos originales. Pulsa uno para verlo en grande y acercarte.</p></div>
+    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-viv">Planos y <em>dibujos</em></h2><p>Sacados de sus CAD, vista por vista. Pulsa uno para verlo en grande y acercarte.</p></div>
     <div class="lam__list"></div>
   </section>
 
@@ -164,7 +164,7 @@
     <div class="tec__list"></div>
   </section>
   <section class="lam" data-v="patio" hidden aria-labelledby="t-lam-patio" data-lam="patio">
-    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-patio">Las <em>láminas</em></h2><p>Los planos originales. Pulsa uno para verlo en grande y acercarte.</p></div>
+    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-patio">Planos y <em>dibujos</em></h2><p>Sacados de sus CAD, vista por vista. Pulsa uno para verlo en grande y acercarte.</p></div>
     <div class="lam__list"></div>
   </section>
 
@@ -172,15 +172,15 @@
   <header class="ph" id="cocina" data-v="cocina" hidden>
     <div class="ph__img" aria-hidden="true"></div>
     <div class="ph__txt">
-      <p class="ph__k"><span>04 / 04</span><span class="ph__etq">Modelo de Noa</span></p>
+      <p class="ph__k"><span>04 / 04</span><span class="ph__etq">Proyecto individual</span></p>
       <h2>Cocina del piso Diagonal</h2>
-      <p class="ph__lead">Una cocina en L con isla, mesa para cuatro y ventana de suelo a techo, modelada en Revit con piezas de catálogo.</p>
-      <dl class="ph__ficha"><div><dt>Curso</dt><dd>Primero, febrero de 2026</dd></div><div><dt>Superficie</dt><dd>Unos 19 m², medidos en el modelo</dd></div><div><dt>Acabados</dt><dd>Recreados: la forma es suya, la luz y los materiales no</dd></div></dl>
-      <a class="ph__baja" href="#cocina-recorrido" data-baja><span>Del plano a la obra</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
+      <p class="ph__lead">Una cocina en L con isla, mesa para cuatro y una ventana de 2,20 m de alto, modelada en Revit con piezas de catálogo.</p>
+      <dl class="ph__ficha"><div><dt>Curso</dt><dd>Primero, febrero de 2026</dd></div><div><dt>Superficie</dt><dd>Unos 19 m², medidos en el modelo</dd></div><div><dt>Modelo</dt><dd>Revit 2025</dd></div></dl>
+      <a class="ph__baja" href="#cocina-recorrido" data-baja><span>Del plano al volumen</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
     </div>
-    <p class="ph__nota">Acabados y luz recreados sobre su modelo</p>
+    <p class="ph__nota">Dibujada desde su modelo de Revit</p>
   </header>
-  <section class="cine esc" id="cocina-recorrido" data-v="cocina" hidden aria-label="Cocina del piso Diagonal, del plano a la obra acabada">
+  <section class="cine esc" id="cocina-recorrido" data-v="cocina" hidden aria-label="Cocina del piso Diagonal, del plano a los alzados">
     <div class="cine__pin">
       <canvas aria-hidden="true"></canvas><canvas class="cotas" aria-hidden="true"></canvas><div class="etqs" aria-hidden="true"></div><div class="marco"></div><p class="marco__n"></p>
       <div class="cine__txt" aria-live="polite"><p class="cine__n"></p><h3></h3><p></p></div>
@@ -195,6 +195,10 @@
     <div class="det__head"><p class="det__k">Datos</p><h2 id="t-tec-cocina">Ficha <em>técnica</em></h2><p>Cada cuadro dice de qué plano o modelo sale.</p></div>
     <div class="tec__list"></div>
   </section>
+  <section class="lam" data-v="cocina" hidden aria-labelledby="t-lam-cocina" data-lam="cocina">
+    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-cocina">Planos y <em>dibujos</em></h2><p>Dibujados desde su modelo. Pulsa uno para verlo en grande y acercarte.</p></div>
+    <div class="lam__list"></div>
+  </section>
 
   <section class="noa" id="sobre-mi" data-v="inicio" aria-labelledby="t-about">
     <div class="noa__txt">
@@ -202,7 +206,7 @@
       <p>Estudio proyectos y dirección de obras de decoración en la EASDP Deià. Los cuatro proyectos de esta web son trabajos de clase; los que hice en equipo lo dicen.</p>
       <p>Trabajo con Revit y AutoCAD: distribución, secciones, detalle de mobiliario, iluminación y materiales.</p>
     </div>
-    <picture class="noa__img"><source media="(max-aspect-ratio: 4/5)" srcset="assets/fases/v/s0.webp?v=7"><img src="assets/fases/s0.webp?v=7" alt="Dibujo a línea de la cocina que modeló Noa" loading="lazy"></picture>
+    <picture class="noa__img"><source media="(max-aspect-ratio: 4/5)" srcset="assets/dibujos/cocina-linea-v.webp"><img src="assets/dibujos/cocina-linea.webp" alt="Dibujo a línea de la cocina que modeló Noa" loading="lazy"></picture>
   </section>
 
   <!-- al acabar un proyecto, la puerta al siguiente -->
@@ -224,10 +228,11 @@
 <!-- visor de láminas: se pulsa para acercarse y se arrastra -->
 <dialog class="work" id="work" aria-label="Láminas del proyecto">
   <div class="work__view"><img id="work-img" alt=""></div>
+  <p class="work__guia">Rueda o pellizca para acercarte · arrastra para moverte · flechas para pasar</p>
   <div class="work__bar"><p id="work-cap"></p><div class="work__thumbs" id="work-thumbs"></div></div>
   <button class="round work__x" type="button" data-close-work aria-label="Cerrar láminas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </dialog>
 
-<script type="module" src="app.js?v=17"></script>
+<script type="module" src="app.js?v=18"></script>
 </body>
 </html>

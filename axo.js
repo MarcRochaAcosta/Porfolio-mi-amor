@@ -2,7 +2,7 @@
    Vista siempre axonométrica: de frente desde arriba es el plano; al inclinarse, los muros se levantan.
    Todo depende de un estado (cámara, cuánto se ha levantado cada grupo, color, noche…) que pone escena.js según el scroll; solo se pinta cuando cambia.
    assets/planos/<nombre>.json: p volúmenes { g grupo, m material, z [de, a], t cuándo, r anillos, i triángulos, d recorrido si es corredera } · x triángulos sueltos · h trazos en 3D · l trazos en planta · luces. En cm, con y hacia abajo. */
-const NG = 10, rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const NG = 12, rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const COMUN = `precision highp float; uniform mat4 M; uniform float sube[${NG}], K; uniform float abre;
 float paso1(float v, float t) { float q = clamp(v * (1. + K) - t * K, 0., 1.); return q * q * (3. - 2. * q); }
 float deg(float g, float a[${NG}]) { float r = 0.; for (int i = 0; i < ${NG}; i++) if (abs(g - float(i)) < .5) r = a[i]; return r; }
@@ -10,10 +10,10 @@ vec3 lugar(vec3 p, vec4 k) { float s = max(paso1(deg(k.x, sube), k.y), .004); re
 `;
 const VM = COMUN + `attribute vec3 p, n, ca, cb; attribute vec4 k; uniform float mate[${NG}], ver[${NG}]; uniform vec2 sol; uniform float sombra; varying vec3 vn, va, vb, vp; varying float vv;
 void main() { vec3 q = lugar(p, k); vn = n; float m = paso1(deg(k.x, mate), k.y); va = ca; vb = mix(ca, cb, m); vp = q; vv = deg(k.x, ver); if (sombra > .01) q = vec3(q.xy + sol * max(q.z, 0.), 7.); if (vv < .002 || (sombra > .01 && k.w > .5)) { gl_Position = vec4(9., 9., 9., 1.); return; } gl_Position = M * vec4(q, 1.); }`;
-const FM = `precision highp float; varying vec3 vn, va, vb, vp; varying float vv; uniform vec2 sol; uniform float sombra, noche; uniform sampler2D luz; uniform vec4 lc; uniform vec3 enc, fondo;
+const FM = `precision highp float; varying vec3 vn, va, vb, vp; varying float vv; uniform vec2 sol; uniform float sombra, noche, liso; uniform sampler2D luz; uniform vec4 lc; uniform vec3 enc, fondo;
 void main() {
   if (sombra > .01) { gl_FragColor = vec4(.36, .2, .08, .16 * sombra * (1. - noche) * vv); return; }
-  vec3 n = normalize(vn); float top = step(.5, abs(n.z)), k = mix(.62 + .38 * dot(n.xy, -normalize(sol)), 1., top) * mix(mix(.6, 1., smoothstep(0., 70., vp.z)), 1., top); vec3 c = vb * mix(vec3(.86, .775, .68), vec3(1.), clamp(k, 0., 1.));   /* la sombra es cálida, nunca gris */
+  vec3 n = normalize(vn); float top = step(.5, abs(n.z)), k = mix(.62 + .38 * dot(n.xy, -normalize(sol)), 1., top) * mix(mix(.6, 1., smoothstep(0., 70., vp.z)), 1., top); vec3 c = vb * mix(vec3(.86, .775, .68), vec3(1.), clamp(max(k, liso), 0., 1.));   /* la sombra es cálida, nunca gris */
   if (noche > .001) {
     vec2 u = (vp.xy + n.xy * 16. * (1. - top) - lc.xy) / lc.zw; vec3 L = texture2D(luz, vec2(u.x, 1. - u.y)).rgb * enc; float l = 1. - exp(-1.05 * (L.r + L.g + L.b * .92)); l *= mix(mix(1.15, .62, smoothstep(0., 130., vp.z)), step(vp.z, 60.), top);
     vec3 no = c * (vec3(.17, .135, .125) + vec3(1.24, .93, .58) * l) + vec3(.05, .02, 0.) * l * l; c = mix(c, no, noche);
@@ -83,7 +83,7 @@ export class Axo {
   pinta(E) {
     const g = this.gl; if (!g || !this.listo || g.isContextLost()) return; g.viewport(0, 0, this.cv.width, this.cv.height); g.clearColor(0, 0, 0, 0); g.clearStencil(0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT | g.STENCIL_BUFFER_BIT);
     const comun = (u) => { g.uniformMatrix4fv(u.M, false, this.M); if (u.sube) g.uniform1fv(u.sube, E.sube); if (u.K) g.uniform1f(u.K, this.K); if (u.abre) g.uniform1f(u.abre, E.abre); if (u.noche) g.uniform1f(u.noche, E.noche); if (u.enc) g.uniform3fv(u.enc, E.enc); };
-    let q = this.pm; g.useProgram(q.p); this.une(q, this.malla.b); comun(q.u); g.uniform1fv(q.u.mate, E.mate); g.uniform1fv(q.u.ver, E.ver); g.uniform2fv(q.u.sol, this.sol); g.uniform1f(q.u.sombra, 0); g.uniform3fv(q.u.fondo, E.fondo); const l = this.D.luz || [0, 0, 1, 1]; g.uniform4f(q.u.lc, l[0], -l[3], l[2] - l[0], l[3] - l[1]); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, this.tx); g.uniform1i(q.u.luz, 0);
+    let q = this.pm; g.useProgram(q.p); this.une(q, this.malla.b); comun(q.u); g.uniform1fv(q.u.mate, E.mate); g.uniform1fv(q.u.ver, E.ver); g.uniform2fv(q.u.sol, this.sol); g.uniform1f(q.u.sombra, 0); g.uniform1f(q.u.liso, E.liso || 0); g.uniform3fv(q.u.fondo, E.fondo); const l = this.D.luz || [0, 0, 1, 1]; g.uniform4f(q.u.lc, l[0], -l[3], l[2] - l[0], l[3] - l[1]); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, this.tx); g.uniform1i(q.u.luz, 0);
     g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.disable(g.BLEND); g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(1, 2); g.drawArrays(g.TRIANGLES, 0, this.malla.n); g.disable(g.POLYGON_OFFSET_FILL);
     g.enable(g.BLEND); g.blendFuncSeparate(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA, g.ONE, g.ONE_MINUS_SRC_ALPHA); g.depthMask(false);
     if (E.noche < 0.98 && E.sombra > 0.02) { g.enable(g.STENCIL_TEST); g.stencilFunc(g.EQUAL, 0, 255); g.stencilOp(g.KEEP, g.KEEP, g.INCR); g.uniform1f(q.u.sombra, E.sombra); g.drawArrays(g.TRIANGLES, 0, this.malla.n); g.disable(g.STENCIL_TEST); }

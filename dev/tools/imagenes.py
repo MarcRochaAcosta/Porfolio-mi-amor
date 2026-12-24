@@ -38,16 +38,13 @@ def detalles():
     J = jardin(); F = {**{f"c{i}": CAF / "Renders" / f"Render {i}.png" for i in (1, 2, 3)}, "v5": VIV / "Renders" / "5_RENDER Cuina_DEF.png", "v7": VIV / "Renders" / "7_RENDER Bany_DEF.png", "v9": VIV / "Renders" / "9_RENDER Bany_DEF.png"}
     for n, (f, x, y, w) in DET.items(): im = J[int(f[1]) - 1] if f[0] == "p" else Image.open(F[f]).convert("RGB"); im = im.crop((x, y, x + w, min(im.height, y + round(w * 1.25)))); im = im.resize((900, round(im.height * 900 / im.width)), Image.LANCZOS) if im.width > 900 else im; guarda(im, n, 86, False)
 LAM = {   # láminas: solo el dibujo, sin el cajetín (en los trabajos en equipo lleva los nombres de sus compañeras)
-    "lam-barra-planta": (CAF / "Planols/Detall barra (1).pdf", (172, 640, 826, 966), 3), "lam-barra-alzados": (CAF / "Planols/Detall barra (2).pdf", (160, 146, 1640, 574), 3), "lam-barra-secciones": (CAF / "Planols/planols seccions 1.pdf", (76, 104, 1628, 668), 3),
-    "lam-obra-nueva": (VIV / "Planols/enderroc.pdf", (278, 212, 726, 682), 3), "lam-replanteo": (VIV / "Planols/04_Replanteig.pdf", (396, 54, 1376, 1070), 1), "lam-iluminacion": (VIV / "Planols/06_Iluminació.pdf", (76, 160, 1500, 1062), 2), "lam-bano": (VIV / "Planols/02_Seccion1.pdf", (56, 44, 1170, 636), 1),
-    "lam-patio-planta": (PAT / "Planols/Planta nova proposta.pdf", (352, 312, 722, 644), 1), "lam-patio-secciones": (PAT / "Planols/Seccions 1 Nova Proposta.pdf", (600, 200, 1674, 786), 1)}
+    "lam-obra-nueva": (VIV / "Planols/enderroc.pdf", (278, 212, 726, 682), 3), "lam-replanteo": (VIV / "Planols/04_Replanteig.pdf", (396, 54, 1376, 1070), 1), "lam-iluminacion": (VIV / "Planols/06_Iluminació.pdf", (76, 160, 1500, 1062), 2), "lam-bano": (VIV / "Planols/02_Seccion1.pdf", (56, 44, 1170, 636), 1)}
 def laminas():
     for n, f in (("lam-planta-a102", "p1-planta-limpia.png"), ("lam-materiales-a104", "p1-materiales.jpg")):      # llegaron como imagen, a su tamaño
         im = Image.open(Path(ROOT) / "dev" / "originales" / f).convert("RGB"); [k.save(SAL / f"{n}{s}.webp", quality=90, method=6) for s, k in (("", im), ("-m", im), ("-p", im.resize((240, round(im.height * 240 / im.width)), Image.LANCZOS)))]
     for n, (f, c, gr) in LAM.items():
         g = pymupdf.open(f)[0]; z = 2800 / max(c[2] - c[0], (c[3] - c[1]) * 1.2); p = g.get_pixmap(matrix=pymupdf.Matrix(z, z), clip=pymupdf.Rect(*c)); im = Image.frombytes("RGB", (p.width, p.height), p.samples)
         if gr > 2: im = im.filter(ImageFilter.MinFilter(gr))
-        if n == "lam-patio-planta": im.paste((255, 255, 255), (0, int(im.height * .8), int(im.width * .3), im.height))       # el rótulo de la vista
         if n == "lam-iluminacion": im.paste((255, 255, 255), (int(im.width * .975), int(im.height * .9), im.width, im.height)); im = im.point(lambda v: int(255 * (v / 255) ** 2.2))   # los muebles van en gris muy claro
         im.save(SAL / f"{n}.webp", quality=82, method=6); fu = im.filter(ImageFilter.MinFilter(3)); [fu.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(SAL / f"{n}-{s}.webp", quality=82, method=6) for s, w in (("p", 240), ("m", 1100))]; print(n, im.size, (SAL / f"{n}.webp").stat().st_size // 1024, "KB")
 def og():
