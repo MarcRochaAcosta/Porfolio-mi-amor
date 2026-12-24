@@ -63,7 +63,7 @@ def prisma(g, m, z0, z1, geo, t=0.0, tapa=None):
         an = [list(p.exterior.coords)[:-1]] + [list(i.coords)[:-1] for i in p.interiors]
         an = [a if (sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(a, a[1:] + a[:1])) > 0) == (k == 0) else a[::-1] for k, a in enumerate(an)]
         v = np.array([q for a in an for q in a], dtype=np.float64); fin = np.cumsum([len(a) for a in an]).astype(np.uint32)
-        out.append({"g": g, "m": m, "z": [R1(z0), R1(z1)], "t": round(float(t), 3), "r": [[R1(c) for q in a for c in q] for a in an], "i": [int(k) for k in earcut.triangulate_float64(v, fin)], **({"c": tapa} if tapa is not None else {})})
+        out.append({"g": g, "m": m, "z": [R1(z0), R1(z1)], "t": round(min(1., float(t)), 3), "r": [[R1(c) for q in a for c in q] for a in an], "i": [int(k) for k in earcut.triangulate_float64(v, fin)], **({"c": tapa} if tapa is not None else {})})
     return out
 def trazos(g, L, z=0, m=None): return {"g": g, "z": z, "v": [[R1(c) for p in l for c in p] for l in L if len(l) > 1], **({"m": m} if m is not None else {})}
 def guarda(n, D):
@@ -76,6 +76,26 @@ def hoja(n, D, k=1.0):
     for l in D["l"]:
         for v in l["v"]: cv2.polylines(im, [q(v)], False, C[l["g"] % 8], 1, cv2.LINE_AA)
     cv2.imencode(".png", im)[1].tofile(str(PRU / f"{n}.png"))
+def textos(f, clip, sitio, g):
+    """los números de las cotas, con su sitio en la maqueta; r = 1 si van en vertical"""
+    o = []
+    for b in pymupdf.open(OBRA / f)[0].get_text("dict")["blocks"]:
+        for l in b.get("lines", []):
+            t = "".join(s["text"] for s in l["spans"]).strip(); x = l["bbox"]; c = ((x[0] + x[2]) / 2, (x[1] + x[3]) / 2)
+            if t.replace(",", "").isdigit() and clip[0] < c[0] < clip[2] and clip[1] < c[1] < clip[3]: o.append([g, t if "," in t else t + ",00", int(abs(l["dir"][1]) > .5), *[R1(v) for v in sitio(*c)]])
+    return o
+def alzado(D, clip, sitio, g, gc, peso):
+    """una sección de sus PDF puesta de pie en la maqueta: trazos con su grosor, cotas aparte y lo cortado en negro"""
+    H, X = {}, []
+    for d in D:
+        r = d["rect"]
+        if not (clip[0] <= r.x0 and r.x1 <= clip[2] and clip[1] <= r.y0 and r.y1 <= clip[3]): continue
+        cota = d["layer"] in ("cotas", "T4.6.Txt")
+        if d["type"] == "s" and (d.get("color") or (0,))[0] < .5: H.setdefault((gc if cota else g, .55 if cota else peso(d.get("width") or 0)), []).extend(lineas(d))
+        elif d["type"] == "fs" and d["layer"] in ("9- Trama", "6- Trames"):
+            i = [tuple(k[1]) for k in d["items"] if k[0] == "l"]
+            for k in range(0, len(i) - 2, 3): X += [sitio(*q) for q in i[k:k + 3]]
+    return [[k, 0, .5, [[R1(c) for p in l for c in sitio(*p)] for l in une(L, .25) if len(l) > 1], w] for (k, w), L in sorted(H.items())], X
 circ = lambda x, y, r, n=20: Polygon([(x + r * math.cos(2 * math.pi * i / n), y + r * math.sin(2 * math.pi * i / n)) for i in range(n)])
 
 # ---------- vivienda flexible: replanteo, obra nova i enderroc e iluminación ----------
@@ -152,8 +172,10 @@ def vivienda():
     sal = [i for i in range(1, nl) if i not in ex and st[i][4] > 6000]; print("estancias", [(round(st[i][4] / 1e4, 1), [round(v) for v in (ce[i] - 20 + (x0, y0))]) for i in sal])
     luz(M, zona, lab, lu, px, (x0, y0), W, H)
     pie = Polygon([(a_ + x0, b_ + y0) for a_, b_ in ((136, 0), (177, 0), (177, 82), (274, 82), (274, 41), (464, 41), (464, 82), (556, 82), (556, 11), (723, 11), (723, 195), (1365, 195), (1365, 5), (1468, 5), (1468, 612), (1383, 612), (1383, 1561), (0, 1561), (0, 972), (136, 972))]); print("huella", round(pie.area / 1e4), "m²")
+    cotas = [t for t in [[a(q) for q in t] for d in A if d["layer"] == "T4.6.Txt" and d["type"] == "s" for t in lineas(d)] if max(math.dist(p, q) for p, q in zip(t, t[1:])) > 5]; l.append(trazos(8, cotas)); tx = textos(P + "04_Replanteig.pdf", (400, 60, 1372, 1064), lambda x, y: (*a((x, y)), 0), 8); print("cotas", len(cotas), len(tx))
+    sb = lambda s, y: (150, -137 + (1083.3 - s) * 20 * PT, (526 - y) * 20 * PT); hb, xb = alzado(dibujos(P + "02_Seccion1.pdf"), (520, 60, 1186, 636), sb, 9, 7, lambda w: 1.5 if w > .5 else 1 if w > .3 else .8); print("sección del baño", sum(len(k[3]) for k in hb), len(xb) // 3)
     CJ = [R1(x0 - 20), R1(y0 - 20), R1(x0 - 20 + W), R1(y0 - 20 + H)]
-    p += prisma(6, 3, -14, 0, pie); D = {"caja": [R1(v) for v in (x0, y0, x1, y1)], "luz": CJ, "p": p, "l": l, "luces": [[R1(k[0]), R1(k[1]), k[2]] for k in lu]}; guarda("vivienda", D); hoja("vivienda", D)
+    p += prisma(6, 3, -14, 0, pie); D = {"caja": [R1(v) for v in (x0, y0, x1, y1)], "luz": CJ, "p": p, "l": l, "h": hb, "x": [hojas(9, 4, xb, .5)], "tx": tx, "luces": [[R1(k[0]), R1(k[1]), k[2]] for k in lu]}; guarda("vivienda", D); hoja("vivienda", D)
 
 def luz(M, zona, lab, lu, px, o, W, H):
     """cuánta luz deja cada lámpara en el suelo, con los muros haciendo sombra. Tres canales: rojo zona de día · verde habitaciones y pasillo · azul baños"""
@@ -176,7 +198,7 @@ def luz(M, zona, lab, lu, px, o, W, H):
     im = (np.clip(F, 0, 1) * 255).astype(np.uint8)[..., ::-1]; cv2.imencode(".webp", im, [cv2.IMWRITE_WEBP_QUALITY, 88])[1].tofile(str(SAL / "vivienda-luz.webp")); cv2.imencode(".png", im)[1].tofile(str(PRU / "luz.png")); print("luz", im.shape, (SAL / "vivienda-luz.webp").stat().st_size // 1024, "KB")
 
 # ---------- piezas sueltas ----------
-def hojas(g, m, pts, t=0.0): return {"g": g, "m": m, "t": round(t, 3), "v": [R1(c) for q in pts for c in q]}      # triángulos sueltos (discos en vertical, hojas, copas)
+def hojas(g, m, pts, t=0.0): return {"g": g, "m": m, "t": round(min(1., t), 3), "v": [R1(c) for q in pts for c in q]}      # triángulos sueltos (discos en vertical, hojas, copas)
 def disco(g, m, o, u, r, n=28, t=0.0, rz=None):
     c = [(o[0] + u[0] * r * math.cos(a), o[1] + u[1] * r * math.cos(a), o[2] + (rz or r) * math.sin(a)) for a in [2 * math.pi * i / n for i in range(n)]]; return hojas(g, m, [q for i in range(n) for q in (o, c[i], c[(i + 1) % n])], t)
 def copa(g, m, o, r, rnd, t=0.0, k=0.86):
@@ -203,7 +225,7 @@ def cafeteria():
     # la barra: tres curvas del detalle (repisa por fuera y por dentro, y encimera), en cuartos de elipse
     arc = lambda x1, y0, cx, cy, y1: [B(x1, y0)] + [B(cx + (x1 - cx) * math.cos(a), cy + (y1 - cy) * math.sin(a)) for a in np.linspace(0, math.pi / 2, 14)] + [B(471.5, y1)]
     ext, mid, inn = arc(813.5, 678, 712.5, 835, 952), arc(803, 678, 690, 830, 941.5), arc(739, 678, 679, 810, 885)
-    pr(1, MAD, 0, 104, Polygon(ext + inn[::-1]).difference(Polygon(ext + mid[::-1]).buffer(-.1)), .15); pr(1, MAD, 0, 119, Polygon(ext + mid[::-1]), .1); pr(1, ENC, 104, 107, Polygon(mid + inn[::-1]), .2)
+    pr(1, MAD, 0, 97, Polygon(ext + inn[::-1]).difference(Polygon(ext + mid[::-1]).buffer(-.1)), .15); pr(1, MAD, 0, 115, Polygon(ext + mid[::-1]), .1); pr(1, ENC, 97, 100, Polygon(mid + inn[::-1]), .2)
     pr(1, MAD, 0, 91, R(357, 86, 529, 118), 0); pr(1, ENC, 91, 95, R(357, 85, 529, 119), .05); pr(1, BLA, 0, 92, R(293, 86, 357, 121), .3); pr(1, CRI, 92, 104, R(295, 88, 355, 119), .35)
     pr(1, BLA, 0, 45, R(332, 167, 407, 206), .4); pr(1, CRI, 45, 103, R(333, 168, 406, 205), .45); pr(1, NEG, 95, 97, R(449, 89, 495, 114), .3)
     for i, z in ((0, 172), (1, 209)): pr(1, MAF, z, z + 4, R(395 + i * 8, 84, 520, 91 - i * 2), .5)
@@ -243,7 +265,8 @@ def cafeteria():
     l.append(trazos(7, [caja_(*a) for a in ((155, 84, 190, 124), (194, 84, 229, 124), (239, 85, 282, 99), (154, 158, 197, 173), (199, 158, 241, 173), (155, 218, 176, 256))] + [LI((207, 180), (225, 180), (225, 196), (220, 206), (212, 206), (207, 196), (207, 180)), LI((254, 180), (272, 180), (272, 196), (267, 206), (259, 206), (254, 196), (254, 180)), ci(168, 288, 11), ci(168, 326, 11), LI((174, 357), (272, 357)), LI((159, 390), (159, 487)), LI((148, 496), (369, 496)), LI((484, 496), (815, 496)), LI((148, 492), (148, 500)), LI((815, 492), (815, 500))], .5))
     # mueble alto sobre la barra: baja del techo 96 cm
     alto = Polygon(ext + arc(778, 678, 684, 818, 915)[::-1]); pr(5, MAD, 237, 333, alto, .3)
-    D = {"caja": [R1(v) for v in (*q(148, 77), *q(815, 500))], "p": p, "x": x, "h": h, "l": l}; guarda("cafeteria", D); hoja("cafeteria", D)
+    fs = "ABP4 Cafeteria (1r)/Planols/planols seccions 1.pdf"; cl = (640, 104, 1618, 662); ss_ = lambda s, y: (192.9 - (s - 697.5) * 20 * PT, -300, (617 - y) * 20 * PT); hs, _ = alzado(dibujos(fs), cl, ss_, 8, 9, lambda w: 2.2 if w > .8 else 1.3 if w > .4 else .8); h += hs; tx = textos(fs, cl, ss_, 9); print("sección 2", sum(len(k[3]) for k in hs), "cotas", len(tx))
+    D = {"caja": [R1(v) for v in (*q(148, 77), *q(815, 500))], "p": p, "x": x, "h": h, "l": l, "tx": tx}; guarda("cafeteria", D); hoja("cafeteria", D)
 
 # ---------- patio de escuela: planta 1:500 y secciones 11 y 12 a 1:100 ----------
 def patio():
@@ -304,15 +327,13 @@ def patio():
     for a in (475, 719):
         T = lambda r: G(*[(a + r * math.cos(t), 238 + r * math.sin(t)) for t in (-math.pi / 2, math.pi / 6, 5 * math.pi / 6)]); pr(2, CES, 0, 40, T(36)); pr(2, MAD, 40, 46, T(38).difference(T(19))); pr(2, CES, 0, 88, T(18)); c = q(a, 238); pr(4, MAF_ := MAD, 88, 330, circ(*c, 7, 8), a / 900)
         for i in range(9): w = i * 2.4; r = 0 if i == 0 else rnd.uniform(60, 125); x.append(copa(4, COP, (c[0] + r * math.cos(w), c[1] + r * math.sin(w), rnd.uniform(370, 480)), rnd.uniform(70, 105), rnd, a / 900))
-    # arbustos, farolas y balizas de los renders
-    for a, b, r in ((410, 226, 34), (534, 226, 30), (655, 226, 34), (785, 226, 30), (414, 574, 34), (536, 574, 32), (657, 574, 34), (779, 574, 32)): c = q(a, b); [x.append(copa(4, SET, (c[0] + r * math.cos(i * 2.1) * .8, c[1] + r * math.sin(i * 2.1) * .8, 42), r * 1.25, rnd, .5)) for i in range(3)]
-    for b in (268, 536):
-        for a in (450, 592, 734, 876): c = q(a, b); s = 1 if b < 402 else -1; h.append([4, NEG, .6, [[R1(v) for v in (*c, 0, *c, 260, c[0], c[1] - s * 55, 260)]]])
-    for b in (76, 728):
-        for i in range(9): c = q(270 + i * 96, b); pr(4, NEG, 0, 60, circ(*c, 5, 8), .7)
     # el edificio de la escuela, solo a línea
     ed = [[q(*k) for k in v] for v in ([(1086, 205), (1812, 208), (1804, 1624), (1078, 1620), (1086, 205)], [(1355, 217), (1541, 217), (1541, 616), (1353, 616), (1355, 217)], [(1090, 998), (1288, 998), (1288, 800), (1402, 800), (1402, 765), (1502, 765), (1502, 802), (1615, 802), (1615, 1002), (1806, 1002)], [(1350, 1014), (1537, 1014), (1535, 1410), (1348, 1410), (1350, 1014)])]; l.append(trazos(7, ed, .5))
-    D = {"caja": [R1(v) for v in (*q(55, 62), *q(1088, 741))], "p": p, "x": x, "h": h, "l": l}; guarda("patio", D); hoja("patio", D, .5)
+    Y0 = q(0, 760)[1]; tx, cc = [], []; X_ = lambda v: q(v, 0)[0]
+    def cota(x0, z0, x1, z1, t):
+        v = abs(x1 - x0) < 1; cc.append([R1(k) for k in (x0, Y0, z0, x1, Y0, z1)]); [cc.append([R1(k) for k in (a - 9, Y0, b - 9, a + 9, Y0, b + 9)]) for a, b in ((x0, z0), (x1, z1))]; tx.append([8, t, int(v), R1((x0 + x1) / 2 - (17 if v else 0)), R1(Y0), R1((z0 + z1) / 2 + (0 if v else 17))])
+    cota(X_(55), -75, X_(1088), -75, "36,4"); cota(X_(436), 590, X_(612), 590, "6,5"); cota(X_(720), 590, X_(896), 590, "6,5"); cota(X_(612), 590, X_(720), 590, "3,8"); cota(X_(655), 0, X_(655), 341, "3,41"); cota(X_(48), 0, X_(48), 201, "2,01"); cota(X_(927), 0, X_(927), 78, "0,78"); cota(X_(62), 262, X_(233), 262, "6,0"); h.append([8, 0, .5, cc, .7])
+    D = {"caja": [R1(v) for v in (*q(55, 62), *q(1088, 741))], "p": p, "x": x, "h": h, "l": l, "tx": tx}; guarda("patio", D); hoja("patio", D, .5)
 
 if __name__ == "__main__":
     q = sys.argv[1] if len(sys.argv) > 1 else "todo"

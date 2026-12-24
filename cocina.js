@@ -1,6 +1,6 @@
 /* Cocina del piso Diagonal: el modelo de Revit de Noa, del dibujo a la noche, con la cámara quieta (fases.js). Una foto por fase (dev/tools/obra.py); marcas y medidas, las del modelo. */
 import { Fases } from "./fases.js?v=4";
-import { cambia, pasos, marca, dos } from "./escena.js?v=1";
+import { cambia, pasos, marca, dos } from "./escena.js?v=2";
 import COCINA from "./assets/fases/estados.js?v=2";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -9,12 +9,20 @@ const CAPS = [["Dibujo", "El dibujo", "Todo empieza a línea: la cocina entera d
   ["Muebles", "Los muebles", "Columna de horno, una bancada de 3,8 m bajo la ventana, muebles altos y la isla."], ["Piezas", "Las piezas", "Placa, campana, fregadero y grifo. La mesa y cuatro sillas Penne de Lammhults."],
   ["Tarde", "La tarde", "Se encienden las dos pantallas Absis y la tira de luz bajo los muebles altos."], ["Noche", "De noche", "Toca una pieza para verla de cerca."]];
 export const PIEZAS = [
-  { id: "isla", name: "Isla con mesa", at: [-0.62, 1.08, -0.1], specs: [["Isla", "114 × 150 cm, 87 cm de alto"], ["Mesa", "85 × 125 cm, apoyada en la isla"], ["Placa", "Electrolux de 60 cm"]] },
+  { id: "isla", name: "Isla con mesa", at: [-0.62, 1.08, -0.1], specs: [["Isla", "114 × 150 cm, 87 cm de alto"], ["Mesa", "85 × 125 cm, apoyada en la isla"], ["Placa", "Electrolux CPE644RCC, 60 cm"]] },
   { id: "sillas", name: "Sillas Penne", at: [-1.05, 0.72, 1.55], specs: [["Marca", "Lammhults"], ["Unidades", "4, con reposabrazos"], ["Medidas", "50 × 51 × 79 cm"]] },
-  { id: "lampara", name: "Lámpara Absis", at: [-0.62, 1.64, 1.28], specs: [["Marca", "LuxCambra"], ["Tipo", "Colgante lineal de 2 pantallas"]] },
-  { id: "campana", name: "Campana de isla", at: [-0.42, 2.05, -0.1], specs: [["Marca", "Electrolux"], ["Ancho", "90 cm"], ["Acabado", "Negro"]] },
-  { id: "grifo", name: "Grifo Mencía", at: [1.6, 1.24, -0.16], specs: [["Marca", "Roca"], ["Caño", "Alto y giratorio"], ["Fregadero", "Doble cubeta, negro grafito"]] },
+  { id: "lampara", name: "Lámpara Absis", at: [-0.62, 1.64, 1.28], specs: [["Modelo", "LuxCambra Absis Linear 2 Large"], ["Tipo", "Colgante lineal de 2 pantallas"]] },
+  { id: "campana", name: "Campana de isla", at: [-0.42, 2.05, -0.1], specs: [["Modelo", "Electrolux Pro Series, 90CIV"], ["Ancho", "90 cm"], ["Acabado", "Negro"]] },
+  { id: "grifo", name: "Grifo Mencía", at: [1.6, 1.24, -0.16], specs: [["Modelo", "Roca Mencía 5A7409CN0"], ["Caño", "Giratorio, apertura en frío"], ["Fregadero", "hansgrohe S510-F635, negro grafito"]] },
   { id: "cafetera", name: "Cafetera", at: [1.64, 1.2, -1.35], specs: [["Marca", "La Pavoni"], ["Sitio", "Bajo la tira de luz"]] },
+];
+/* ficha técnica: las familias colocadas en su modelo, con su referencia (dev/models/restaurante.fbx y ULTIMO CUINA INDV.rvt) */
+export const TEC = [
+  { t: "Equipamiento", n: "Familias colocadas en su modelo de Revit, con su referencia.", c: ["Elemento", "Modelo", "Referencia", "Uds."], f: [
+    ["Horno", "Häfele Sense Series", "495.10.035", "1"], ["Microondas", "Häfele ETNA", "495.10.041", "1"], ["Placa", "Electrolux vitrocerámica, 60 cm", "CPE644RCC", "1"], ["Campana", "Electrolux Pro Series de isla, 90 cm", "90CIV", "1"], ["Fregadero", "hansgrohe S510-F635, cubetas 18/45 cm", "43315170", "1"], ["Grifo", "Roca Mencía, caño giratorio, apertura en frío", "5A7409CN0", "1"],
+    ["Sillas", "Lammhults Penne, con reposabrazos", "Penne Armchair", "4"], ["Lámpara", "LuxCambra Absis", "Linear 2 Large", "1"], ["Tira de luz", "Empotrada, 1,20 m", "", "3"], ["Cafetera", "La Pavoni", "", "1"], ["Bases de enchufe", "Simon 82 Detail, schuko 16 A", "75432", "8"], ["Base en placa de 4", "Simon 27 Play, schuko 16 A", "27432", "1"], ["Ventana", "Gealan S9000, oscilobatiente con fijo inferior", "0,80 × 2,20 m", "1"], ["Puerta", "De una hoja", "0,90 × 2,10 m", "1"]] },
+  { t: "Materiales del modelo", n: "Los que ella asignó en Revit. Las imágenes de esta página usan acabados recreados, no estos.", c: ["Código", "Descripción"], f: [["M01", "Tablero de partículas revestido con melamina"], ["M03", "Madera maciza con acabado protector"], ["M04", "Vidrio lacado negro brillante"], ["M05", "Revestimiento cerámico de baja absorción de agua"], ["M07", "Material metálico macizo o chapado"]] },
+  { t: "Medidas", n: "Medidas sobre su modelo.", f: [["Superficie", "Unos 19 m²"], ["Isla", "114 × 150 × 87 cm"], ["Mesa", "85 × 125 cm"], ["Bancada", "3,8 m"], ["Suelo", "Parquet, 32 cm de espesor total"]] },
 ];
 const CAM = { h: { p: [-3.15, 1.78, 3.55], t: [0.75, 1.0, -0.95], f: 39 }, v: { p: [-2.7, 1.72, 3.2], t: [0.15, 0.95, -0.9], f: 70 } };   // las de dev/tools/obra.py
 /* dónde cae en la imagen (0–1) un punto en metros, con la cámara {p, t, f} */

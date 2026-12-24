@@ -31,7 +31,9 @@ Migrado desde una sesión de Claude (claude.ai) en diciembre de 2026. Léelo ent
   - **ABP2 Habitatge Flexible** (dic. 2026): 4 renders; replanteo, derribo e iluminación en equipo de tres; las secciones del baño son solo de Noa.
 - **Los 9 renders de vivienda y cafetería llevan dentro la marca de OpenAI** (C2PA, `trainedAlgorithmicMedia`): en la web se dice «Imagen procesada con IA». Las dos vistas de la cocina de la vivienda no coinciden entre sí en campana y armarios. Los del patio no la llevan.
 - Las compañeras no salen con nombre hasta que den permiso: la web dice «proyecto en equipo» y las láminas van sin cajetín.
-- **Pendiente de Noa:** correo (sin él, Contacto no se enseña), foto, nombre exacto de los estudios, permiso de las compañeras, renders antes de la IA, planos y vistas de la cocina en PDF, dos frases suyas por proyecto, y confirmar qué texto de material va en encimera y mesas (en su Revit hay dos piedras verdes de 2 cm: Dekton y aglomerado de mármol).
+- **Pendiente de Noa:** correo (sin él, Contacto no se enseña), foto, nombre exacto de los estudios, permiso de las compañeras, renders antes de la IA, planos y vistas de la cocina en PDF, dos frases suyas por proyecto y el material de la encimera de la cafetería (el código M05 está en la lámina A104, pero su descripción no aparece en el modelo).
+- **Datos leídos de sus modelos de Revit** (aquí no hay Revit: se descomprimen los flujos del .rvt y se buscan los textos): cada material lleva su descripción seguida de su código (`M01`…). M09 cambió de «fragmentos de mármol» a «Dekton de 2 cm» en la versión más nueva (23 de abril): vale la nueva. Los equipos de la cocina son las familias colocadas en el FBX, con su referencia.
+- **Erratas de sus láminas, ya avisadas a Marc:** en la A109 la L1 pone 2 W y son 12 W según el catálogo de Kreon (la web pone 12 W y lo dice); las láminas «Detall barra» (1) y (2) dicen 1:20 pero están ploteadas a 1:30 (la web no les pone escala); la repisa de la barra acota 1,19 m en la sección 1 y 1,15 m en la 2 (se usa 1,15).
 
 ## 3. Estado actual de la web
 
@@ -44,13 +46,17 @@ Estudio de las webs guardadas en Instagram: `docs/referencias-instagram.md`. Ski
 `inicio` (portada, elegir, sobre mí), `cafe` (`#cafeteria`), `viv` (`#vivienda`), `patio` (`#patio`), `cocina` (`#cocina`). En la página solo existe lo de la vista activa (`data-v`, `show()` en `app.js`).
 - **Portada: no tocar.**
 - `.elige`: cuatro paneles. Al pulsar, la imagen **vuela** del panel al marco de la portada del proyecto (`vuela()`), y al volver se recoge.
-- Todos los proyectos: portada `.ph` (texto sobre crema e imagen enmarcada), recorrido, detalles `.det`, láminas `.lam` (visor con lupa) y siguiente `.sig`.
+- Todos los proyectos: portada `.ph` (texto sobre crema e imagen enmarcada), recorrido, detalles `.det`, **ficha técnica `.tec`**, láminas `.lam` (visor con lupa) y siguiente `.sig`.
 - **Las imágenes no se estiran**: los renders miden unos 1.500 px y Marc tiene 2560; van enmarcados a su tamaño real como mucho (`medida()` en `escena.js`). A pantalla completa solo va lo vectorial.
 - Botón «Siguiente», barra de pasos arrastrable, flechas y espacio, «Atrás» que cierra primero lo de encima y recarga que vuelve al mismo sitio.
 
+### Para quién es (petición de Marc, 24 de diciembre)
+**El público son profesionales**: datos técnicos, pero **ninguno inventado y todos con su fuente a la vista**. Cada cuadro de la ficha técnica dice de qué lámina o modelo sale y si está acotado o medido. En la maqueta solo hay lo que está dibujado en plantas y secciones.
+- Cada recorrido tiene su paso técnico: «Replanteo» y «Sección» en la vivienda, «Sección» en la cafetería y «Alzado» en el patio. Son las líneas y las cotas de sus PDF puestas en su sitio de la maqueta (`alzado()` y `textos()` en `planos.py`); las del alzado del patio están medidas sobre las secciones, que llegan como imagen.
+
 ### Módulos
-- `proyectos.js` — **datos y textos** de cafetería, vivienda y patio: pasos (cámara, qué se levanta, color, noche, render y desde dónde está hecho), etiquetas, fichas y láminas. Cada paso hereda del anterior lo que no dice.
-- `axo.js` — `Axo`: dibuja en WebGL, sin librerías, las maquetas de papel: volúmenes que se levantan por grupos, trazos que se dibujan solos, puertas que corren, luz de noche y el cono del punto de vista. Siempre axonométrica: desde arriba es el plano.
+- `proyectos.js` — **datos y textos** de cafetería, vivienda y patio: pasos (cámara, qué se levanta, color, noche, render y desde dónde está hecho), etiquetas, fichas, cuadros técnicos (`tec`) y láminas con su número, escala y fecha. Cada paso hereda del anterior lo que no dice.
+- `axo.js` — `Axo`: dibuja en WebGL, sin librerías, las maquetas de papel: volúmenes que se levantan por grupos, trazos que se dibujan solos, puertas que corren, luz de noche el cono del punto de vista y los números de las cotas (en un lienzo aparte, solo con la vista plana y sin que se pisen). Grupos 0–7 para la maqueta; 8 y 9, para cotas y secciones. Siempre axonométrica: desde arriba es el plano.
 - `escena.js` — `Escena`: scroll → paso (muelle), cámara encajada en su hueco (`libre` o `mini` cuando hay render), renders que se descubren y textos. Misma interfaz que `Fases`.
 - `cocina.js` + `fases.js` — la cocina, pieza a pieza (a Marc le gusta: no quitarla). La forma es de Noa; **acabados y luz son recreados y se dice**.
 - `contacto.js` — `MAIL` vacío: la sección y el enlace están ocultos. **Al poner el correo aparecen solos.**
@@ -96,10 +102,11 @@ python dev/tools/web.py [d g m] [cafe viv patio cocina] [fps]    # prueba comple
 - 22 de diciembre de 2026: Marc pide moverse libremente por los modelos en 3D como en un videojuego, también durante la obra. Se hace con `mundo.js`. Al calcular la luz no pueden estar a la vez la malla original y la del mapa (se tapan y sale negro), y los metales se calculan como mates.
 - 22 de diciembre de 2026 (noche): **sin correr ni saltar ni marcadores de juego** ("que no sea tan videojuego"). Se anda a paso tranquilo; encender y usar cosas, el mapa, el paseo y volar se quedan.
 - 24 de diciembre de 2026: llega el material real. Fuera todo lo inventado; cuatro proyectos. Los planos de Noa están en vectores y por capas, y de ahí sale la idea: cada proyecto se levanta desde su propio plano y ese plano se queda de mapa al lado de los renders.
+- 24 de diciembre de 2026 (tarde): Marc pide más detalle técnico para profesionales, sin inventar nada. Se añaden replanteo, secciones, alzado y ficha técnica con fuentes, y se quitan de la maqueta del patio arbustos, farolas y balizas, que estaban colocados a ojo por los renders.
 
 ## 6. Siguientes mejoras
 
-- Lo pendiente de Noa (sección 2). Con planos y vistas de la cocina exportados de Revit, darle el mismo recorrido que a las demás o corregir sus acabados.
+- Lo pendiente de Noa (sección 2). Con planos y vistas de la cocina exportados de Revit, darle el mismo recorrido que a las demás o rehacer sus imágenes con los materiales de su modelo (M01–M07; unas 3 h de Blender en la MX130).
 - Probar en un teléfono de verdad.
 
 ## 7. Archivos de documentación anteriores

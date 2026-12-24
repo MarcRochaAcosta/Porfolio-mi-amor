@@ -2,7 +2,7 @@
    Vista siempre axonométrica: de frente desde arriba es el plano; al inclinarse, los muros se levantan.
    Todo depende de un estado (cámara, cuánto se ha levantado cada grupo, color, noche…) que pone escena.js según el scroll; solo se pinta cuando cambia.
    assets/planos/<nombre>.json: p volúmenes { g grupo, m material, z [de, a], t cuándo, r anillos, i triángulos, d recorrido si es corredera } · x triángulos sueltos · h trazos en 3D · l trazos en planta · luces. En cm, con y hacia abajo. */
-const NG = 8, rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const NG = 10, rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const COMUN = `precision highp float; uniform mat4 M; uniform float sube[${NG}], K; uniform float abre;
 float paso1(float v, float t) { float q = clamp(v * (1. + K) - t * K, 0., 1.); return q * q * (3. - 2. * q); }
 float deg(float g, float a[${NG}]) { float r = 0.; for (int i = 0; i < ${NG}; i++) if (abs(g - float(i)) < .5) r = a[i]; return r; }
@@ -20,11 +20,11 @@ void main() {
   }
   gl_FragColor = vec4(mix(fondo, c, vv), 1.);
 }`;
-const VL = COMUN + `attribute vec3 p, r, c; attribute vec4 k; attribute vec4 e; uniform vec2 res; uniform float gros, trazo; uniform float lin[${NG}]; varying float vs, vu, vo, va; varying vec3 vc;
+const VL = COMUN + `attribute vec3 p, r, c; attribute vec4 k; attribute vec4 e; uniform vec2 res; uniform float gros; uniform float lin[${NG}], trz[${NG}]; varying float vs, vu, vo, va, vt; varying vec3 vc;
 void main() { vec4 a = M * vec4(lugar(p, k), 1.), b = M * vec4(lugar(r, k), 1.); vec2 A = a.xy * res, B = b.xy * res, d = B - A; float L = length(d); d = L > .001 ? d / L : vec2(1., 0.); float w = (gros * k.w + 1.) * .5; vec4 q = e.y < .5 ? a : b;
-  q.xy += (vec2(-d.y, d.x) * e.x * w + d * (e.y < .5 ? -.35 : .35)) * 2. / res * vec2(1.); q.z -= .0009; vs = e.x * w; vu = e.y; vo = e.z; vc = c; va = deg(k.x, lin); gl_Position = va < .004 ? vec4(9., 9., 9., 1.) : q; }`;
-const FL = `precision highp float; varying float vs, vu, vo, va; varying vec3 vc; uniform float gros, trazo, noche; uniform vec3 tinta;
-void main() { float q = clamp((trazo * 1.35 - vo) / .35, 0., 1.); if (vu > q) discard; float a = va * clamp((gros * .5 + .5) - abs(vs), 0., 1.); vec3 c = mix(vc, tinta, noche * .85); if (trazo < 1.) c = mix(c, vec3(.72, .4, .29), smoothstep(.12, 0., q - vu) * step(q, .999)); gl_FragColor = vec4(c, a * mix(1., .5, noche)); }`;
+  q.xy += (vec2(-d.y, d.x) * e.x * w + d * (e.y < .5 ? -.35 : .35)) * 2. / res * vec2(1.); q.z -= .0009; vs = e.x * w; vu = e.y; vo = e.z; vc = c; va = deg(k.x, lin); vt = deg(k.x, trz); gl_Position = va < .004 ? vec4(9., 9., 9., 1.) : q; }`;
+const FL = `precision highp float; varying float vs, vu, vo, va, vt; varying vec3 vc; uniform float gros, trazo, noche; uniform vec3 tinta;
+void main() { float tr = trazo * vt, q = clamp((tr * 1.35 - vo) / .35, 0., 1.); if (vu > q) discard; float a = va * clamp((gros * .5 + .5) - abs(vs), 0., 1.); vec3 c = mix(vc, tinta, noche * .85); if (tr < 1.) c = mix(c, vec3(.72, .4, .29), smoothstep(.12, 0., q - vu) * step(q, .999)); gl_FragColor = vec4(c, a * mix(1., .5, noche)); }`;
 const VP = `precision highp float; attribute vec3 p; attribute float c; uniform mat4 M; uniform float esc, noche; uniform vec3 enc; varying float va; void main() { gl_Position = M * vec4(p, 1.); gl_Position.z -= .02; va = noche * (c < .5 ? enc.r : c < 1.5 ? enc.g : enc.b); gl_PointSize = clamp(esc * 78., 6., 120.); }`;
 const FP = `precision highp float; varying float va; void main() { float d = length(gl_PointCoord - .5) * 2.; float n = smoothstep(.17, .08, d) * .8 + .3 * pow(max(0., 1. - d), 2.6); gl_FragColor = vec4(vec3(1., .86, .6) * n * va, 0.); }`;
 const VC = `precision highp float; attribute vec2 p; uniform mat4 M; uniform vec4 v; void main() { float c = cos(v.z), s = sin(v.z); gl_Position = M * vec4(v.xy + vec2(c * p.x - s * p.y, s * p.x + c * p.y) * v.w, 9., 1.); gl_Position.z -= .0012; }`;
@@ -54,7 +54,7 @@ export class Axo {
         base += n; }
     }
     for (const t of D.x || []) { const k = [t.g, t.t, 0, 0], [pa, , ca] = this.mats[t.m]; for (let i = 0; i < t.v.length; i += 9) { const q = [0, 3, 6].map((j) => [t.v[i + j], -t.v[i + j + 1], t.v[i + j + 2]]), a = q[1].map((w, j) => w - q[0][j]), b = q[2].map((w, j) => w - q[0][j]); let n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; const l = Math.hypot(...n) || 1; n = n.map((w) => w / l); if (n[2] < 0) n = n.map((w) => -w); for (const w of q) v(...w, n, k, [pa, ca]); } }
-    for (const [g_, m, t, L] of D.h || []) for (const f of L) for (let i = 0; i + 5 < f.length; i += 3) linea([f[i], -f[i + 1], f[i + 2]], [f[i + 3], -f[i + 4], f[i + 5]], g_, t, 0, 1.1);
+    for (const [g_, m, t, L, w = 1.1] of D.h || []) for (const f of L) for (let i = 0; i + 5 < f.length; i += 3) linea([f[i], -f[i + 1], f[i + 2]], [f[i + 3], -f[i + 4], f[i + 5]], g_, t, 0, w);
     for (const l of D.l || []) for (const f of l.v) for (let i = 0; i + 3 < f.length; i += 2) linea([f[i], -f[i + 1], -0.01 + (l.z || 0) * 0], [f[i + 2], -f[i + 3], -0.01], l.g, 0);
     const buf = (T, a) => { const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new T(a), g.STATIC_DRAW); return b; };
     this.malla = { n: nv, b: { p: [buf(Float32Array, P), 3, g.FLOAT], n: [buf(Int8Array, N), 4, g.BYTE], k: [buf(Float32Array, KK), 4, g.FLOAT], ca: [buf(Uint8Array, CA), 4, g.UNSIGNED_BYTE], cb: [buf(Uint8Array, CB), 4, g.UNSIGNED_BYTE] } };
@@ -71,6 +71,13 @@ export class Axo {
     this.C = C; this.M = new Float32Array([R[0] * kx, U[0] * ky, F[0] * kz, 0, R[1] * kx, U[1] * ky, F[1] * kz, 0, R[2] * kx, U[2] * ky, F[2] * kz, 0, ox - dot(R) * kx, oy - dot(U) * ky, -dot(F) * kz, 1]);
   }
   pantalla([x, y, z]) { const m = this.M, X = x, Y = -y; return [((m[0] * X + m[4] * Y + m[8] * z + m[12] + 1) / 2) * this.W, ((1 - (m[1] * X + m[5] * Y + m[9] * z + m[13])) / 2) * this.H]; }
+  /* números de las cotas, en un lienzo aparte: solo cuando la vista es plana (planta o alzado) y sin que se pisen */
+  textos(cv, alfa, color) {
+    const T = this.D && this.D.tx, W = this.W, H = this.H, d = this.d; if (!T) return; const hay = alfa.some((a) => a > 0.02); if (!hay && !this.conTextos) return; this.conTextos = hay; if (cv.width !== this.cv.width || cv.height !== this.cv.height) { cv.width = this.cv.width; cv.height = this.cv.height; } const x = cv.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); if (!hay) return;
+    const tam = Math.max(10, Math.min(13, this.C.esc * 14)); x.font = `500 ${tam}px "Schibsted Grotesk", sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = color; const P = [];
+    for (const [g, t, r, ...p] of T) { if (alfa[g] < 0.02) continue; const [a, b] = this.pantalla(p), w = x.measureText(t).width / 2 + 2, h = tam / 2 + 1, c = r ? [a - h, b - w, a + h, b + w] : [a - w, b - h, a + w, b + h]; if (P.some((q) => c[0] < q[2] && c[2] > q[0] && c[1] < q[3] && c[3] > q[1])) continue; P.push(c); x.globalAlpha = alfa[g]; x.save(); x.translate(a, b); if (r) x.rotate(-Math.PI / 2); x.fillText(t, 0, 0); x.restore(); }
+    x.globalAlpha = 1;
+  }
   une(q, b) { const g = this.gl; for (let i = 0; i < 8; i++) g.disableVertexAttribArray(i); for (const n in q.a) { const [bu, s, t] = b[n]; g.bindBuffer(g.ARRAY_BUFFER, bu); g.enableVertexAttribArray(q.a[n]); g.vertexAttribPointer(q.a[n], s, t, t !== g.FLOAT, 0, 0); } }
   /* E: { sube, mate, ver, lin (por grupo), trazo, abre, noche, enc, fondo, cono: [x, y, ángulo, radio, alfa] } */
   pinta(E) {
@@ -81,7 +88,7 @@ export class Axo {
     g.enable(g.BLEND); g.blendFuncSeparate(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA, g.ONE, g.ONE_MINUS_SRC_ALPHA); g.depthMask(false);
     if (E.noche < 0.98 && E.sombra > 0.02) { g.enable(g.STENCIL_TEST); g.stencilFunc(g.EQUAL, 0, 255); g.stencilOp(g.KEEP, g.KEEP, g.INCR); g.uniform1f(q.u.sombra, E.sombra); g.drawArrays(g.TRIANGLES, 0, this.malla.n); g.disable(g.STENCIL_TEST); }
     if (E.cono && E.cono[4] > 0.01) { q = this.pc; g.useProgram(q.p); this.une(q, this.cono.b); g.uniformMatrix4fv(q.u.M, false, this.M); const [x, y, an, r, al] = E.cono; g.uniform4f(q.u.v, x, -y, (-an * Math.PI) / 180, r); g.disable(g.DEPTH_TEST); g.uniform4f(q.u.col, 0.722, 0.4, 0.29, 0.42 * al); g.drawArrays(g.TRIANGLES, 0, this.nc); g.uniform4f(q.u.col, 0.722, 0.4, 0.29, al); g.drawArrays(g.TRIANGLES, this.nc, this.cono.n - this.nc); g.enable(g.DEPTH_TEST); }
-    q = this.pl; g.useProgram(q.p); this.une(q, this.tra.b); comun(q.u); g.uniform1fv(q.u.lin, E.lin); g.uniform2f(q.u.res, this.cv.width, this.cv.height); g.uniform1f(q.u.gros, (E.gros || 1) * this.d); g.uniform1f(q.u.trazo, E.trazo); g.uniform3f(q.u.tinta, 0.93, 0.82, 0.68); g.drawArrays(g.TRIANGLES, 0, this.tra.n);
+    q = this.pl; g.useProgram(q.p); this.une(q, this.tra.b); comun(q.u); g.uniform1fv(q.u.lin, E.lin); g.uniform1fv(q.u.trz, E.trz); g.uniform2f(q.u.res, this.cv.width, this.cv.height); g.uniform1f(q.u.gros, (E.gros || 1) * this.d); g.uniform1f(q.u.trazo, E.trazo); g.uniform3f(q.u.tinta, 0.93, 0.82, 0.68); g.drawArrays(g.TRIANGLES, 0, this.tra.n);
     if (this.pts && E.noche > 0.01) { q = this.pp; g.useProgram(q.p); this.une(q, this.pts.b); comun(q.u); g.uniform1f(q.u.esc, this.C.esc * this.d); g.blendFunc(g.ONE, g.ONE); g.drawArrays(g.POINTS, 0, this.pts.n); }
     g.depthMask(true); this.need = false;
   }

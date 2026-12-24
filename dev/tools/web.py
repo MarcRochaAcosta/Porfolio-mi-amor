@@ -11,7 +11,7 @@ async def disco(route):
     if f.is_file(): await route.fulfill(body=f.read_bytes(), content_type=TIPOS.get(f.suffix) or mimetypes.guess_type(f.name)[0] or "application/octet-stream")
     else: await route.fulfill(status=404, body="")
 S = TMP / "web4"; S.mkdir(exist_ok=True); VIEWS = {"d": dict(viewport={"width": 1440, "height": 900}), "g": dict(viewport={"width": 2048, "height": 1080}, device_scale_factor=1.25), "m": dict(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True)}
-PR = {"cafe": ("#cafeteria", 9, 5), "viv": ("#vivienda", 8, 4), "patio": ("#patio", 9, 2), "cocina": ("#cocina", 8, 0)}
+PR = {"cafe": ("#cafeteria", 10, 5), "viv": ("#vivienda", 10, 4), "patio": ("#patio", 10, 2), "cocina": ("#cocina", 8, 0)}
 VI = [v for v in VIEWS if v in sys.argv] or ["d", "m"]; QU = [k for k in PR if k in sys.argv] or list(PR)
 async def abre(b, v, E, hash=""):
     c = await b.new_context(**VIEWS[v]); await c.route("http://noa.test/**", disco); pg = await c.new_page(); pg.on("pageerror", lambda e: E.append(str(e)[:300])); pg.on("console", lambda m: E.append(m.text[:300]) if m.type in ("error",) else None); pg.on("response", lambda r: E.append(f"{r.status} {r.url}") if r.status >= 400 else None)
@@ -26,6 +26,7 @@ async def prueba(b, v):
         s = f"{h}-recorrido"; await pg.wait_for_function(f"document.querySelector('{s}').classList.contains('is-full')", timeout=60000)
         for j in range(n): await paso(pg, s, j); await foto(f"{k}-{j + 1}")
         await pg.evaluate(f"document.querySelector('.det[data-det={k}]').scrollIntoView()"); await pg.wait_for_timeout(1700); await foto(f"{k}-d"); await pg.click(f".det[data-det={k}] [data-ficha] >> nth=1"); await pg.wait_for_timeout(1300); await foto(f"{k}-f"); await pg.keyboard.press("ArrowRight"); await pg.go_back(); await pg.wait_for_function("document.querySelector('#sheet').hidden")
+        await pg.evaluate(f"document.querySelector('.tec[data-tec={k}]').scrollIntoView()"); await pg.wait_for_timeout(1700); await foto(f"{k}-t"); await pg.locator(f'.tec[data-tec={k}]').screenshot(path=f"{S}/{v}-{k}-tt.png")
         if lam:
             await pg.evaluate(f"document.querySelector('.lam[data-lam={k}]').scrollIntoView()"); await pg.wait_for_timeout(1700); await foto(f"{k}-l"); await pg.click(f".lam[data-lam={k}] [data-lamina] >> nth=0"); await pg.wait_for_selector("#work[open]"); await pg.wait_for_timeout(700); await foto(f"{k}-l1"); im = await pg.evaluate("(()=>{const r=document.querySelector('#work-img').getBoundingClientRect();return [r.left+r.width*.3,r.top+r.height*.4,document.querySelector('#work-thumbs').children.length]})()")
             if im[2] != lam: E.append(f"{k}: láminas {im[2]}")
