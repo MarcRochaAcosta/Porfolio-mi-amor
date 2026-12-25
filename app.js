@@ -2,12 +2,12 @@
    Los cuatro siguen la misma plantilla: portada con ficha (.ph), recorrido (.cine), detalles (.det), láminas (.lam) y siguiente (.sig).
    Los recorridos: escena.js (maqueta de papel desde el plano y renders). Los datos y textos, en proyectos.js y cocina.js. */
 import { Escena } from "./escena.js?v=4";
-import { COCINA } from "./cocina.js?v=6";
-import { CAFE, VIV, PATIO } from "./proyectos.js?v=4";
+import { COCINA } from "./cocina.js?v=7";
+import { CAFE, VIV, PATIO } from "./proyectos.js?v=5";
 import { initContacto } from "./contacto.js?v=1";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, V = "?v=12";   // V: súbelo al cambiar imágenes o planos
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, V = "?v=13";   // V: súbelo al cambiar imágenes o planos
 let view = "inicio", vh = innerHeight;                             // inicio (portada + elegir proyecto) · cafe · viv · patio · cocina
 const intro = $("#intro"), bar = $("#load span"), DATOS = { cafe: CAFE, viv: VIV, patio: PATIO, cocina: COCINA }, REAL = (n) => `assets/obra-real/${n}.webp${V}`, DIB = (n) => `assets/dibujos/${n}.webp${V}`;
 
@@ -28,7 +28,7 @@ function empuja(url) { if (capa || capaT) { clearTimeout(capaT); capaT = 0; capa
 
 /* ---------- detalles de cada proyecto: las mismas tarjetas y la misma ficha (pantalla dividida) ---------- */
 const FICHAS = {}; Object.entries(DATOS).forEach(([k, d]) => (FICHAS[k] = d.fichas.map((f) => ({ ...f, img: k === "cocina" ? DIB(`cocina-p-${f.id}`) : REAL(`${k}-d-${f.id}`) }))));
-$$(".det").forEach((d) => { $(".det__list", d).innerHTML = FICHAS[d.dataset.det].map((p) => `<button type="button" data-ficha="${p.id}"><span class="f"><img src="${p.img}" alt="" loading="lazy" decoding="async"></span><span><strong>${p.name}</strong><small>${p.specs[0][0]}: ${d.dataset.det === "cocina" ? p.specs[0][1] : p.specs[0][1].charAt(0).toLowerCase() + p.specs[0][1].slice(1)}</small></span></button>`).join(""); });
+$$(".det").forEach((d) => { $(".det__list", d).innerHTML = FICHAS[d.dataset.det].map((p) => `<button type="button" data-ficha="${p.id}"><span class="f"><img src="${p.img}" alt="" loading="lazy" decoding="async"></span><span><strong>${p.name}</strong></span></button>`).join(""); });
 const sheet = $("#sheet"); let ficha = null;   // { g: proyecto, id }
 function abreFicha(g, id) {
   const L = FICHAS[g], k = L.findIndex((p) => p.id === id), it = L[k], im = $("#sheet-img"); ficha = { g, id };
@@ -46,7 +46,9 @@ const obras = {}; Object.entries(DATOS).forEach(([k, d]) => (obras[k] = new Esce
 /* ---------- láminas: hojas sobre la mesa; al pulsar una se abre en grande, y ahí se acerca con otro toque y se arrastra ---------- */
 const srcLam = (n, s = "") => (/\.\w+$/.test(n) ? `assets/dibujos/${n}${V}` : `assets/obra-real/${n}${s}.webp${V}`), work = $("#work"), wView = $(".work__view"), wIm = $("#work-img"); let lams = [], lamI = 0, lupa = null;
 const LAMS = Object.fromEntries(Object.entries(DATOS).map(([k, d]) => [k, d.laminas.flatMap((g) => g.l)]));   // todas seguidas, para pasarlas en el visor
-$$(".lam").forEach((d) => { const k = d.dataset.lam; let i = 0; $(".lam__list", d).innerHTML = DATOS[k].laminas.map((g) => `<section class="lam__g"><header><h3>${g.t}</h3>${g.n ? `<p>${g.n}</p>` : ""}</header><div>${g.l.map(([n, t, m]) => `<button type="button" data-lamina="${i++}"><span class="hoja"><img src="${srcLam(n, "-m")}" alt="" loading="lazy" decoding="async"></span><span class="lam__t"><strong>${t}</strong><small>${m}</small></span></button>`).join("")}</div></section>`).join(""); });
+/* de entrada se ven unos pocos planos, en grande; el resto está detrás del botón */
+$$(".lam").forEach((d) => { const k = d.dataset.lam, L = LAMS[k], P = DATOS[k], hoja = (l, corto, s = "-m") => `<button type="button" data-lamina="${L.indexOf(l)}"><span class="hoja"><img src="${srcLam(l[0], s)}" alt="" loading="lazy" decoding="async"></span><span class="lam__t"><strong>${corto || l[1]}</strong>${corto ? "" : `<small>${l[2]}</small>`}</span></button>`, grupo = (g) => `<section class="lam__g${g.ver ? " lam__img" : ""}"${g.ver ? ` style="--n:${g.l.length}"` : ""}><header><h3>${g.t}</h3>${g.n ? `<p>${g.n}</p>` : ""}</header><div>${g.l.map((l) => (g.ver ? hoja(l, l[1], "") : hoja(l))).join("")}</div></section>`, fijos = P.laminas.filter((g) => g.ver), resto = P.laminas.filter((g) => !g.ver);
+  $(".lam__list", d).innerHTML = `<section class="lam__g lam__sel"><div>${P.sel.map(([n, t]) => hoja(L.find((l) => l[0] === n), t)).join("")}</div></section>${fijos.map(grupo).join("")}<button type="button" class="btn lam__mas" data-todos aria-expanded="false">Ver los ${resto.flatMap((g) => g.l).length} planos</button><div class="lam__todo" hidden>${resto.map(grupo).join("")}</div>`; });
 function sinLupa() { lupa = null; work.classList.remove("lupa"); wIm.style.transform = ""; }
 function showWork(i) { sinLupa(); lamI = (i + lams.length) % lams.length; wIm.classList.remove("in"); void wIm.offsetWidth; wIm.src = srcLam(lams[lamI][0]); wIm.alt = lams[lamI][1]; $("#work-cap").innerHTML = `${lams[lamI][1]}<small>${lams[lamI][2]}</small>`; wIm.classList.add("in"); $$("#work-thumbs button").forEach((b, k) => { b.setAttribute("aria-current", String(k === lamI)); if (k === lamI && work.open) b.scrollIntoView({ block: "nearest", inline: "center", behavior: reduced ? "auto" : "smooth" }); }); }
 function abreWork(g, i) { lams = LAMS[g]; $("#work-thumbs").innerHTML = lams.map(([n, t], k) => `<button type="button" data-w="${k}" aria-label="${t}"><img src="${srcLam(n, "-p")}" alt=""></button>`).join(""); showWork(i); work.showModal(); abreCapa("work", () => work.close()); }
@@ -59,9 +61,6 @@ document.addEventListener("close", (e) => { if (e.target === work) finCapa("work
   wView.addEventListener("pointermove", (e) => { if (!D || !P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]); if (D.dos) { if (P.size < 2) return; const [a, b] = [...P.values()]; work.classList.add("tira"); return acerca(D.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / D.dos, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } const dx = e.clientX - D.x, dy = e.clientY - D.y; if (!D.m && Math.hypot(dx, dy) < 6) return; D.m = true; if (lupa) { work.classList.add("tira"); lupa.x = D.lx + dx; lupa.y = D.ly + dy; pon(); } });
   wView.addEventListener("pointerup", (e) => { P.delete(e.pointerId); const d = D; if (d && d.dos) { if (!P.size) { D = null; work.classList.remove("tira"); } return; } D = null; work.classList.remove("tira"); if (!d) return; if (d.m) { if (!lupa && Math.abs(e.clientX - d.x) > 50) showWork(lamI + (e.clientX < d.x ? 1 : -1)); return; } if (lupa) return sinLupa(); const r = wIm.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return work.close(); acerca(3, e.clientX, e.clientY); });
   wView.addEventListener("pointercancel", (e) => { P.delete(e.pointerId); D = null; work.classList.remove("tira"); }); }
-
-/* ---------- ficha técnica: cuadros con cabecera o pares dato–valor, cada uno con su fuente ---------- */
-$$(".tec").forEach((d) => { $(".tec__list", d).innerHTML = DATOS[d.dataset.tec].tec.map((b) => `<section class="cuadro${b.c || b.num ? " cuadro--ancho" : ""}${b.num ? " cuadro--num" : ""}${b.d ? " con-dib" : ""}">${b.d ? `<button type="button" class="cuadro__d hoja" data-dibujo="${b.d}" aria-label="Ver en grande: ${LAMS[d.dataset.tec].find((l) => l[0] === b.d)[1]}"><img src="${srcLam(b.d, "-m")}" alt="" loading="lazy" decoding="async"></button>` : ""}<div><h3>${b.t}</h3>${b.c ? `<table><thead><tr>${b.c.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${b.f.map((r) => `<tr>${r.map((x, i) => (i ? `<td data-c="${b.c[i]}">${x}</td>` : `<th scope="row">${x}</th>`)).join("")}</tr>`).join("")}</tbody></table>` : `<dl>${b.f.map(([x, y]) => `<div><dt>${x}</dt><dd>${y}</dd></div>`).join("")}</dl>`}<p>${b.n}</p></div></section>`).join(""); });
 
 /* ---------- proyectos: elegir, entrar, salir y pasar al siguiente ---------- */
 const PROY = {   // la primera imagen es la de la portada del proyecto: al entrar vuela de un sitio al otro sin corte
@@ -135,7 +134,7 @@ document.addEventListener("click", (e) => {
   const st = t.closest("[data-item-step]"); if (st) return otra(+st.dataset.itemStep);
   if (t.closest("#start")) return go("#proyectos");
   const hm = t.closest("[data-home]"); if (hm) { e.preventDefault(); closeSheet(); return go(""); }
-  const di = t.closest("[data-dibujo]"); if (di) { const k = di.closest(".tec").dataset.tec; return abreWork(k, LAMS[k].findIndex((l) => l[0] === di.dataset.dibujo)); }
+  const td = t.closest("[data-todos]"); if (td) { const x = td.nextElementSibling, ab = x.hidden; x.hidden = !ab; td.setAttribute("aria-expanded", String(ab)); td.textContent = ab ? "Ver menos" : `Ver los ${$$("[data-lamina]", x).length} planos`; sigSy = -1; return; }
   const lm = t.closest("[data-lamina]"); if (lm) return abreWork(lm.closest(".lam").dataset.lam, +lm.dataset.lamina);
   const wb = t.closest("[data-w]"); if (wb) return showWork(+wb.dataset.w);
   if (t.closest("[data-close-work]")) return work.close();
@@ -158,14 +157,14 @@ addEventListener("keydown", (e) => {
   ["pointerup", "pointercancel"].forEach((t) => document.addEventListener(t, fin)); }
 
 /* ---------- «Siguiente»: un botón fijo que lleva a la parte siguiente de cada vista ----------
-   Paradas: en cada proyecto, portada → cada paso del recorrido → detalles → ficha técnica → láminas → siguiente proyecto; en el inicio, sobre mí.
+   Paradas: en cada proyecto, portada → cada paso del recorrido → detalles → planos → siguiente proyecto; en el inicio, sobre mí.
    No secuestra el scroll: solo desliza cuando se pulsa, y la rueda o el dedo lo paran al momento. */
 const sigue = $("#sigue"), sigueB = $("b", sigue), sigueR = $(".sigue__r circle", sigue), topDe = (el) => () => scrollY + el.getBoundingClientRect().top;
 function paradasVista() {
   const L = [], add = (y, n, paso) => L.push({ y, n, paso });
   if (view === "inicio") { add(() => vh, "Proyectos"); add(topDe($("#sobre-mi")), "Sobre mí"); if (!$("#contacto").hidden) add(topDe($("#contacto")), "Contacto"); return L; }
   add(topDe($(`.ph[data-v="${view}"]`)), "Portada"); const r = obras[view]; r.paradas.forEach((f, i) => add(f, r.nombres[i], true));
-  add(topDe($(`.det[data-v="${view}"]`)), "Detalles"); add(topDe($(`.tec[data-v="${view}"]`)), "Ficha técnica"); const l = $(`.lam[data-v="${view}"]`); if (l) add(topDe(l), "Planos"); add(topDe(sig), "Siguiente proyecto"); return L;
+  add(topDe($(`.det[data-v="${view}"]`)), "Detalles"); const l = $(`.lam[data-v="${view}"]`); if (l) add(topDe(l), "Planos"); add(topDe(sig), "Siguiente proyecto"); return L;
 }
 let sigL = [], sigVista = "", sigSy = -1, sigTxt = "", sigQuieto = 0, sigNext = null;
 function sigueTick(now, sy, ip) {
@@ -176,7 +175,7 @@ function sigueTick(now, sy, ip) {
     const ver = !!sigNext && ip >= 1 && sy > first + vh * 0.5 && !document.body.classList.contains("split");
     sigue.classList.toggle("is-on", ver); sigue.tabIndex = ver ? 0 : -1; sigue.setAttribute("aria-hidden", String(!ver));
     if (sigNext && sigNext.n !== sigTxt) { sigTxt = sigNext.n; sigueB.textContent = sigTxt; sigue.setAttribute("aria-label", `Siguiente: ${sigTxt}`); sigueB.classList.remove("swap"); void sigueB.offsetWidth; sigueB.classList.add("swap"); }
-    document.body.classList.toggle("en-detalles", i > 0 && /Detalles|Ficha|Planos/.test(sigL[i - 1].n));
+    document.body.classList.toggle("en-detalles", i > 0 && /Detalles|Planos/.test(sigL[i - 1].n));
     sigueR.style.strokeDashoffset = (126 * (1 - Math.min(1, Math.max(0, (sy - first) / (last - first || 1))))).toFixed(1);
   }
   sigue.classList.toggle("espera", now - sigQuieto > 4000);   // si nadie se mueve, la flecha invita a seguir
@@ -187,7 +186,7 @@ sigue.addEventListener("click", () => {
 });
 /* al llegar a los detalles y a las láminas, entran una tras otra */
 const ioDet = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); ioDet.unobserve(e.target); } }), { rootMargin: "0px 0px -18% 0px" });
-$$(".det, .tec, .lam").forEach((d) => { $$(".det__list button, .cuadro, .lam__g", d).forEach((b, i) => b.style.setProperty("--i", i)); ioDet.observe(d); });
+$$(".det, .lam").forEach((d) => { $$(".det__list button, .lam__g", d).forEach((b, i) => b.style.setProperty("--i", i)); ioDet.observe(d); });
 
 /* ---------- bucle ---------- */
 const darks = $$(".elige, .enc, .esc"); let lastT = performance.now();   // lo que deja la cabecera sobre fondo oscuro

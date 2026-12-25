@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=17">
+<link rel="stylesheet" href="site.css?v=18">
 </head>
 <body>
 <noscript><p style="position:relative;z-index:50;margin:0;padding:24px;background:#f7f2ea">Portfolio de Noa Giménez Sevillano: cafetería, vivienda flexible, patio de escuela y cocina del piso Diagonal. Los recorridos y las fichas necesitan JavaScript.</p></noscript>
@@ -36,8 +36,9 @@
 
 <!-- portada -->
 <section class="intro" id="intro" aria-labelledby="t-intro">
-  <p class="intro__kicker">Interiorismo · Dirección de obra</p>
+  <p class="intro__kicker">Estudiante de interiorismo</p>
   <h1 id="t-intro" class="intro__name"><span>Noa</span> <span>Giménez Sevillano</span></h1>
+  <p class="intro__quien">Estudio el Ciclo Superior de Proyectos y Dirección de Obras de Decoración en la EASDP Deià. Aquí reúno los proyectos que voy haciendo durante el ciclo.</p>
   <button class="orb" type="button" id="start" aria-label="Ver los proyectos">
     <svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="orb-c" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text><textPath href="#orb-c" textLength="286" lengthAdjust="spacing">Ver los proyectos · Ver los proyectos ·</textPath></text></svg>
     <span class="orb__dot"></span>
@@ -76,10 +77,10 @@
   <header class="ph" id="cafeteria" data-v="cafe" hidden>
     <div class="ph__img" aria-hidden="true"></div>
     <div class="ph__txt">
-      <p class="ph__k"><span>01 / 04</span><span class="ph__etq">Proyecto individual</span></p>
+      <p class="ph__k"><span>01 / 04</span><span class="ph__etq">Trabajo de clase, individual</span></p>
       <h2>Cafetería</h2>
-      <p class="ph__lead">Una barra curva de madera ordena la sala: el banco verde dobla la esquina, la mesa redonda lleva una jardinera dentro y la mesa alta divide el espacio.</p>
-      <dl class="ph__ficha"><div><dt>Curso</dt><dd>Primero, abril de 2026</dd></div><div><dt>Superficie</dt><dd>Unos 140 m², medidos en la planta</dd></div><div><dt>Hecho con</dt><dd>Revit y AutoCAD</dd></div></dl>
+      <p class="ph__lead">Una barra curva de madera ordena la sala y un banco verde dobla la esquina.</p>
+      <dl class="ph__ficha"><div><dt>Curso</dt><dd>Primero, abril de 2026</dd></div><div><dt>Superficie</dt><dd>Unos 140 m²</dd></div><div><dt>Hecho con</dt><dd>Revit y AutoCAD</dd></div></dl>
       <a class="ph__baja" href="#cafeteria-recorrido" data-baja><span>Del plano al local</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
     </div>
     <p class="ph__nota">Imagen procesada con IA a partir del proyecto</p>
@@ -92,15 +93,11 @@
     </div>
   </section>
   <section class="det" data-v="cafe" hidden aria-labelledby="t-det-cafe" data-det="cafe">
-    <div class="det__head"><p class="det__k">Detalles</p><h2 id="t-det-cafe">Con qué <em>está hecho</em></h2><p>Los códigos y materiales son los de su modelo de Revit.</p></div>
+    <div class="det__head"><p class="det__k">Detalles</p><h2 id="t-det-cafe">Con qué <em>está hecho</em></h2></div>
     <div class="det__list"></div>
   </section>
-  <section class="tec" data-v="cafe" hidden aria-labelledby="t-tec-cafe" data-tec="cafe">
-    <div class="det__head"><p class="det__k">Datos</p><h2 id="t-tec-cafe">Ficha <em>técnica</em></h2><p>Cada cuadro dice de qué plano o modelo sale.</p></div>
-    <div class="tec__list"></div>
-  </section>
   <section class="lam" data-v="cafe" hidden aria-labelledby="t-lam-cafe" data-lam="cafe">
-    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-cafe">Planos y <em>dibujos</em></h2><p>Sacados de sus CAD, vista por vista. Pulsa uno para verlo en grande y acercarte.</p></div>
+    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-cafe">Planos y <em>dibujos</em></h2><p>Pulsa uno para verlo en grande.</p></div>
     <div class="lam__list"></div>
   </section>
 
@@ -108,10 +105,10 @@
   <header class="ph" id="vivienda" data-v="viv" hidden>
     <div class="ph__img" aria-hidden="true"></div>
     <div class="ph__txt">
-      <p class="ph__k"><span>02 / 04</span><span class="ph__etq">Proyecto en equipo</span></p>
+      <p class="ph__k"><span>02 / 04</span><span class="ph__etq">Trabajo de clase, en equipo</span></p>
       <h2>Vivienda flexible</h2>
-      <p class="ph__lead">Un piso casi diáfano se reparte con tabiques nuevos y once puertas correderas, que abren o cierran cada estancia.</p>
-      <dl class="ph__ficha"><div><dt>Fecha</dt><dd>Diciembre de 2026</dd></div><div><dt>Superficie</dt><dd>157 m² útiles, medidos en el replanteo</dd></div><div><dt>Equipo</dt><dd>Tres personas; las secciones del baño son de Noa</dd></div></dl>
+      <p class="ph__lead">Un piso casi diáfano que se abre o se cierra con once puertas correderas.</p>
+      <dl class="ph__ficha"><div><dt>Fecha</dt><dd>Diciembre de 2026</dd></div><div><dt>Superficie</dt><dd>157 m² útiles</dd></div><div><dt>Equipo</dt><dd>Tres personas</dd></div></dl>
       <a class="ph__baja" href="#vivienda-recorrido" data-baja><span>Del plano a la casa</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
     </div>
     <p class="ph__nota">Imagen procesada con IA a partir del proyecto</p>
@@ -124,15 +121,11 @@
     </div>
   </section>
   <section class="det" data-v="viv" hidden aria-labelledby="t-det-viv" data-det="viv">
-    <div class="det__head"><p class="det__k">Detalles</p><h2 id="t-det-viv">De <em>cerca</em></h2><p>Las medidas del baño están acotadas en sus secciones.</p></div>
+    <div class="det__head"><p class="det__k">Detalles</p><h2 id="t-det-viv">De <em>cerca</em></h2></div>
     <div class="det__list"></div>
   </section>
-  <section class="tec" data-v="viv" hidden aria-labelledby="t-tec-viv" data-tec="viv">
-    <div class="det__head"><p class="det__k">Datos</p><h2 id="t-tec-viv">Ficha <em>técnica</em></h2><p>Cada cuadro dice de qué plano o modelo sale.</p></div>
-    <div class="tec__list"></div>
-  </section>
   <section class="lam" data-v="viv" hidden aria-labelledby="t-lam-viv" data-lam="viv">
-    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-viv">Planos y <em>dibujos</em></h2><p>Sacados de sus CAD, vista por vista. Pulsa uno para verlo en grande y acercarte.</p></div>
+    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-viv">Planos y <em>dibujos</em></h2><p>Pulsa uno para verlo en grande.</p></div>
     <div class="lam__list"></div>
   </section>
 
@@ -140,10 +133,10 @@
   <header class="ph" id="patio" data-v="patio" hidden>
     <div class="ph__img" aria-hidden="true"></div>
     <div class="ph__txt">
-      <p class="ph__k"><span>03 / 04</span><span class="ph__etq">Proyecto en equipo</span></p>
+      <p class="ph__k"><span>03 / 04</span><span class="ph__etq">Trabajo de clase, en equipo</span></p>
       <h2>Patio de escuela</h2>
-      <p class="ph__lead">El patio de una escuela con gradas, dos pérgolas cubiertas de enredadera, mesas, bancos con árbol y un camino de madera que lo bordea.</p>
-      <dl class="ph__ficha"><div><dt>Curso</dt><dd>Primero, mayo de 2026</dd></div><div><dt>Superficie</dt><dd>Unos 870 m², medidos en la planta</dd></div><div><dt>Equipo</dt><dd>Tres personas, con Revit</dd></div></dl>
+      <p class="ph__lead">El patio de una escuela, con gradas, sombra y sitios donde sentarse.</p>
+      <dl class="ph__ficha"><div><dt>Curso</dt><dd>Primero, mayo de 2026</dd></div><div><dt>Superficie</dt><dd>Unos 870 m²</dd></div><div><dt>Equipo</dt><dd>Tres personas</dd></div></dl>
       <a class="ph__baja" href="#patio-recorrido" data-baja><span>Del plano al jardín</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
     </div>
     <p class="ph__nota">Render del proyecto</p>
@@ -156,15 +149,11 @@
     </div>
   </section>
   <section class="det" data-v="patio" hidden aria-labelledby="t-det-patio" data-det="patio">
-    <div class="det__head"><p class="det__k">Detalles</p><h2 id="t-det-patio">Las <em>piezas</em></h2><p>Medidas sobre la planta y las secciones.</p></div>
+    <div class="det__head"><p class="det__k">Detalles</p><h2 id="t-det-patio">Las <em>piezas</em></h2></div>
     <div class="det__list"></div>
   </section>
-  <section class="tec" data-v="patio" hidden aria-labelledby="t-tec-patio" data-tec="patio">
-    <div class="det__head"><p class="det__k">Datos</p><h2 id="t-tec-patio">Ficha <em>técnica</em></h2><p>Cada cuadro dice de qué plano o modelo sale.</p></div>
-    <div class="tec__list"></div>
-  </section>
   <section class="lam" data-v="patio" hidden aria-labelledby="t-lam-patio" data-lam="patio">
-    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-patio">Planos y <em>dibujos</em></h2><p>Sacados de sus CAD, vista por vista. Pulsa uno para verlo en grande y acercarte.</p></div>
+    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-patio">Planos y <em>dibujos</em></h2><p>Pulsa uno para verlo en grande.</p></div>
     <div class="lam__list"></div>
   </section>
 
@@ -172,13 +161,13 @@
   <header class="ph" id="cocina" data-v="cocina" hidden>
     <div class="ph__img" aria-hidden="true"></div>
     <div class="ph__txt">
-      <p class="ph__k"><span>04 / 04</span><span class="ph__etq">Proyecto individual</span></p>
+      <p class="ph__k"><span>04 / 04</span><span class="ph__etq">Trabajo de clase, individual</span></p>
       <h2>Cocina del piso Diagonal</h2>
-      <p class="ph__lead">Una cocina en L con isla, mesa para cuatro y una ventana de 2,20 m de alto, modelada en Revit con piezas de catálogo.</p>
-      <dl class="ph__ficha"><div><dt>Curso</dt><dd>Primero, febrero de 2026</dd></div><div><dt>Superficie</dt><dd>Unos 19 m², medidos en el modelo</dd></div><div><dt>Modelo</dt><dd>Revit 2025</dd></div></dl>
+      <p class="ph__lead">Una cocina en L con isla y mesa para cuatro.</p>
+      <dl class="ph__ficha"><div><dt>Curso</dt><dd>Primero, febrero de 2026</dd></div><div><dt>Superficie</dt><dd>Unos 19 m²</dd></div><div><dt>Hecho con</dt><dd>Revit</dd></div></dl>
       <a class="ph__baja" href="#cocina-recorrido" data-baja><span>Del plano al volumen</span><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#flecha" transform="rotate(90 8 8)"/></svg></a>
     </div>
-    <p class="ph__nota">Dibujada desde su modelo de Revit</p>
+    <p class="ph__nota">Dibujada desde el modelo de Revit</p>
   </header>
   <section class="cine esc" id="cocina-recorrido" data-v="cocina" hidden aria-label="Cocina del piso Diagonal, del plano a los alzados">
     <div class="cine__pin">
@@ -188,23 +177,18 @@
     </div>
   </section>
   <section class="det" data-v="cocina" hidden aria-labelledby="t-det-cocina" data-det="cocina">
-    <div class="det__head"><p class="det__k">Detalles</p><h2 id="t-det-cocina">Las <em>piezas</em></h2><p>Marcas y medidas salen del propio modelo de Revit.</p></div>
+    <div class="det__head"><p class="det__k">Detalles</p><h2 id="t-det-cocina">Las <em>piezas</em></h2></div>
     <div class="det__list"></div>
   </section>
-  <section class="tec" data-v="cocina" hidden aria-labelledby="t-tec-cocina" data-tec="cocina">
-    <div class="det__head"><p class="det__k">Datos</p><h2 id="t-tec-cocina">Ficha <em>técnica</em></h2><p>Cada cuadro dice de qué plano o modelo sale.</p></div>
-    <div class="tec__list"></div>
-  </section>
   <section class="lam" data-v="cocina" hidden aria-labelledby="t-lam-cocina" data-lam="cocina">
-    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-cocina">Planos y <em>dibujos</em></h2><p>Las vistas de su modelo y las láminas del piso. Pulsa uno para verlo en grande y acercarte.</p></div>
+    <div class="det__head"><p class="det__k">Planos</p><h2 id="t-lam-cocina">Planos y <em>dibujos</em></h2><p>Pulsa uno para verlo en grande.</p></div>
     <div class="lam__list"></div>
   </section>
 
   <section class="noa" id="sobre-mi" data-v="inicio" aria-labelledby="t-about">
     <div class="noa__txt">
       <h2 id="t-about">Hola, soy <em>Noa</em>.</h2>
-      <p>Estudio proyectos y dirección de obras de decoración en la EASDP Deià. Los cuatro proyectos de esta web son trabajos de clase; los que hice en equipo lo dicen.</p>
-      <p>Trabajo con Revit y AutoCAD: distribución, secciones, detalle de mobiliario, iluminación y materiales.</p>
+      <p>Los cuatro proyectos de esta web son trabajos de clase, dos individuales y dos en equipo. Los dibujo y los modelo con Revit y AutoCAD.</p>
     </div>
     <picture class="noa__img"><source media="(max-aspect-ratio: 4/5)" srcset="assets/dibujos/cocina-linea-v.webp"><img src="assets/dibujos/cocina-linea.webp" alt="Dibujo a línea de la cocina que modeló Noa" loading="lazy"></picture>
   </section>
@@ -233,6 +217,6 @@
   <button class="round work__x" type="button" data-close-work aria-label="Cerrar láminas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </dialog>
 
-<script type="module" src="app.js?v=19"></script>
+<script type="module" src="app.js?v=20"></script>
 </body>
 </html>
